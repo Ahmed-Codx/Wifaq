@@ -1,0 +1,72 @@
+/* Page feedback is a separate native dialog, outside the activity forms. */
+#feedback-open{
+  position:fixed;z-index:8;inset-inline-end:clamp(14px,2vw,30px);
+  bottom:calc(22px + env(safe-area-inset-bottom,0px));
+  width:50px;height:50px;border-radius:50%;display:grid;place-items:center;
+  color:#fff;background:var(--plum);border:2px solid var(--paper);
+  box-shadow:0 4px 16px #52264e36;transition:background-color .18s,transform .2s
+}
+#feedback-open:hover{background:var(--deep);transform:translateY(-2px)}
+body:has(dialog[open]) #feedback-open{visibility:hidden}
+#feedback-box{
+  --fb-gap:18px;
+  position:fixed;inset:auto;inset-inline-end:var(--fb-gap);
+  bottom:calc(var(--fb-shift,0px) + var(--fb-gap) + env(safe-area-inset-bottom,0px));
+  width:min(378px,calc(100vw - 2 * var(--fb-gap)));padding:0;margin:0;
+  max-height:calc(var(--fb-height,100dvh) - 2 * var(--fb-gap) - env(safe-area-inset-bottom,0px));
+  overflow:auto;gap:0;border:1px solid var(--line);border-radius:24px;
+  box-shadow:0 14px 58px #37243930;transform-origin:bottom right
+}
+[dir=rtl] #feedback-box{transform-origin:bottom left}
+#feedback-box::backdrop{background:#37243928;opacity:1}
+#feedback-box[open]{animation:fb-slide .26s cubic-bezier(.17,.85,.33,1)}
+#feedback-box[open]::backdrop{animation:fb-tint .24s ease-out}
+@keyframes fb-slide{from{opacity:0;transform:translateY(15px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes fb-tint{from{opacity:0}to{opacity:1}}
+.feedback-top{
+  display:flex;align-items:center;gap:12px;padding:16px 14px 16px 22px;
+  background:var(--plum);color:white
+}
+[dir=rtl] .feedback-top{padding:16px 22px 16px 14px}
+.feedback-top h2{font-size:1.08rem;line-height:1.5}
+.feedback-top small{color:var(--hint);font-size:.84rem}
+#feedback-close{margin-inline-start:auto;color:white}
+#feedback-close:hover{background:#ffffff21}
+#feedback-close:focus-visible{outline-color:var(--peach)}
+.feedback-compose{display:flex;flex-direction:column;gap:12px;padding:20px}
+.feedback-bubble{
+  display:block;background:var(--hint);color:var(--deep);font-size:1rem;
+  font-weight:520;border-radius:17px;border-start-start-radius:4px;padding:12px 15px
+}
+#feedback-hint,#feedback-status{font-size:.85rem}
+#feedback-text{resize:none;line-height:1.5}
+#feedback-count{margin-top:-9px;text-align:right;font-variant-numeric:tabular-nums;font-size:.78rem}
+[dir=rtl] #feedback-count{text-align:left}
+#feedback-status:empty{display:none}
+#feedback-status{color:var(--rust)}
+.feedback-actions{display:flex;flex-wrap:wrap;gap:9px}
+.feedback-actions .btn{flex:1 1 125px;padding:9px 12px;font-size:.94rem}
+#feedback-box:has(#feedback-done) .feedback-bubble{background:var(--sage);color:var(--pine)}
+@media(max-width:860px){
+  /* Keep the tab along the outer edge, outside the central action labels. */
+  #feedback-open{
+    width:36px;height:48px;border:0;border-radius:0;
+    border-start-start-radius:20px;border-end-start-radius:20px;
+    inset-inline-end:0;bottom:calc(14px + env(safe-area-inset-bottom,0px))
+  }
+  #feedback-open svg{width:20px;height:20px}
+  #feedback-box{--fb-gap:10px}
+  .feedback-compose{padding:16px;gap:11px}
+}
+@media(max-height:600px){
+  #feedback-box{--fb-gap:6px}
+  .feedback-top,[dir=rtl] .feedback-top{padding:6px 13px}
+  .feedback-compose{gap:8px;padding:12px 15px}
+  .feedback-bubble{padding:8px 10px;font-size:.93rem}
+  #feedback-text{height:68px}
+}
+@media(prefers-reduced-motion:reduce){
+  #feedback-box[open],#feedback-box[open]::backdrop{animation:none}
+  #feedback-open{transition:none}
+}
+@media print{#feedback-open,#feedback-box{display:none!important}}

@@ -16,7 +16,7 @@ def data(path, mime):
     return 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode()
 
 def bundle():
-    css = read(WEB / 'base.css') + '\n' + read(HERE / 'flow.css')
+    css = '\n'.join(read(file) for file in (WEB / 'base.css', HERE / 'flow.css', HERE / 'feedback.css'))
     for font in ['dm-sans-latin-wght-normal.woff2', 'readex-pro-arabic-wght-normal.woff2']:
         css = css.replace('/fonts/' + font, data(ROOT / 'fonts' / font, 'font/woff2'))
     common = read(WEB / 'ui.js').split('export const demoLabel')[0]
@@ -30,13 +30,14 @@ def bundle():
                      'const art=' + json.dumps(artwork),
                      'const questions=' + read(HERE / 'questions.json'),
                      read(HERE / 'engine.js'), read(HERE / 'advisor.js'), continuation(),
-                     read(HERE / 'flow.js'), read(HERE / 'cases.js'), read(HERE / 'events.js')])
+                     read(HERE / 'flow.js'), read(HERE / 'cases.js'), read(HERE / 'events.js'),
+                     read(HERE / 'feedback.js'), 'show()'])
     notices = '\n'.join(read(ROOT / 'licenses' / name) for name in ['dm-sans.txt','readex-pro.txt','lucide.txt'])
     assert '</script' not in js.lower()
     html = f"""<!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#fffbf9">
 <title>وِفاق · Wifaq</title><link rel="icon" href="{artwork['logo']}">
 <style>{css}</style></head><body>

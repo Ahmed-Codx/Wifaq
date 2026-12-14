@@ -1,0 +1,32 @@
+"""Package the released HTML with a write-only D1 endpoint for the hosted demo."""
+import base64
+import json
+import shutil
+import sys
+from pathlib import Path
+from build import OUT, HERE
+
+def package(destination):
+    manifest = destination / '.openai/hosting.json'
+    cfg = json.loads(manifest.read_text())
+    assert cfg.get('project_id') and cfg.get('d1', 'DB') == 'DB'
+    cfg.pop('static', None)
+    cfg['d1'] = 'DB'
+    manifest.write_text(json.dumps(cfg, indent=2)+'\n')
+    dist = destination / 'dist'
+    for directory in [dist / 'server', dist / '.openai', destination / 'drizzle']:
+        directory.mkdir(exist_ok=True, parents=True)
+    # Retain the original HTML as a source asset outside the server output.
+    if (dist / 'index.html').is_file():
+        (dist / 'index.html').rename(destination / 'index.html')
+    shutil.copyfile(OUT, destination / 'index.html')
+    shutil.copyfile(manifest, dist / '.openai/hosting.json')
+    for migration in (HERE / 'drizzle').glob('*.sql'):
+        shutil.copyfile(migration, destination / 'drizzle' / migration.name)
+    worker=(HERE / 'worker.mjs').read_text()
+    (destination / 'worker.mjs').write_text(worker)
+    (dist / 'server/index.js').write_text(worker.replace('__WIFAQ_PREVIEW__', base64.b64encode(OUT.read_bytes()).decode()))
+    print('Bundled', OUT.name, 'and feedback endpoint.')
+
+if __name__ == '__main__':
+    package(Path(sys.argv[1]).resolve())

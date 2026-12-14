@@ -56,6 +56,7 @@ function show(keep=false){
  $('#top').innerHTML=header()
  const main=$('#main')
  main.innerHTML=model.screen==='start'?start():`<div class="wrap workspace"><div class="layout">${rail()}<section class="panel" data-screen="${model.screen}">${render()}</section>${side()}</div></div>`
+ mountFeedback()
  storeState()
  if(!keep){
    window.scrollTo(0,0)
@@ -153,7 +154,7 @@ function run(action,data={}){
  case 'privacy':
   return popup(t('الخصوصية في التجربة','Privacy in this demo'),`<p>${t('استخدم أمثلة خيالية فقط. تبديل الأدوار متاح للتجربة ولا توجد حسابات حقيقية. تُحفظ اختياراتك في جلسة هذا التبويب متى أمكن حتى تصفير التجربة.','Use fictional details only. Role switching is simulated without real accounts. This tab keeps your choices for the session when available. Reset to clear them.')}</p>
   <p>${privacy()} ${t('لا نعرض الإجابات المكتوبة أو الصحية في الترشيحات. يظهر العمر والإمارة ونبذة مختصرة عن البيانات العامة.','Introductions show age, emirate and a short public profile. Written answers and health details stay out of it.')}</p>
-  ${note(t('لا تُرسل بيانات أو دعوات. المكالمات والملخّصات محاكاة.','No data or invitations are sent. Calls and AI summaries are simulated.'),'shield-check','sage')}`)
+  ${note(t('لا تُرسل دعوات أو إجابات. المكالمات والملخّصات محاكاة. عند إرسال ملاحظة عبر الموقع، يتلقّى فريق وِفاق نصّها واسم الصفحة واللغة.','Calls and summaries are simulated. No invitations or questionnaire answers are sent. If you send feedback online, Wifaq receives your note, page name and language.'),'shield-check','sage')}`)
  case 'menu':
   return popup(t('تجربة وِفاق','Wifaq demo'),`<p>${t('بيانات خيالية على هذا الجهاز فقط','Fictional data on this device only')}</p>
   ${model.screen==='tracker'?btn('cases',t('لوحة المستشارة','Adviser console'),'headset','secondary'):''}
@@ -319,4 +320,3 @@ document.addEventListener('change',e=>{
  }
 })
 setInterval(tick,1000)
-show()
