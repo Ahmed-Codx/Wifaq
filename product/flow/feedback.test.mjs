@@ -7,10 +7,12 @@ import worker from './worker.mjs'
 
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync(new URL('./drizzle/0000_feedback.sql',import.meta.url),'utf8'))
+db.exec(readFileSync(new URL('./drizzle/0001_counts.sql',import.meta.url),'utf8'))
 const env={DB:{
   prepare(sql){
     const stmt=db.prepare(sql)
-    return {bind(...values){return {first:()=>stmt.get(...values),run:()=>stmt.run(...values)}}}
+    const bind=(...values)=>({first:()=>stmt.get(...values),run:()=>stmt.run(...values)})
+    return {...bind(),bind}
   },
   batch:items=>items.map(s=>s.run())
 }}
@@ -34,8 +36,10 @@ if(process.argv.includes('--browser')){
  const html=readFileSync(new URL('../../output/Wifaq-Journey.html',import.meta.url))
  const server=createServer(async (req,res)=>{
    if(req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return}
-   if(req.url!=='/api/feedback'){res.writeHead(404);res.end();return}
-   const received=await worker.fetch(new Request('http://'+req.headers.host+req.url,{method:req.method,headers:req.headers,body:req,duplex:'half'}),env)
+   if(!['/api/feedback','/api/counts'].includes(req.url)){res.writeHead(404);res.end();return}
+   const init={method:req.method,headers:req.headers}
+   if(req.method==='POST')Object.assign(init,{body:req,duplex:'half'})
+   const received=await worker.fetch(new Request('http://'+req.headers.host+req.url,init),env)
    res.writeHead(received.status,Object.fromEntries(received.headers));res.end(await received.text())
  })
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
@@ -50,6 +54,10 @@ if(process.argv.includes('--browser')){
    await p.click('#feedback-open')
    await p.fill('#feedback-text','Only for the start screen')
    await p.keyboard.press('Escape')
+   await p.click('.bar [data-act="slide:3"]')
+   await p.click('form[data-form=signin] [data-act="account:B"]')
+   await p.click('form[data-form=signin] button[type=submit]')
+   assert.equal(await p.locator('html').getAttribute('data-theme'),'contemporary')
    await p.click('[data-act="route:known"]')
    await p.fill('[name=first]','Private name')
    await p.click('#feedback-open')

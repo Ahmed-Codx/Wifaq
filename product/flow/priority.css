@@ -1,0 +1,37 @@
+/* Compact choices keep a separate, keyboard-accessible explanation beside each topic. */
+.priorityTools{gap:4px}
+.priorityTools .link{font-size:.91rem;padding-inline:2px;gap:6px}
+.priorityList{gap:10px}
+.priorityList legend{margin-bottom:2px}
+.priorityList legend .mini{display:inline-flex;vertical-align:middle;min-height:40px;width:40px;margin-inline-start:1px}
+.priorityList legend .mini:focus-visible{outline-offset:0}
+.priorityList .pills{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel[data-screen=review]{gap:13px}
+.reviewSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.reviewSections details{border:none;border-bottom:1px solid var(--line);border-radius:0}
+.reviewSections summary{display:flex;gap:7px;align-items:center;min-height:48px;padding:8px 0;font-size:.94rem;font-weight:540;color:var(--ink)}
+.reviewSections summary::-webkit-details-marker{display:none}
+.reviewSections summary::before{content:'';flex:none;width:7px;height:7px;margin-inline:3px 6px;border-inline-end:1.7px solid var(--plum);border-bottom:1.7px solid var(--plum);transform:rotate(-45deg)}
+[dir=rtl] .reviewSections summary::before{transform:rotate(45deg)}
+.reviewSections details[open]{grid-column:1/-1}
+.reviewSections details[open] summary{color:var(--plum)}
+.reviewSections details[open] summary::before{transform:rotate(45deg)}
+[dir=rtl] .reviewSections details[open] summary::before{transform:rotate(-45deg)}
+.reviewSections summary bdi{font-size:.84rem;color:var(--muted);font-weight:450;margin-inline-start:auto;flex:none;direction:ltr}
+.reviewSections .response{margin:0}
+.reviewPrivacy{display:flex;align-items:baseline;gap:7px;color:var(--pine)}
+.reviewPrivacy svg{align-self:flex-start;margin-top:4px}
+@media(max-width:540px){
+ .reviewSections{column-gap:13px}
+ .reviewSections summary{font-size:.9rem;gap:4px;line-height:1.48}
+ .reviewSections summary bdi{font-size:.81rem}
+ .priorityTools .link{font-size:.86rem}
+}
+@media(max-width:380px){
+ .priorityList .pills button{font-size:.8rem;min-height:44px}
+ .reviewSections summary{min-height:44px}
+}
+@media(max-width:350px){
+ .priorityList .pills{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .reviewSections{grid-template-columns:1fr}
+}

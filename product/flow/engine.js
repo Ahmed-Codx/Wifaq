@@ -256,7 +256,7 @@ globalThis.Matching = (() => {
       return null
     }
     const cid = 'C'+(Object.keys(db.cases).length+1)
-    const c = {id:cid,a:a.id,b:b.id,known:s.known,specialistId:'advisor',stage:'round1',createdAt:now}
+    const c = {id:cid,a:a.id,b:b.id,known:s.known,specialistId:'advisor',stage:'conversation',createdAt:now}
     db.cases[cid] = c
     for (const p of [a,b]) Object.assign(p,{state:'case',selectionId:null,caseId:cid})
     return c

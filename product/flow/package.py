@@ -1,4 +1,4 @@
-"""Package the released HTML with a write-only D1 endpoint for the hosted demo."""
+"""Package the released HTML with D1 feedback and counters for the hosted demo."""
 import base64
 import json
 import shutil
@@ -26,7 +26,7 @@ def package(destination):
     worker=(HERE / 'worker.mjs').read_text()
     (destination / 'worker.mjs').write_text(worker)
     (dist / 'server/index.js').write_text(worker.replace('__WIFAQ_PREVIEW__', base64.b64encode(OUT.read_bytes()).decode()))
-    print('Bundled', OUT.name, 'and feedback endpoint.')
+    print('Bundled', OUT.name, 'and feedback and count endpoints.')
 
 if __name__ == '__main__':
     package(Path(sys.argv[1]).resolve())

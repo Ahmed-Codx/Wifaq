@@ -1,0 +1,96 @@
+// Public walkthrough. These identities are fixtures, never credentials.
+const accountIds=['B','A','advisor']
+const adviserAccount=()=>model.account==='advisor'
+const themeFor=id=>id==='advisor'?'premium':id==='A'?'heritage':'contemporary'
+const inStaffView=()=>['cases','advisor'].includes(model.returnTo||model.screen)
+const theme=()=>themeFor(inStaffView()?'advisor':model.account||model.preview)
+const accountName=id=>id==='advisor'?t('نورة','Noura'):local(demoName(person(id)))
+const accountRole=id=>id==='advisor'?t('المستشارة الأسرية','Family adviser'):id==='A'?t('مشارك','Male participant'):t('مشاركة','Female participant')
+const markFor=style=>art[style+'Logo']||art.logo
+function applyTheme(){
+ const style=theme()
+ document.documentElement.dataset.theme=style
+ document.querySelector('meta[name=theme-color]').content={heritage:'#fdf9ef',contemporary:'#fffbf9',premium:'#fcfbf8'}[style]
+ document.querySelector('link[rel=icon]').href=markFor(style)
+ const logo=$('.logo img')
+ if(logo)logo.src=markFor(style)
+}
+function signin(){
+ const id=model.preview
+ return `<form data-form="signin" class="signIn" autocomplete="off">
+  <fieldset><legend>${t('اختر حسابًا تجريبيًا','Choose a demo account')}</legend>
+   ${accountIds.map(k=>`<button type="button" class="accountRow" data-act="account:${k}" aria-pressed="${id===k}">
+    <span class="monogram" aria-hidden="true">${k==='advisor'?icon('headset',22):accountName(k).slice(0,1)}</span>
+    <span><b>${accountName(k)}</b><small>${accountRole(k)}</small></span>
+    <i aria-hidden="true">${icon('check',14)}</i>
+   </button>`).join('')}
+  </fieldset>
+  ${submit(t('الدخول بالهوية الرقمية','Sign in with UAE PASS'),'fingerprint')}
+  <small class="accessNote">${icon('lock-keyhole',15)}<span>${t('محاكاة فقط · دون بيانات حقيقية','Simulated sign-in · No real credentials')}</span>
+  <button type="button" data-act="privacy" aria-label="${t('الخصوصية والعدّادات','Privacy and counters')}">${icon('circle-help',17)}</button></small>
+ </form>`
+}
+function pickAccount(id){
+ if(model.account||!accountIds.includes(id))return
+ model.preview=id
+ applyTheme()
+ for(const b of document.querySelectorAll('.accountRow'))b.setAttribute('aria-pressed',b.dataset.act==='account:'+id)
+ for(const image of document.querySelectorAll('.accountArt img'))image.classList.toggle('selected',image.dataset.scene===theme())
+ storeState()
+}
+function signIn(){
+ if(model.account||!accountIds.includes(model.preview))return
+ const id=model.preview
+ model=fresh()
+ model.account=model.preview=id
+ if(adviserAccount()){
+  // Standalone adviser access starts with an independent fictional case, never a participant's draft.
+  const db=model.db
+  Matching.select(db,questions,'B','A',true,now())
+  const c=Matching.respond(db,'A',true,now())
+  Object.assign(c,{sessions:[],recommendations:{},decisions:{},stages:{}})
+  setStage(c,'decision')
+  return navigate('cases')
+ }
+ model.id=id
+ countStep('register')
+ navigate('paths')
+}
+function pathScreen(){
+ return `<img class="inset choiceImage" src="${art[theme()]}" alt="">
+ <div class="eyebrow">${t('أهلًا، ','Welcome, ')}${accountName(model.account)}</div>
+ ${heading(t('هل في بالك شخص للزواج؟','Do you have someone in mind?'))}
+ ${pathChoices()}`
+}
+function accountVisual(){
+ return `<figure class="portico accountArt">${['heritage','contemporary','premium'].map(style=>`<img alt="" src="${art[style]}" data-scene="${style}" class="${theme()===style?'selected':''}">`).join('')}</figure>`
+}
+function accountBar(){
+ const label=accountName(staff()?'advisor':model.account)
+ return btn('menu',label,staff()?'headset':'user-round','link userMenu',`aria-haspopup="dialog" aria-label="${label} · ${t('قائمة الحساب','Account menu')}"`)
+}
+function staffRail(){
+ return `<aside class="rail staffRail">
+ <div class="staffIdentity"><b>${accountName('advisor')}</b><small>${accountRole('advisor')}</small></div>
+ <nav aria-label="${t('مساحة المستشارة','Adviser workspace')}">
+ ${btn('cases',t('حالاتي','My cases'),'clipboard-list','link',model.screen==='cases'?'aria-current="page"':'')}
+ ${!adviserAccount()?link('tracker',t('عرض المشارك','Participant view'),'user-round'):link('signout',t('تسجيل الخروج','Sign out'),'log-out')}
+ </nav></aside>`
+}
+function desk(){
+ const c=current()
+ return `<section class="deskIntro">
+ <div class="deskCopy"><div class="eyebrow">${t('مساحة المستشارة','Adviser workspace')}</div>
+ <h1>${t('أهلًا، نورة','Welcome, Noura')}</h1>
+ <small>${date(now())}</small></div>
+ <img alt="" src="${art.premium}"></section>
+ <div class="split caseHeading"><h2>${t('حالاتي','My cases')}</h2><small>${t('حالة تجريبية واحدة','1 sample case')}</small></div>
+ <button class="caseRow" data-act="advisor"><span class="caseNo"><bdi>${escape(c.id)}</bdi></span>
+ <span><b>${c.recommendations[1]?t('حُفظت التوصية','Recommendation saved'):t('مراجعة الاستبيان','Questionnaire review')}</b>
+ <small>${t('أرسل الطرفان إجاباتهما','Both participants submitted')} · ${t('للمراجعة بحلول ','Review by ')}${date(c.due)}</small></span>${chevron()}</button>
+ <div class="quiet">${icon('lock-keyhole',16)}${t('بيانات تجريبية · للمستشارة فقط','Fictional case · Adviser only')}</div>`
+}
+function staffCase(){
+ const c=current()
+ return Advisor.render(c,envFor(c))+(adviserAccount()?goBack('cases',t('حالاتي','My cases')):goBack('tracker',t('العودة إلى المشارك','Back to participant')))
+}

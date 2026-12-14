@@ -1,4 +1,4 @@
-// Public, write-only feedback for the competition demo. No case or questionnaire API.
+// Write-only feedback and aggregate demo counts. No case or questionnaire API.
 const html = '__WIFAQ_PREVIEW__'
 const cached = {
   'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, no-cache',
@@ -9,11 +9,11 @@ const respond=status=>Response.json({ok:status===201},{
   status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(status===429?{'Retry-After':'60'}:{})}
 })
 
-async function submitNote(request, db, url) {
+async function readPost(request, url, maxBytes) {
   if (request.method!=='POST') return respond(405)
   if (request.headers.get('Origin')!==url.origin) return respond(403)
   if (request.headers.get('Content-Type')?.split(';')[0].trim()!=='application/json') return respond(415)
-  if (!request.body || Number(request.headers.get('Content-Length'))>4096) return respond(413)
+  if (!request.body || Number(request.headers.get('Content-Length'))>maxBytes) return respond(413)
   let payload
   try {
     const reader=request.body.getReader(), decoder=new TextDecoder('utf-8',{fatal:true})
@@ -22,33 +22,79 @@ async function submitNote(request, db, url) {
       const {done,value}=await reader.read()
       if (done) break
       bytes+=value.byteLength
-      if (bytes>4096) { await reader.cancel(); return respond(413) }
+      if (bytes>maxBytes) { await reader.cancel(); return respond(413) }
       raw+=decoder.decode(value,{stream:true})
     }
     payload=JSON.parse(raw+decoder.decode())
   } catch { return respond(400) }
-  if (!payload || Object.keys(payload).sort().join(',')!=='lang,message,screen') return respond(400)
+  if (!payload || typeof payload!=='object' || Array.isArray(payload)) return respond(400)
+  return payload
+}
+
+async function digest(text) {
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+}
+
+// Separate one-minute write budgets by endpoint. Never associate addresses with demo data.
+async function consumeBudget(request,db,scope,perMinute) {
+  const now=Math.floor(Date.now()/1000)
+  const addr=request.headers.get('CF-Connecting-IP')||'shared'
+  const bucket=await digest(scope+'|'+Math.floor(now/60)+'|'+addr)
+  const limit=await db.prepare('INSERT INTO feedback_limits(bucket,hits,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits').bind(bucket,now+120).first()
+  return limit.hits>(addr==='shared'?perMinute*5:perMinute) ? null : now
+}
+
+async function submitNote(request, db, url) {
+  const payload=await readPost(request,url,4096)
+  if (payload instanceof Response) return payload
+  if (Object.keys(payload).sort().join(',')!=='lang,message,screen') return respond(400)
   const {lang,screen,message}=payload
   if (typeof message!=='string'||!message.trim()||message.length>600||message.includes('\u0000')||
       !['en','ar'].includes(lang)||typeof screen!=='string'||!/^[a-z0-9-]{1,60}$/.test(screen)) return respond(400)
-
-  // Short-lived throttle buckets are kept in a separate table. Do not attach an address to messages.
-  const now=Math.floor(Date.now()/1000)
-  const addr=request.headers.get('CF-Connecting-IP')||'shared'
-  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(Math.floor(now/60)+'|'+addr))
-  const bucket=Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')
+  const now=await consumeBudget(request,db,'feedback',12)
+  if (now===null) return respond(429)
   const stmt=(sql,...params)=>db.prepare(sql).bind(...params)
-  const limit=await stmt('INSERT INTO feedback_limits(bucket,hits,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',bucket,now+120).first()
-  if (limit.hits>(addr==='shared'?60:12)) return respond(429)
   await db.batch([
     stmt('DELETE FROM feedback_limits WHERE expires<=?',now),
     stmt('INSERT INTO feedback(screen,lang,message) VALUES(?,?,?)',screen,lang,message.trim())
   ])
   return respond(201)
 }
+
+async function counts(request,db,url) {
+  // A same-origin browser GET can omit Origin. Never accept a cross-site request.
+  const origin=request.headers.get('Origin'), site=request.headers.get('Sec-Fetch-Site')
+  if ((origin!==null && origin!==url.origin) || (site && !['same-origin','none'].includes(site))) return respond(403)
+  if (request.method!=='GET') {
+    const payload=await readPost(request,url,256)
+    if (payload instanceof Response) return payload
+    const {id,step}=payload
+    if (Object.keys(payload).length!==2 || typeof id!=='string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id) ||
+        !['register','complete'].includes(step)) return respond(400)
+    const now=await consumeBudget(request,db,'counts',60)
+    if (now===null) return respond(429)
+    const hash=await digest('wifaq-demo|'+id.toLowerCase())
+    // A missing registration makes complete a no-op. Both writes are safe to retry.
+    const write=step==='register'
+      ? 'INSERT INTO demo_registrations(id_hash) VALUES(?) ON CONFLICT(id_hash) DO NOTHING'
+      : 'INSERT INTO demo_completions(id_hash) SELECT id_hash FROM demo_registrations WHERE id_hash=? ON CONFLICT(id_hash) DO NOTHING'
+    await db.batch([
+      db.prepare('DELETE FROM feedback_limits WHERE expires<=?').bind(now),
+      db.prepare(write).bind(hash)
+    ])
+  }
+  const totals=await db.prepare('SELECT (SELECT count(*) FROM demo_registrations) AS registered, (SELECT count(*) FROM demo_completions) AS completed').first()
+  return Response.json(totals,{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
+}
+
 export default {
   async fetch(request,env){
     const url=new URL(request.url)
+    if (url.pathname==='/api/counts') {
+      try {return await counts(request,env.DB,url)} catch {return respond(503)}
+    }
     if (url.pathname==='/api/feedback') {
       try {return await submitNote(request,env.DB,url)} catch {return respond(503)}
     }

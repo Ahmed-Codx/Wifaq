@@ -7,32 +7,30 @@ function feedbackContext(){
     if(/^q\d{1,4}$/.test(id))return ['question-'+id,t('الاستبيان','Questionnaire')+' · '+id.toUpperCase()]
   }
   if(screen==='matches'&&model.saved)return ['saved',t('الترشيحات المحفوظة','Saved introductions')]
-  if(screen==='call')return model.call?.id==='joint'
-    ? ['joint-call',t('الحوار المشترك','Joint conversation')]
-    : ['individual-call',t('الحوار الفردي','Individual conversation')]
+  if(screen==='start'&&sceneIndex===3&&!model.account)return ['signin',t('تسجيل الدخول','Sign in')]
+  if(screen==='start')return ['home-'+sceneIndex,pageLabels()[sceneIndex]]
   if(screen==='tracker'||screen==='advisor'){
     const stage=current()?.stage
-    if(['round1','decision1','round2','decision2','meet','record'].includes(stage))
+    if(['decision','meet','record'].includes(stage))
       return [screen+'-'+stage,(screen==='advisor'?t('المستشارة · ','Adviser · '):'')+stageNames()[stage]]
   }
-  if(screen==='after'){
+  if(screen==='session'||screen==='after'){
     const s=model.after
     const pages={
       closed:t('انتهاء البرنامج','Programme closure'),topic:t('دليل الحوار','Topic guide'),
       leave:t('مغادرة المكالمة','Leaving the call'),follow:t('الدعم الفردي','Private support'),
       requested:t('تأكيد طلب الدعم','Support confirmation'),withdraw:t('الانسحاب','Withdrawal'),
       report:t('تقرير المستشارة','Facilitator report'),call:t('الحوار الموجّه','Guided call'),
-      consent:t('المشاركة بعد الخِطبة','Participation after engagement'),
+      consent:t('موافقات الجلسة','Session approvals'),
       booking:t('حجز موعد','Booking'),appointment:t('تأكيد الموعد','Confirmed appointment'),
-      permissions:t('أذونات التعلّم','Learning permissions'),learning:t('خطة التعلّم','Learning plan')
+      learning:t('خطّة الخِطبة','Engagement plan')
     }
     const page=s.closed?'closed':s.overlay||(
-      s.inCall?'call':!s.consent?'consent':!s.booking||s.mode==='another'?'booking':
-      !s.booking.ended?'appointment':!s.learning||s.mode==='personalise'?'permissions':'learning')
-    if(Object.hasOwn(pages,page))return ['after-'+page,pages[page]]
+      s.inCall?'call':s.skipped||s.sessionsCompleted?'learning':!s.consent?'consent':s.booking?'appointment':'booking')
+    if(Object.hasOwn(pages,page))return [screen+'-'+page,pages[page]]
   }
   const names={
-    start:t('بداية الرحلة','Choose a path'),register:t('التسجيل','Registration'),
+    paths:t('بداية الرحلة','Choose a path'),register:t('الاسم الأول','First name'),
     intro:t('بداية الاستبيان','Questionnaire introduction'),priorities:t('الأولويات','Priorities'),
     review:t('مراجعة الإجابات','Review answers'),matches:t('الترشيحات','Introductions'),
     named:t('طلب تعارف','Introduction request'),waiting:t('انتظار الرد','Waiting for a reply'),

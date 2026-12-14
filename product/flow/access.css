@@ -1,0 +1,103 @@
+@font-face{font-family:Naskh;src:url('/fonts/noto-naskh-arabic-arabic-wght-normal.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:Cormorant;src:url('/fonts/cormorant-garamond-latin-wght-normal.woff2') format('woff2');font-weight:300 700;font-display:swap}
+@font-face{font-family:Amiri;src:url('/fonts/amiri-arabic-400-normal.woff2') format('woff2');font-weight:400;font-display:swap}
+.bar .userMenu:after{content:"";width:6px;height:6px;display:block;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+.scene-3:has(.signIn) .entry{gap:clamp(9px,1.55svh,21px)}
+.scene-3:has(.signIn) h2{font-size:clamp(2.1rem,3.7vw,3.8rem)}
+.signIn{max-width:480px;gap:clamp(10px,2svh,22px)}
+.signIn legend{font-size:.99rem;color:var(--muted);font-weight:460;margin-bottom:13px}
+.accountRow{width:100%;display:flex;align-items:center;text-align:start;gap:16px;padding:12px 18px;color:var(--ink);background:var(--surface,white);border:1px solid var(--line);border-radius:var(--radius);transition:background .25s,border-color .25s}
+.accountRow+.accountRow{margin-top:10px}
+.accountRow:hover{border-color:var(--rim)}
+.accountRow b{font-size:1.14rem;line-height:1.35;display:block}
+.accountRow small{font-size:.89rem;line-height:1.5;margin-top:2px}
+.accountRow .monogram{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;font-weight:620;font-size:1.25rem;line-height:1.1;background:#f3e6ef;color:#6d4069}
+.accountRow[data-act="account:A"] .monogram{background:#e3eee6;color:#104d3e}
+.accountRow[data-act="account:advisor"] .monogram{background:#f4eadb;color:#725334}
+.accountRow[aria-pressed=true]{border-color:var(--plum);box-shadow:inset 0 0 0 .6px var(--plum)}
+.accountRow i{flex:none;display:grid;place-items:center;border:1px solid var(--rim);width:21px;height:21px;border-radius:50%;color:transparent;margin-inline-start:auto}
+.accountRow[aria-pressed=true] i{color:white;border-color:var(--plum);background:var(--plum)}
+.accessNote{display:flex;align-items:center;gap:7px;justify-content:center;font-size:.86rem;margin-block-start:-10px;line-height:1.4}
+.accessNote button{width:32px;height:34px;color:var(--plum);flex:none}
+.signIn>.btn{min-height:54px;font-size:1.04rem}
+.accountArt img{opacity:0;transition:opacity .4s ease-out}
+.accountArt img.selected{opacity:1}
+[data-screen=paths] .eyebrow{font-size:1rem}
+[data-screen=paths] .inset{aspect-ratio:3.25;object-position:center 53%}
+[data-screen=paths] h1{margin-top:-8px}
+[data-screen=paths] .path{padding-inline:16px}
+.layout.staffLayout{grid-template-columns:minmax(160px,210px) minmax(0,790px);justify-content:center;gap:clamp(30px,6vw,98px)}
+.layout.staffLayout .panel{grid-column:2;grid-row:auto;padding:clamp(18px,3vw,40px);border:1px solid var(--line)}
+.staffRail nav{flex-direction:column;align-items:stretch;margin-top:18px}
+.staffRail nav .btn{justify-content:flex-start;font-size:.94rem}
+.staffRail nav [aria-current]{background:var(--hint);color:var(--deep)}
+.staffRail nav [aria-current] span{background:none;color:inherit}
+@media(min-width:1051px){
+ .panel:is([data-screen=paths],[data-screen=intro]) .inset{display:none}
+}
+.staffIdentity{padding-bottom:21px;border-bottom:1px solid var(--line)}
+.staffIdentity b{font:var(--display-weight) 1.9rem/1.24 var(--display)}
+.deskIntro{display:grid;grid-template-columns:1fr 39%;background:var(--paper);align-items:center;min-height:205px}
+.deskCopy{padding:20px 24px}
+.deskCopy .eyebrow{font-size:.85rem;letter-spacing:.015em}
+.deskCopy h1{margin-block:16px 8px}
+.deskIntro img{height:100%;width:100%;display:block;object-fit:cover;min-height:160px}
+.caseHeading{margin-top:12px}
+.caseHeading h2{font-size:1.75rem}
+.caseRow{display:flex;gap:22px;border-block:1px solid var(--line);align-items:center;padding-block:21px;text-align:start}
+.caseRow .caseNo{font:600 1.9rem/1.2 var(--display);border-inline-end:1px solid var(--line);padding-inline:6px 22px;color:var(--rust)}
+.caseRow>svg{margin-inline-start:auto}
+.caseRow:hover{background:var(--paper)}
+@media(max-width:850px){
+ .layout.staffLayout{grid-template-columns:145px minmax(0,1fr);gap:22px}
+ .deskCopy{padding:14px}
+ .deskCopy .eyebrow::before{display:none}
+ .signIn>.btn{min-height:48px}
+ .accountRow{gap:13px;padding:11px 14px}
+ .accountRow+.accountRow{margin-top:8px}
+}
+@media(max-width:720px){
+ .scene-3:has(.signIn) .accountArt{height:clamp(94px,22svh,220px)}
+ .scene-3:has(.signIn) h2{font-size:clamp(1.78rem,7.7vw,2.36rem)}
+ .scene-3:has(.signIn) .entry{gap:9px}
+ .scene-3:has(.signIn) .eyebrow{display:none}
+ .signIn legend{font-size:.94rem;margin-bottom:10px}
+ .signIn{gap:13px}
+ .accountRow{gap:13px;padding:9px 13px;border-radius:var(--control,16px)}
+ .accountRow .monogram{width:38px;height:38px;font-size:1.07rem}
+ .accountRow b{font-size:1.01rem}
+ .accountRow small{font-size:.82rem;line-height:1.4}
+ .accessNote{font-size:.77rem;gap:5px;margin-block-start:-6px;padding-inline-end:8px}
+ .layout.staffLayout{gap:11px}
+ .layout.staffLayout .staffRail{display:flex;justify-content:space-between;align-items:center}
+ .staffIdentity b{font-size:1.35rem}
+ .staffIdentity{padding:0;border:0}
+ .staffIdentity small{font-size:.75rem}
+ .staffRail nav{flex-direction:row;margin-top:0;gap:4px}
+ .staffRail nav .btn{font-size:.83rem;padding-inline:6px;gap:6px}
+ .staffRail nav .btn svg{display:none}
+ .deskIntro{grid-template-columns:1fr 32%;min-height:146px}
+ .deskIntro img{min-height:132px}
+ .deskCopy h1{margin-block:10px 5px}
+ .deskCopy .eyebrow{font-size:.75rem}
+ .deskCopy small{font-size:.77rem}
+ .caseRow{gap:14px;padding-block:14px}
+ .caseRow .caseNo{padding-inline:3px 14px;font-size:1.45rem}
+ .caseRow small{font-size:.8rem;margin-top:5px}
+ [data-screen=paths] .inset{aspect-ratio:2.3}
+}
+@media(max-height:700px) and (max-width:720px){
+ .scene-3:has(.signIn) .accountArt{height:14svh}
+ .accountRow{padding-block:6px}
+ .scene-3:has(.signIn) .entry{gap:6px}
+}
+@media(max-height:625px) and (max-width:720px){
+ .scene-3:has(.signIn) .accountArt{display:none}
+}
+@media(max-width:370px){
+ .bar .userMenu{gap:7px}
+ .accessNote>svg{display:none}
+ .accessNote{font-size:.74rem}
+ .signIn>.btn{font-size:.96rem}
+ .staffIdentity small{display:none}
+}

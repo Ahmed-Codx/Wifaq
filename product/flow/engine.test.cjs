@@ -10,7 +10,7 @@ const day = 86400000
 const first = Date.UTC(2026,11,14)
 const pair = (db,questions=all) => M.compare(questions,db.users.A,db.users.B)
 
-test('brief §§8,14 • deterministic sample and exact 36-question acceptance case', () => {
+test('brief ``8,14 • deterministic sample and exact 36-question acceptance case', () => {
   const db = seed()
   assert.equal(Object.keys(db.users).length,43)
   assert.deepEqual(db,seed())
@@ -171,7 +171,7 @@ test('case locks, private stop, seven-day cooldown, three cases in 90 days requi
     const partner = db.users[k]
     M.select(db,all,'A',k,true,now)
     const c = M.respond(db,k,true,now)
-    assert.deepEqual([A.state,partner.state,c.stage],['case','case','round1'])
+    assert.deepEqual([A.state,partner.state,c.stage],['case','case','conversation'])
     assert.equal(A.caseId,c.id)
     M.stop(db,k,'timing',now)
     assert.equal(c.reasonCode,'timing')

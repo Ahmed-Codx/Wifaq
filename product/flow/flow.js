@@ -2,10 +2,15 @@
 const $ = s=>document.querySelector(s)
 const sheet=$('#sheet')
 const day=86400000
-const key='wifaq-journey-2.0.1'
-const fresh=()=>({screen:'start',id:'B',lang:ui.lang,db:Matching.seed(questions),offset:0,first:'',draft:{},priorities:{},i:0})
+const key='wifaq-journey-2.1'
+const fresh=()=>({screen:'start',id:'B',account:null,preview:'B',lang:ui.lang,db:Matching.seed(questions),offset:0,first:'',draft:{},priorities:{},i:0})
 let model=fresh()
 try { const saved=JSON.parse(sessionStorage.getItem(key)); if(saved?.db) model=saved } catch {}
+// Keep a journey already in progress when upgrading from the earlier demo.
+if(!Object.hasOwn(model,'account')){
+ model.account=model.screen==='start'&&!model.returnTo?null:model.id
+ model.preview=model.id
+}
 if(['#en','#ar'].includes(location.hash)) model.lang=location.hash.slice(1)
 const now=()=>Date.now()+model.offset
 const me=()=>model.db.users[model.id]
@@ -50,41 +55,24 @@ const row=(a,b)=>`<div class="line"><span>${a}</span><b>${b}</b></div>`
 const date=n=>new Intl.DateTimeFormat(t('ar-AE','en-GB'),{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Dubai'}).format(new Date(n))
 const privacy=()=>t('بعد الإرسال، تقرأ المستشارة الأسرية الاستبيان كاملًا. يرى الطرف الآخر نبذة مختصرة فقط.','After submission, your adviser can review the questionnaire. The other person sees a short profile only.')
 const cta=(action,k,label,small)=>`<button class="path" data-act="${action}">${mark(k)}<span><b>${label}</b><small>${small}</small></span>${chevron()}</button>`
-function start(){
- return `<div class="wrap doorstep">
- <div class="entry">
- <div class="eyebrow">${t('رحلتك مع وِفاق','Your journey with Wifaq')}</div>
- <h1>${t('هل في بالك <br>شخص للزواج؟','Do you have<br>someone in mind?')}</h1>
- <div class="paths">
- ${cta('route:known','users-round',t('نعم، لديّ شخص في بالي','I have someone in mind'),t('أبدأ باسمه الأوّل','Start with their first name'))}
- ${cta('route:find','sparkles',t('أريد مساعدة في إيجاد شريك','Help me find someone'),t('أطّلع على ترشيحات تناسب أولوياتي','See introductions based on my priorities'))}
- </div>
- <div class="quiet">${icon('shield-check',18)}${t('تجربة خاصة ببيانات خيالية فقط','Private preview · Use fictional details only')}</div>
- </div>
- <figure class="portico"><img src="${art.majlis}" alt=""></figure></div>`
-}
 function registration(){
- const p=me()
- return `${chip(t('محاكاة الهوية الرقمية','Simulated UAE PASS'),'fingerprint','sage')}
- ${heading(t('التسجيل في وِفاق','Register with Wifaq'))}
+ return `${mark('users-round')}
+ ${heading(t('من في بالك؟','Who do you have in mind?'))}
  <form data-form="register" autocomplete="off">
- ${known()?`<label class="field">${t('الاسم الأول للشخص الذي في بالك','Their first name')}<input name="first" required maxlength="32" dir="auto" value="${escape(model.first)}" placeholder="${t('مثال خيالي','Fictional example')+' · '+local(demoName(person(other())))}"><small>${t('للتجربة فقط. لن نرسل دعوة فعلية.','For this preview only. No invitation will be sent.')}</small></label>`:''}
- <label class="field">${t('هويّتك التجريبية','Your sample identity')}
- <select id="identity" name="identity">${['B','A'].map(id=>`<option value="${id}" ${p.id===id?'selected':''}>${local(demoName(person(id)))} · ${person(id).age} · ${city(person(id))}</option>`).join('')}</select></label>
- <div class="metaRow">${chip(t('إماراتي'+(p.gender==='F'?'ة':''),'UAE national'),'lock-keyhole')+chip(p.gender==='F'?t('أنثى','Female'):t('ذكر','Male'))+chip(p.age+' · '+city(p))}</div>
- ${submit(t('الدخول بالهوية الرقمية','Sign in with UAE PASS'),'fingerprint')}
+ <label class="field">${t('الاسم الأول للطرف الآخر','Their first name')}<input name="first" required maxlength="32" dir="auto" value="${escape(model.first)}" placeholder="${t('مثال','Example')+' · '+local(demoName(person(other())))}">
+ <small>${t('اسم خيالي فقط. لن نرسل دعوة.','Use a fictional name. No invitation will be sent.')}</small></label>
+ ${submit(t('متابعة','Continue'),next(),'primary trailing')}
  </form>
- ${fold(`<p>${t('في هذا العرض، العمر والجنس والجنسية والإمارة ثابتة لكل هوية خيالية.','Age, gender, nationality and emirate are locked for each fictional identity.')}</p>`)}
- ${goBack('start',t('تغيير المسار','Change path'))}`
+ ${goBack('paths',t('تغيير المسار','Change path'))}`
 }
 function intro(){
- return `<img class="inset" src="${art.contemporary}" alt="">
- ${heading(t('ما الذي يهمّك في الزواج؟','What matters to you in marriage?'),t('استبيان واحد قبل الخطبة وبعدها','One questionnaire for the whole journey'))}
+ return `<img class="inset" src="${art[theme()]}" alt="">
+ ${heading(t('ما الذي يهمّك في الزواج؟','What matters to you in marriage?'),t('استبيان واحد لرحلتك','One questionnaire for the whole journey'))}
  <div class="metaRow">${chip(t('حتى 52 سؤالًا','Up to 52 questions'),'clipboard-list')+chip(t('نحو 15 دقيقة','About 15 minutes'),'hourglass','peach')}</div>
  ${plus('begin',Object.keys(model.draft).length?t('متابعة الإجابات','Resume questions'):t('ابدأ الأسئلة','Start questions'))}
  ${btn('sample',t('جرّب بإجابات جاهزة','Try with sample answers'),'sparkles','secondary')}
  ${details(t('مَن يطّلع على إجاباتي؟','Who can see my answers?'),`<p>${privacy()} ${t('لا نطلب القبيلة أو الأصل أو المذهب أو اسم العائلة أو الدخل. لا تدخل المعلومات الصحية في حساب التقارب.','We don’t ask for tribe, origin, sect, family name or income. Health answers never affect your match score.')}</p>`)}
- ${goBack('register')}`
+ ${goBack(known()?'register':'paths')}`
 }
 function questionView(){
  const q=qs(), choice=model.draft[q.id], vals=options(q), i=model.i, all=qlist().length
@@ -113,25 +101,57 @@ function questionView(){
  <div class="questionFoot">${goBack('prev',model.editing?t('إلغاء التعديل','Cancel edit'):t('السابق','Back'))}
  ${link('why',t('لماذا نسأل؟','Why we ask'),'circle-help')}</div>`
 }
+function priorityHelp(key){
+ const title=t('معاني المستويات','What the levels mean')
+ if(key==='levels'){
+  const rules={
+   dealbreaker:t('ثلاثة أضعاف الوزن. يُستبعد الترشيح إذا قلّ التقارب في هذا الموضوع عن 50٪. اختر حتى ثلاثة مواضيع أساسية.','Triple weight. A match needs at least 50% alignment on this topic. Choose up to three essential topics.'),
+   important:t('يتضاعف وزن الموضوع.','Counts twice as much as normal.'),
+   normal:t('يحتفظ الموضوع بوزنه الأصلي.','Uses the topic’s usual weight.'),
+   flexible:t('يُحتسب نصف وزن الموضوع.','Counts half as much as normal.')
+  }
+  return popup(title,Object.keys(levels).map(v=>`<div><b>${local(levels[v])}</b><p>${rules[v]}</p></div>`).join(''))
+ }
+ const meanings={
+  home:t('شكل بيتكما الأول، ومدى قربه من الأهل، وحاجتكما إلى مساعدة منزلية.','Your first home, how close you live to family and whether you want household help.'),
+  work:t('عمل الزوجة قبل الإنجاب وبعده، مثل الاستمرار بدوام كامل أو اختيار دوام مرن.','Work plans before and after children, such as keeping full-time hours or switching to flexible work.'),
+  kids:t('عدد الأطفال الذي تتمنّيانه، وتوقيت الإنجاب، ومن يرعاهم أثناء العمل.','How many children you hope for, when to start a family and who looks after them during work.'),
+  faith:t('كيف تعيشان قيمكما الدينية يوميًا، مثل تنظيم وقت الصلاة والتعامل مع اختلاف الآراء.','How you practise your faith together, from planning around prayer times to respecting different views.'),
+  money:t('كيف تديران ميزانية البيت، وما تفضّلان إنفاقه أو ادّخاره، حتى عند التخطيط للزفاف.','How you manage the household budget, save and spend, including plans for the wedding.'),
+  fam:t('دور الأهل في قراراتكما، وعدد الزيارات، وما تفضّلان أن يبقى بينكما.','How often you see family, when to ask parents for advice and what stays between you.'),
+  life:t('كيف تقضيان وقتكما، مثل السفر والزيارات والوقت الذي يحتاجه كل منكما لنفسه.','Your daily routines, from travel and social plans to how much time you each like alone.'),
+  pers:t('كيف يعبّر كل منكما عن اهتمامه ويتعامل مع الخلاف، مثل النقاش فورًا أو بعد استراحة.','How you show care and handle disagreements, such as talking right away or taking a break first.'),
+  int:t('الهوايات التي تستمتعان بها معًا، مثل القراءة أو الرياضة أو التخييم.','Hobbies you might enjoy together, such as reading, sports or camping.')
+ }
+ if(Object.hasOwn(meanings,key))popup(topic(key),`<p>${meanings[key]}</p>`)
+}
 function priorities(){
  const high=Object.values(model.priorities).filter(x=>x==='dealbreaker').length
- return `${heading(t('رتّب أولوياتك','Set your priorities'),t('اختر ثلاثة مواضيع أساسية كحد أقصى.','Mark up to three topics as essential.'))}
- <div class="metaRow">${chip(high+' / 3 · '+local(levels.dealbreaker),'settings-2')}</div>
- <div class="priorityList">${Object.keys(subjects).map(k=>`<fieldset><legend>${topic(k)}</legend><div class="pills">${Object.keys(levels).map(v=>
- `<button data-act="level:${k}:${v}" aria-pressed="${(model.priorities[k]||'normal')===v}">${local(levels[v])}</button>`).join('')}</div></fieldset>`).join('')}</div>
- ${fold(`<p>${t('الموضوع الأساسي وزنه ثلاثة أضعاف ويستبعد ترشيحًا يقلّ فيه التقارب عن النصف. المهم ضعفا العادي والمرن نصفه.','An essential topic counts triple and rules out matches below 50% on that topic. Important counts double and flexible counts half.')}</p>`)}
+ const help=k=>{
+  const label=t('توضيح أولوية ','About ')+topic(k)
+  return `<button type="button" class="mini" data-act="helpPriority:${k}" aria-haspopup="dialog" aria-controls="sheet" aria-label="${label}" title="${label}">${icon('circle-help',19)}</button>`
+ }
+ return `${heading(t('رتّب أولوياتك','Set your priorities'))}
+ <div class="split priorityTools">
+ <span role="status">${chip(local(levels.dealbreaker)+' · <bdi>'+high+' / 3</bdi>')}</span>
+ ${btn('helpPriority:levels',t('معاني المستويات','What the levels mean'),'circle-help','link','aria-haspopup="dialog" aria-controls="sheet"')}</div>
+ <div class="priorityList">${Object.keys(subjects).map(k=>`<fieldset aria-labelledby="priority-${k}"><legend><span id="priority-${k}">${topic(k)}</span>${help(k)}</legend><div class="pills">${Object.keys(levels).map(v=>
+ `<button type="button" data-act="level:${k}:${v}" aria-pressed="${(model.priorities[k]||'normal')===v}">${local(levels[v])}</button>`).join('')}</div></fieldset>`).join('')}</div>
  ${plus('review',t('مراجعة الإجابات','Review answers'))}${goBack('last')}`
 }
 function review(){
- const answers=model.draft, firstMissing=qlist().findIndex(q=>answers[q.id]==null)
- return `${heading(t('راجع إجاباتك','Review your answers'),privacy())}
- ${details(t('ماذا يظهر في نبذتي؟','What appears on my profile?'),publicDetails({...me(),answers}))}
- ${check('rep',t('أرغب في حضور ممثّل عن أسرتي','I’d like a family representative to join'),me().familyRep)}
- <div class="stack">${Object.keys(sections).map(k=>{
- const rows=qlist().filter(q=>q.section===k)
- return details(section(k)+' · '+rows.filter(q=>answers[q.id]!=null).length+'/'+rows.length,rows.map(q=>`<div class="response"><div><small>${ask(q)}</small><b>${answer(q,{answers})}</b></div>${link('edit:'+q.id,t('تعديل','Edit'),'pencil')}</div>`).join(''))
+ const answers=model.draft, items=qlist(), total=items.filter(q=>answers[q.id]!=null).length
+ return `<div class="split">${heading(t('راجع إجاباتك','Review answers'))}
+ ${chip(`<bdi>${total} / ${items.length}</bdi>`,total===items.length?'circle-check':'clipboard-list',total===items.length?'sage':'peach')}</div>
+ ${details(t('ما يراه الطرف الآخر','What they see'),publicDetails({...me(),answers}))}
+ <div class="reviewSections">${Object.keys(sections).map(k=>{
+ const rows=items.filter(q=>q.section===k)
+ const count=rows.filter(q=>answers[q.id]!=null).length
+ const title=`<span>${section(k)}</span>${count<rows.length?`<bdi>${count}/${rows.length}</bdi>`:''}`
+ return details(title,rows.map(q=>`<div class="response"><div><small>${ask(q)}</small><b>${answer(q,{answers})}</b></div>${link('edit:'+q.id,t('تعديل','Edit'),'pencil')}</div>`).join(''))
  }).join('')}</div>
- ${btn('priorities',t('مراجعة الأولويات','Review priorities'),'settings-2','secondary')}
- ${firstMissing!==-1?plus('missing',t('إكمال الأسئلة','Complete missing answers')):plus('confirm',t('تأكيد وإرسال','Confirm and submit'),'check')}
- <small>${t('يمكنك التعديل إلى أن يبدأ طلب التعرّف.','You can edit until an introduction is pending.')}</small>`
+ ${link('priorities',t('تعديل الأولويات','Edit priorities'),'settings-2')}
+ ${check('rep',t('سأختار ممثّلًا عن أسرتي','I’ll nominate a family representative'),me().familyRep)}
+ <small class="reviewPrivacy">${icon('lock-keyhole',16)}${t('الاستبيان الكامل لك وللمستشارة الأسرية فقط.','Only you and your adviser see the full questionnaire.')}</small>
+ ${total<items.length?plus('missing',t('إكمال الأسئلة','Finish questions')):plus('confirm',t('تأكيد وإرسال','Confirm and submit'),'check')}`
 }

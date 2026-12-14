@@ -1,13 +1,9 @@
 // Only render inside an assigned, active demonstration case. No network or microphone access.
 globalThis.Advisor = (() => {
-  const side = id => ({
-    a:t('الطرف الأول','First participant'), b:t('الطرف الثاني','Second participant'),
-    joint:t('اللقاء المشترك','Joint conversation')
-  })[id]
-  const round = c => c.stage==='decision1' ? 1 : c.stage==='decision2' ? 2 : 0
-  const sessions = c => c.sessions.filter(s => ['a','b','joint'].includes(s.id) && s.completedAt != null)
+  const side = id => id==='a'?t('الطرف الأول','First participant'):t('الطرف الثاني','Second participant')
+  const joint = c => c.sessions?.find(s => s.id==='joint' && s.completedAt!=null)
   const row = (title,text) => `<div><b>${title}</b><p>${text}</p></div>`
-  const fold = (title,content) => `<details><summary>${title}</summary><div class="stack">${content}</div></details>`
+  const fold = (title,content,open=false) => `<details${open?' open':''}><summary>${title}</summary><div class="stack">${content}</div></details>`
   const labels = (keys,env) => keys.length ? keys.map(env.topic).join(t('، ', ', ')) : t('لا يوجد','None')
   const option = (value,text,current) => `<option value="${value}" ${String(current)===String(value)?'selected':''}>${text}</option>`
   const recommendations = () => [t('المتابعة','Proceed'),t('المتابعة بعد مناقشة بعض النقاط','Proceed with points to resolve'),t('لا أنصح بالمتابعة','Not recommended')]
@@ -31,44 +27,10 @@ globalThis.Advisor = (() => {
       bySection.get(q.section).push(entry)
       if (status) review.push(entry)
     }
-    return fold(t('الإجابات الخاصة والتنبيهات','Private answers and flags'),
-      note(t('لا تُنقل الإجابات إلى الطرف الآخر أو الأسرة. لا تدخل الإجابات الصحية في حساب التوافق.','Keep answers private from the other participant and both families. Health answers do not affect the score.'),'lock-keyhole','sage') +
+    return fold(t('مقارنة الإجابات','Compare answers'),
+      note(t('الإجابات سرّية. لا تؤثّر الصحة في النسبة.','Confidential. Health answers never affect alignment.'),'lock-keyhole','sage') +
       fold(t('للمراجعة','Review flags')+' · '+review.length,review.join('') || t('لا تنبيهات','No flags')) +
       [...bySection].map(([k,rows]) => fold(section(k),rows.join(''))).join(''))
-  }
-
-  function checklist(env) {
-    return [
-      t('سبب الزواج الآن والوقت المتوقع للمَلْكة والزفاف','Why now, and when to plan the marriage contract and wedding'),
-      t('الأولويات الثابتة ومجالات المرونة','Non-negotiables and possible compromises'),
-      labels(env.match.discuss,env),
-      t('خطة السكن دون مبالغ الدخل','Housing plans without income figures'),
-      t('دور كل أسرة بعد الزواج','Each family’s role after marriage'),
-      t('العمل والإنجاب ورعاية الأطفال','Work, children and childcare'),
-      t('أيّ زواج أو خِطبة سابقة','Previous marriage or engagement'),
-      t('توقعات ممثل الأسرة','The family representative’s expectations'),
-      t('أسئلة للطرف الآخر','Questions to raise with the other participant')
-    ]
-  }
-
-  function homeOptions(env) {
-    const home=env.questions.find(q => q.id==='q13')
-    return t(home.optionsAr,home.options)
-  }
-
-  function sessionForm(s,env) {
-    const id=s.id
-    const individual=id!=='joint'
-    const checked=s.checked || []
-    const checklistUI=individual?fold(t('محاور اللقاء','Checklist')+` · <bdi>${checked.length}/9</bdi>`,
-      checklist(env).map((item,i) => check('check-'+id+'-'+i,item,checked.includes(i))).join('')):''
-    // An optional structured note makes consistency checks deterministic in the offline demo.
-    const housing=individual?`<label class="field">${t('السكن الأول كما ورد في اللقاء','First home mentioned in the session')}
-      <select name="home-${id}"><option value="">${t('لم يُذكر','Not discussed')}</option>
-      ${homeOptions(env).map((item,i) => option(i,escape(item),s.home)).join('')}</select></label>`:''
-    return fold(side(id),checklistUI+housing+`<label class="field">${t('ملاحظات خاصة','Private notes')}
-      <textarea dir="auto" autocapitalize="sentences" autocomplete="off" maxlength="700" rows="3" name="note-${id}"
-      placeholder="${t('مثال خيالي فقط، دون أسماء أو بيانات تواصل','Fictional examples only. Omit names and contact details.')}">${escape(s.notes)}</textarea></label>`)
   }
 
   function agenda(key) {
@@ -84,98 +46,96 @@ globalThis.Advisor = (() => {
     })[key]
   }
 
-  function summary(s,env) {
+  function review(c,env) {
+    const session=joint(c)
     const home=env.questions.find(q => q.id==='q13')
-    const earlier=s.id==='joint'?null:env[s.id].answers.q13
-    const sample=s.id==='joint'
-      ? t('ناقش الطرفان كيف يجرّبان ترتيبًا مشتركًا ويراجعانه بعد شهر.','Both sides explored trying an arrangement and reviewing it after a month.')
-      : s.id==='a'
-      ? t('طلب الطرف الأول توضيح المسؤوليات اليومية قبل الاتفاق على موعد الزواج.','The first participant wanted to clarify daily responsibilities before agreeing a wedding date.')
-      : t('أراد الطرف الثاني الاتفاق على حدود مشاركة الأهل في القرارات.','The second participant wanted to agree on boundaries for family involvement in decisions.')
-    const text=s.notes ? `<bdi dir="auto">${escape(s.notes)}</bdi>` : sample
-    let checkText=''
-    if (s.home!=null && earlier!=null) {
-      const same=earlier===s.home
-      const tag=same?t('يتوافق مع الإجابة السابقة','Matches the earlier answer'):t('للاستيضاح على انفراد','Clarify privately')
-      checkText=note(`<b>${tag}</b><br>${t('السكن في الاستبيان','Home in questionnaire')} · ${env.answer(home,env[s.id])}<br>${t('السكن في اللقاء','Home in session')} · ${escape(homeOptions(env)[s.home])}`,'clipboard-check',same?'sage':'peach')
-    } else if (s.id!=='joint') {
-      checkText=`<small>${t('حدّد إجابة السكن في ملاحظات اللقاء لمقارنتها بالاستبيان.','Choose a home preference in the session notes to compare it with the questionnaire.')}</small>`
-    }
-    return `<article class="plan">${row(side(s.id),text)}${checkText}</article>`
+    const source=session?t('ملاحظات الجلسة','Session notes'):t('ملاحظات الاستبيان','Questionnaire notes')
+    const choices=session && home? t(home.optionsAr,home.options):[]
+    const housing=choices.length?fold(t('مقارنة خطّة السكن','Check housing plans'),
+      ['a','b'].map(id=>`<label class="field">${side(id)}
+        <select name="home-${id}"><option value="">${t('لم يُذكر','Not discussed')}</option>
+        ${choices.map((label,i)=>option(i,escape(label),session.home?.[id])).join('')}</select>
+        <small>${t('الاستبيان','Questionnaire')} · ${env.answer(home,env[id])}</small></label>`).join('')):''
+    const notes=`<label class="field">${source}
+      <textarea dir="auto" autocomplete="off" maxlength="700" rows="3" name="note-joint"
+        placeholder="${t('ملاحظات خيالية دون أسماء','Fictional details only. Omit names.')}">${escape(session?session.notes:c.reviewNotes)}</textarea></label>`
+    const ready=c.summarySource===(session?'joint':'questionnaire')
+    return `<form data-form="adv-summary">
+      ${fold(t('ملاحظات خاصة','Private notes'),notes+housing)}
+      ${submit(ready?t('حفظ وتحديث الملخّص','Save and refresh summary'):t('حفظ وإنشاء ملخّص تجريبي','Save and generate sample summary'),'sparkles','secondary')}
+    </form>${ready?brief(c,env):''}`
   }
 
   function brief(c,env) {
     const {match}=env
-    const conflicts=match.mismatches.filter(key => key in match.topics)
+    const session=joint(c)
+    const conflicts=match.mismatches.filter(key => Object.hasOwn(match.topics,key))
+    const notes=session?session.notes:c.reviewNotes
+    const verify=['a','b'].filter(id=>session?.home?.[id]!=null && session.home[id]!==env[id].answers.q13)
     return `<div class="stack" role="status">
-      ${chip(t('نموذج توضيحي لملخّص الذكاء الاصطناعي','Sample AI summary'),'sparkles','peach')}
-      <small>${t('يعرض الملاحظات المكتوبة أو أمثلة خيالية. لا يوجد تسجيل أو تحليل للصوت.','Shows entered notes or fictional examples. No audio is recorded or analysed.')}</small>
-      ${sessions(c).map(s => summary(s,env)).join('')}
-      ${row(t('نقاط الاتفاق','Shared priorities'),labels(match.agreements,env))}
-      ${row(t('نقاط للنقاش','Differences to explore'),labels(match.discuss,env))}
-      ${row(t('تعارضات في الأولويات الثابتة','Conflicting non-negotiables'),labels(conflicts,env))}
-      ${row(t('مقترح للّقاء المشترك','Suggested joint agenda'),match.discuss.map(key => agenda(key)).join('<br>'))}
+      ${chip(t('ملخّص توضيحي بالذكاء الاصطناعي','Sample AI summary'),'sparkles','peach')}
+      <small>${session?t('من الاستبيان والملاحظات فقط','From answers and notes only'):t('من الاستبيان فقط','From the questionnaire only')}</small>
+      <article class="plan">
+        ${row(t('نقاط الاتفاق','In common'),labels(match.agreements,env))}
+        ${row(t('للنقاش','To discuss'),labels(match.discuss,env))}
+        ${conflicts.length?row(t('أولويات متعارضة','Conflicting priorities'),labels(conflicts,env)):''}
+        ${verify.length?row(t('تحتاج خطّة السكن إلى توضيح','Clarify housing plans with'),verify.map(side).join(t('، ', ', '))):''}
+      </article>
+      ${notes?fold(t('ملاحظاتك','Your notes'),`<bdi dir="auto">${escape(notes)}</bdi>`):''}
+      ${fold(t('أسئلة مقترحة','Suggested questions'),match.discuss.map(k=>`<p>${agenda(k)}</p>`).join(''))}
     </div>`
   }
 
-  function picker(c,env,n) {
-    const prior=c.recommendations[n]
-    if (prior) return row(t('التوصية المسجّلة','Recorded recommendation'),recommendations()[prior.value]+' · '+labels(prior.topics,env))
+  function picker(c,env) {
+    const prior=c.recommendations[1]
+    if (prior) return fold(t('التوصية المسجّلة','Saved recommendation'),row(recommendations()[prior.value],labels(prior.topics,env)))
+    if (c.stage!=='decision') return ''
     const choices=Object.keys(env.match.topics)
-    const topicSelect=i => `<label class="field">${i?t('موضوع إضافي','Additional topic'):t('موضوع التوصية','Reason for recommendation')}
-      <select name="topic${i}">${i?`<option value="">${t('دون موضوع إضافي','None')}</option>`:''}
+    const topicSelect=i => `<label class="field">${i?t('موضوع إضافي','Additional topic'):t('الموضوع','Topic')}
+      <select name="topic${i}">${i?`<option value="">${t('لا يوجد','None')}</option>`:''}
       ${choices.map(key => option(key,env.topic(key),env.match.discuss[i])).join('')}</select></label>`
     return `<form class="record" data-form="adv-recommend">
-      <label class="field">${t('توصيتك للجولة','Your recommendation for round')} ${n}
-        <select name="value" required><option value="">${t('اختيار التوصية','Choose a recommendation')}</option>
+      <label class="field">${t('توصيتك · اختياري','Recommendation · Optional')}
+        <select name="value" required><option value="">${t('اختيار التوصية','Choose advice')}</option>
         ${recommendations().map((label,i) => option(i,label)).join('')}</select></label>
-      ${fold(t('الموضوعات المرفقة','Topics to share')+' · '+labels(env.match.discuss,env),topicSelect(0)+topicSelect(1))}
-      <small>${t('يرى الطرفان التوصية وعناوين الموضوعات فقط، والقرار لهما.','Both people see only your advice and topic names. The decision is theirs.')}</small>
-      ${submit(t('تأكيد التوصية','Confirm recommendation'),'check')}
+      ${fold(t('المواضيع المشتركة','Topics to share'),topicSelect(0)+topicSelect(1))}
+      <small>${t('يرى الطرفان التوصية وعناوين المواضيع فقط.','Only advice and topic names are shared.')}</small>
+      ${submit(t('حفظ التوصية','Save recommendation'),'check')}
     </form>`
   }
 
   function render(c,env) {
     const {match,bars}=env
-    const completed=sessions(c)
-    const n=round(c)
-    const output=c.summaryCount && c.summaryCount===completed.length
-    return `${chip(t('للمستشارة الأسرية فقط','Private advisor view'),'lock-keyhole','sage')}
-      <h1>${t('ملف الحالة','Case file')} <bdi>${escape(c.id)}</bdi></h1>
+    const details=fold(t('التقارب حسب الموضوع','Alignment by topic'),bars(match))+comparison(env)+review(c,env)+picker(c,env)
+    return `${chip(t('للمستشارة الأسرية فقط','Private adviser view'),'lock-keyhole','sage')}
+      <h1>${t('الحالة','Case')} <bdi>${escape(c.id)}</bdi></h1>
       <div class="highlight">
-        <div class="split"><strong>${t('توافق التفضيلات','Preference alignment')}</strong><bdi>${match.mutual.toFixed(1)}%</bdi></div>
+        <div class="split"><strong>${t('تقارب التفضيلات','Preference alignment')}</strong><bdi>${match.mutual.toFixed(1)}%</bdi></div>
         <small>${t('للنقاش','Discuss')} · ${labels(match.discuss,env)}</small>
       </div>
-      ${fold(t('التوافق حسب الموضوع','Alignment by topic'),bars(match))}
-      ${comparison(env)}
-      ${completed.length?`<form data-form="adv-summary">
-        <fieldset class="stack"><legend>${t('ملاحظات اللقاءات','Session notes')}</legend>
-          ${completed.map(s => sessionForm(s,env)).join('')}
-        </fieldset>
-        ${submit(output?t('حفظ وتحديث الملخّص','Save and refresh summary'):t('حفظ وإنشاء ملخّص تجريبي بالذكاء الاصطناعي','Save and generate AI summary'),'sparkles','secondary')}
-      </form>`:fold(t('محاور الجولة الأولى','Round one checklist'),checklist(env).map((item,i) => `<p>${i+1} · ${item}</p>`).join(''))}
-      ${output?brief(c,env):''}
-      ${n?picker(c,env,n):''}
-      ${c.stage==='record'?btn('record',t('تسجيل الخِطبة','Record khutba'),'calendar-check'):''}`
+      ${c.stage==='record'?btn('record',t('تسجيل الخِطبة','Record engagement'),'calendar-check')+fold(t('مراجعة الحالة','Case review'),details,c.showReview):details}`
   }
 
   function handle(c,env,action,data) {
     if (c.khutbaAt!=null || c.stage==='closed') return null
     if (action==='adv-summary') {
-      const completed=sessions(c)
-      for (const s of completed) {
-        s.notes=String(data['note-'+s.id] || '').trim().slice(0,700)
-        if (s.id==='joint') continue
-        s.checked=checklist(env).map((_,i) => i).filter(i => data['check-'+s.id+'-'+i])
-        const home=data['home-'+s.id]
-        s.home=homeOptions(env).some((_,i) => String(i)===home)?Number(home):null
-      }
-      c.summaryCount=completed.length
+      const session=joint(c)
+      const notes=String(data['note-joint'] || '').trim().slice(0,700)
+      if (session) {
+        session.notes=notes
+        session.home={}
+        const home=env.questions.find(q=>q.id==='q13')
+        for(const id of ['a','b']){
+          const value=data['home-'+id]
+          if(home?.options.some((_,i)=>String(i)===value))session.home[id]=Number(value)
+        }
+      } else c.reviewNotes=notes
+      c.summarySource=session?'joint':'questionnaire'
+      if (c.stage==='record') c.showReview=true
     }
-    const n=round(c)
-    if (action==='adv-recommend' && n && !c.recommendations[n] && ['0','1','2'].includes(data.value)) {
+    if (action==='adv-recommend' && c.stage==='decision' && !c.recommendations[1] && ['0','1','2'].includes(data.value)) {
       const topics=[...new Set([data.topic0,data.topic1].filter(k => Object.hasOwn(env.match.topics,k)))]
-      c.recommendations[n]={value:Number(data.value),topics:topics.length?topics:[...env.match.discuss]}
+      c.recommendations[1]={value:Number(data.value),topics:topics.length?topics:[...env.match.discuss]}
       return 'tracker'
     }
     return null

@@ -1,28 +1,31 @@
 function steps(){
- return [t('التسجيل','Registration'),t('الاستبيان','Questionnaire'),t('الأولويات','Priorities'),t('التعارف','Introduction'),t('اللقاءات','Sessions'),t('بعد الخِطبة','After engagement')]
+ return [t('البداية','Your path'),t('الاستبيان','Questionnaire'),t('الأولويات','Priorities'),t('الاختيار','Matching'),t('القرار','Your choice'),t('الخِطبة','Engagement')]
 }
 const group=()=>({
- register:0,intro:1,question:1,priorities:2,review:2,matches:3,named:3,waiting:3,reply:3,declined:3,
- tracker:4,cases:4,advisor:4,call:4,cooling:4,after:5,finish:5
+ paths:0,register:0,intro:1,question:1,priorities:2,review:2,matches:3,named:3,waiting:3,reply:3,declined:3,
+ tracker:4,cases:4,advisor:4,session:4,cooling:4,after:5,finish:5
 })[model.screen]
 function rail(){
+ if(staff())return staffRail()
  const n=group()
- return `<aside class="rail"><h2>${t('رحلتك مع وِفاق','Your journey')}</h2><ol>${steps().map((title,i)=>`<li ${i===n?'aria-current="step"':i<n?'class="done"':''}><span>${i<n?icon('check',16):i+1}</span><b>${title}</b></li>`).join('')}</ol></aside>`
+ return `<aside class="rail"><h2 class="phase">${t('المرحلة','Phase')} 0${n===5?2:1} · ${pageLabels()[n===5?2:1]}</h2><ol>${steps().map((title,i)=>`<li ${i===n?'aria-current="step"':i<n?'class="done"':''}><span>${i<n?icon('check',16):i+1}</span><b>${title}</b></li>`).join('')}</ol></aside>`
 }
 const staff=()=>['advisor','cases'].includes(model.screen)
 function side(){
  const c=current()
- const action=staff()?link('tracker',t('عرض المشارك','Participant view'),'user-round'):model.screen==='tracker'?btn('cases',t('لوحة المستشارة','Adviser console'),'headset','secondary'):
+ if(staff())return ''
+ const action=model.screen==='tracker'?btn('cases',t('لوحة المستشارة','Adviser console'),'headset','secondary'):
  model.screen==='question'&&!model.editing?link('fill',t('أكمل بأمثلة','Fill remaining'),'sparkles'):''
- const photo=staff()?'support':group()===5?'majlis':group()===4?'support':group()===3?'premium':'heritage'
+ const photo=theme()
  return `<aside class="side"><img src="${art[photo]}" alt="">
- <strong>${staff()?t('نورة','Noura'):model.screen==='reply'?t('الطرف الآخر','Other participant'):local(demoName(me()))}</strong>
- <small>${staff()?t('المستشارة الأسرية','Family adviser'):sample()}${c?' · '+c.id:''}</small>
+ <strong>${model.screen==='reply'?t('الطرف الآخر','Other participant'):local(demoName(me()))}</strong>
+ <small>${sample()}${c?' · '+c.id:''}</small>
  ${action}
  ${link('privacy',t('الخصوصية','Privacy'),'shield-check')}</aside>`
 }
 function render(){
  switch(model.screen){
+  case 'paths':return pathScreen()
   case 'register':return registration()
   case 'intro':return intro()
   case 'question':return questionView()
@@ -32,31 +35,33 @@ function render(){
   case 'named':return named()
   case 'waiting':case 'reply':return waiting()
   case 'tracker':return tracker()
-  case 'cases':return caseList()
-  case 'advisor':return Advisor.render(current(),envFor(current()))+goBack('tracker',t('العودة إلى المشارك','Back to participant'))
-  case 'call':return callView()
+  case 'cases':return adviserAccount()?desk():caseList()
+  case 'advisor':return staffCase()
   case 'cooling':case 'declined':return resolution()
-  case 'after':return After.render(model.after)
+  case 'session':case 'after':return After.render(model.after)
   case 'finish':return `<img class="inset" src="${art.majlis}" alt="">${chip(t('اكتملت التجربة','Demo complete'),'circle-check','sage')}
    ${heading(t('قرار الزواج لكما','The choice is yours'),t('شكرًا لتجربة وِفاق','Thank you for exploring Wifaq.'))}
    ${btn('reset',t('تجربة المسار الآخر','Try the other path'),'refresh-cw')}${model.after?.closed?'':goBack('after',t('العودة إلى خطّتي','Back to my plan'))}`
  }
 }
 function header(){
- return `<div class="wrap bar"><button class="logo" data-act="${model.screen==='start'?'how':'menu'}"><img alt="" width="44" height="39" src="${art.logo}">${t('وِفــاق','Wifaq')}</button>
- <div class="actions">${model.screen==='start'?link('how',t('كيف يعمل وِفاق؟','How it works')):btn('menu',t('التجربة','Demo'),'settings-2','link')}
+ return `<div class="wrap bar"><button class="logo" data-act="home" aria-label="${t('وِفاق · الرئيسية','Wifaq · Home')}"><img alt="" width="44" height="39" src="${markFor(theme())}">${t('وِفــاق','Wifaq')}</button>
+ <div class="actions">${model.screen==='start'?(model.returnTo?btn('resume',t('متابعة','Resume')):btn('slide:3',t('تسجيل الدخول','Sign in'))):accountBar()}
  ${btn('lang',t('English','العربية'),'globe','link language',`lang="${t('en','ar')}"`)}</div></div>`
 }
 function show(keep=false){
  ui.lang=model.lang
  document.documentElement.lang=ui.lang
  document.documentElement.dir=t('rtl','ltr')
+ applyTheme()
  document.title=t('وِفاق · رحلة الزواج','Wifaq · Marriage journey')
  $('.skip').textContent=t('انتقل إلى المحتوى','Skip to content')
  $('#top').innerHTML=header()
+ document.body.classList.toggle('onHome',model.screen==='start')
  const main=$('#main')
- main.innerHTML=model.screen==='start'?start():`<div class="wrap workspace"><div class="layout">${rail()}<section class="panel" data-screen="${model.screen}">${render()}</section>${side()}</div></div>`
- mountFeedback()
+ main.innerHTML=model.screen==='start'?start():`<div class="wrap workspace"><div class="layout ${staff()?'staffLayout':''}">${rail()}<section class="panel" data-screen="${model.screen}">${render()}</section>${side()}</div></div>`
+ if(model.screen==='start'){prepareSlides(keep?sceneIndex:0);refreshCounts()}
+ else mountFeedback()
  storeState()
  if(!keep){
    window.scrollTo(0,0)
@@ -116,6 +121,7 @@ function baseline(){
 }
 function run(action,data={}){
  if(action==='close')return sheet.close()
+ if(adviserAccount()&&!['menu','signout','reset','home','restart','resume','up','down','slide','lang','how','privacy','cases','advisor','adv-summary','adv-recommend'].includes(action.split(':')[0]))return
  if(action==='lang'){
   const inputs=[...document.querySelectorAll('main input,main textarea,main select')].map(e=>[e.value,e.checked])
   const expanded=[...document.querySelectorAll('main details')].map(e=>e.open)
@@ -130,15 +136,30 @@ function run(action,data={}){
   if(own){$('#customEditor').hidden=false;$('[data-act="custom"]').setAttribute('aria-expanded','true')}
   return
  }
- if(action.startsWith('after-')&&model.screen==='after'){
-  After.handle(action,data,model.after)
-  if(model.after.done)return navigate('finish')
+ if(action.startsWith('after-')&&['session','after'].includes(model.screen)){
+  const s=model.after,c=current()
+  After.handle(action,data,s)
+  if(model.screen==='session'){
+   if(s.closed){
+    Matching.stop(model.db,me().id,'personal',now())
+    return navigate('cooling')
+   }
+   if(s.skipped||s.sessionsCompleted===1){
+    if(!s.skipped)c.sessions=[{id:'joint',completedAt:now(),duration:s.conversationSeconds}]
+    setStage(c,'decision')
+    return navigate('tracker')
+   }
+  }
+  if(s.done){
+   if(!s.closed)countStep('complete')
+   return navigate('finish')
+  }
   return show()
  }
  if(action.startsWith('adv-')&&model.screen==='advisor'){
   const c=current()
   const result=Advisor.handle(c,envFor(c),action,data)
-  if(result)return navigate(result)
+  if(result)return navigate(adviserAccount()?'cases':result)
   show(true)
   $('.stack[role=status]')?.scrollIntoView({block:'center'})
   return
@@ -147,28 +168,55 @@ function run(action,data={}){
  const p=me(),c=current(),db=model.db
  if(sheet.open)sheet.close()
  switch(key){
+ case 'home':
+  if(model.screen==='start')return goSlide(0)
+  if(model.after?.inCall)model.after.booking.paused=true
+  model.returnTo=model.screen
+  return navigate('start')
+ case 'resume':{
+  if(!model.returnTo)return
+  const screen=model.returnTo
+  delete model.returnTo
+  navigate(screen)
+  return tick()
+ }
+ case 'slide':return goSlide(Number(arg))
+ case 'up':return goSlide(sceneIndex-1)
+ case 'down':return goSlide((sceneIndex+1)%4)
+ case 'restart':return popup(t('مسح التجربة الحالية؟','Clear this demo?'),btn('reset',t('البدء من جديد','Start again'),'refresh-cw')+link('close',t('إلغاء','Cancel')))
+ case 'helpPriority':return priorityHelp(arg)
  case 'how':
   return popup(t('رحلتك مع وِفاق','Your journey with Wifaq'),
-   `<div class="stack">${[t('اختر شخصًا في بالك أو اطلب ترشيحات.','Choose someone you know or ask for introductions.'),t('أجب عن استبيان واحد وحدّد أولوياتك.','Complete one questionnaire and set your priorities.'),t('بعد موافقة الطرفين، تبدأ اللقاءات بإشراف المستشارة الأسرية.','When both agree, an adviser guides private and joint conversations.'),t('تلتقي الأسرتان. بعد الخِطبة تستمرّان بالحوار دون تكرار الأسئلة.','The families meet. After engagement, continue together without repeating questions.')].map((x,i)=>`<div class="line"><span><b>${i+1}</b>${x}</span></div>`).join('')}</div>
+   `<div class="stack">${[t('استبيان واحد ثم اختيار متبادل.','One questionnaire, then mutual selection.'),t('جلسة اختيارية قبل الخِطبة بموافقتكما وموافقة وليّ أمر من كل أسرة.','One optional call before engagement needs both people’s consent and one guardian’s approval per family.'),t('بعد لقاء الأسرتين وتسجيل الخِطبة، تبدأ تمارينكما.','Meet the families, record the engagement and start your plan.')].map((x,i)=>`<div class="line"><span><b>${i+1}</b>${x}</span></div>`).join('')}</div>
    ${btn('close',t('فهمت','Got it'),'check')}`)
  case 'privacy':
-  return popup(t('الخصوصية في التجربة','Privacy in this demo'),`<p>${t('استخدم أمثلة خيالية فقط. تبديل الأدوار متاح للتجربة ولا توجد حسابات حقيقية. تُحفظ اختياراتك في جلسة هذا التبويب متى أمكن حتى تصفير التجربة.','Use fictional details only. Role switching is simulated without real accounts. This tab keeps your choices for the session when available. Reset to clear them.')}</p>
-  <p>${privacy()} ${t('لا نعرض الإجابات المكتوبة أو الصحية في الترشيحات. يظهر العمر والإمارة ونبذة مختصرة عن البيانات العامة.','Introductions show age, emirate and a short public profile. Written answers and health details stay out of it.')}</p>
-  ${note(t('لا تُرسل دعوات أو إجابات. المكالمات والملخّصات محاكاة. عند إرسال ملاحظة عبر الموقع، يتلقّى فريق وِفاق نصّها واسم الصفحة واللغة.','Calls and summaries are simulated. No invitations or questionnaire answers are sent. If you send feedback online, Wifaq receives your note, page name and language.'),'shield-check','sage')}`)
- case 'menu':
-  return popup(t('تجربة وِفاق','Wifaq demo'),`<p>${t('بيانات خيالية على هذا الجهاز فقط','Fictional data on this device only')}</p>
+  return popup(t('الخصوصية','Privacy'),`<p>${privacy()}</p>
+  <p>${t('إجاباتك في هذا التبويب فقط. الهويّة والأدوار والموافقات والمكالمات والتقارير تجريبية.','Answers stay in this tab. Identity, roles, approvals, calls and reports are simulated.')}</p>
+  ${note(t('يعدّ الموقع التسجيل وإتمام التجربة بمعرّف عشوائي للمتصفّح. عند إرسال ملاحظة نتلقّى نصّها واسم الصفحة واللغة.','The website counts registrations and completions with a random browser ID. Sending feedback shares the note, screen name and language.'),'shield-check','sage')}`)
+ case 'menu':{
+  const id=staff()?'advisor':model.account
+  return popup(accountName(id),`<p>${accountRole(id)} · ${sample()}</p>
   ${model.screen==='tracker'?btn('cases',t('لوحة المستشارة','Adviser console'),'headset','secondary'):''}
-  ${link('how',t('كيف يعمل وِفاق؟','How it works'),'circle-help')+link('privacy',t('الخصوصية','Privacy'),'shield-check')+btn('reset',t('مسح التجربة والبدء من جديد','Clear demo and start over'),'refresh-cw','secondary')}`)
- case 'reset':model=fresh();return show()
- case 'route':model.route=arg;return navigate('register')
+  ${link('how',t('كيف يعمل وِفاق؟','How it works'),'circle-help')+link('privacy',t('الخصوصية','Privacy'),'shield-check')}
+  ${btn('reset',t('تغيير الحساب','Switch demo account'),'refresh-cw','secondary')}
+  ${btn('signout',t('تسجيل الخروج','Sign out'),'log-out')}
+  <small>${t('تغيير الحساب أو الخروج يمسح هذه التجربة.','Switching or signing out clears this demo.')}</small>`)
+ }
+ case 'account':return pickAccount(arg)
+ case 'signin':return signIn()
+ case 'reset':case 'signout':
+  model=fresh()
+  show()
+  return goSlide(3,true)
+ case 'paths':return navigate('paths')
+ case 'route':
+  if(!['A','B'].includes(model.account)||!['known','find'].includes(arg))return
+  model.route=arg
+  return navigate(known()?'register':'intro')
  case 'register':
-  if(known()&&!(data.first??model.first).trim())return say(t('أدخل اسمًا أولًا خياليًا.','Enter a fictional first name.'))
-  if(data.identity){
-   model.first=(data.first||'').trim().slice(0,32)
-   return navigate('intro')
-  }
-  return navigate('register')
- case 'start':return navigate('start')
+  if(!known()||!(data.first??model.first).trim())return say(t('أدخل اسمًا أولًا خياليًا.','Enter a fictional first name.'))
+  model.first=(data.first||'').trim().slice(0,32)
+  return navigate('intro')
  case 'begin':model.editing=false;model.i=Math.max(0,qlist().findIndex(q=>model.draft[q.id]==null));return navigate('question')
  case 'sample':return fill(true)
  case 'fill':return fill(false)
@@ -239,27 +287,18 @@ function run(action,data={}){
   const nextCase=Matching.respond(db,s.to,key==='accept',now())
   if(!nextCase){model.expired=false;return navigate('declined')}
   Object.assign(nextCase,{sessions:[],recommendations:{},decisions:{},stages:{}})
-  setStage(nextCase,'round1')
-  return navigate('tracker')
+  setStage(nextCase,'conversation')
+  beginSession(nextCase)
+  return navigate('session')
  }
- case 'cases':case 'advisor':case 'tracker':if(c&&!c.khutbaAt)navigate(key);return
- case 'join':
-  model.call={id:c.stage==='round2'?'joint':c.sessions.length?'b':'a',start:Date.now()}
-  return navigate('call')
- case 'end':{
-  const session=model.call
-  c.sessions.push({id:session.id,completedAt:now(),duration:Math.floor((Date.now()-session.start)/1000)})
-  if(session.id==='b')setStage(c,'decision1')
-  if(session.id==='joint')setStage(c,'decision2')
-  model.call=null
-  return navigate('tracker')
- }
+ case 'cases':case 'advisor':case 'tracker':
+  if(adviserAccount()&&key==='tracker')return
+  if(c&&!c.khutbaAt&&c.stage!=='conversation')navigate(key)
+  return
  case 'proceed':{
-  const round=which(c)
-  if(!c.recommendations[round])return
-  const d=c.decisions[round]??={}
-  if(d.a){d.b=true;setStage(c,round===1?'round2':'meet')}
-  else d.a=true
+  if(c?.stage!=='decision')return
+  if(c.decisions.a){c.decisions.b=true;setStage(c,'meet')}
+  else c.decisions.a=true
   return show()
  }
  case 'met':if(c.stage==='meet')setStage(c,'record');return show()
@@ -269,9 +308,13 @@ function run(action,data={}){
    <form data-form="closeCase"><label class="field">${t('سبب خاص','Private reason')}<select name="reason">
    <option value="personal">${t('أفضل عدم الإفصاح','Prefer not to say')}</option><option value="timing">${t('التوقيت','Timing')}</option><option value="priorities">${t('اختلاف الأولويات','Different priorities')}</option></select></label>
    ${submit(t('تأكيد الإنهاء','Confirm stop'),'door-open','danger')}</form>${link('close',t('إلغاء','Cancel'))}`)
- case 'closeCase':Matching.stop(db,p.id,data.reason,now());model.call=null;return navigate('cooling')
+ case 'closeCase':Matching.stop(db,p.id,data.reason,now());model.after=null;return navigate('cooling')
  case 'wait7':model.offset+=7*day;Matching.tick(db,now());return show()
- case 'anotherName':model=fresh();model.route='known';return navigate('register')
+ case 'anotherName':{
+  const id=model.id
+  model=fresh();model.account=model.preview=model.id=id
+  model.route='known';return navigate('register')
+ }
  case 'returnSet':model.route='find';model.saved=false;return navigate('matches')
  case 'after':model.after.done=false;return navigate('after')
  }
@@ -291,8 +334,7 @@ function tick(){
   navigate('declined')
  }
  if(p.state==='cooling'&&p.coolingUntil<=now()){Matching.tick(model.db,now());show()}
- if($('#timer')&&model.call)$('#timer').textContent=timeLabel()
- if(model.screen==='after')After.tick(model.after)
+ if(model.screen==='session')After.tick(model.after)
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')
@@ -307,11 +349,6 @@ document.addEventListener('input',e=>{
  if(e.target.name==='first')model.first=e.target.value
 })
 document.addEventListener('change',e=>{
- if(e.target.name==='identity'){
-  model.id=e.target.value
-  model.draft={};model.priorities={}
-  show(true)
- }
  if(e.target.name==='rep'){
   me().familyRep=e.target.checked
   const preview=$('[data-screen="review"] details')
