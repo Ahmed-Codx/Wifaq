@@ -1,0 +1,1296 @@
+[
+  {
+    "id": "q1",
+    "section": "about_you",
+    "text": "Marital history",
+    "type": "A",
+    "options": [
+      "Never married",
+      "Divorced",
+      "Widowed"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "ar": "هل سبق لي الزواج؟",
+    "optionsAr": [
+      "لم يسبق لي الزواج",
+      "انتهى زواجي بالطلاق",
+      "توفّي شريك حياتي"
+    ],
+    "why": "We check whether both people are open to each other’s marital history.",
+    "whyAr": "نتحقق من تقبّل كل طرف لتجربة الآخر الزوجية السابقة."
+  },
+  {
+    "id": "q2",
+    "section": "about_you",
+    "text": "Children from a previous marriage",
+    "type": "A",
+    "options": [
+      "None",
+      "1",
+      "2 or more"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "show_if": "q1 != 0",
+    "ar": "كم لديّ من الأبناء من زواج سابق؟",
+    "optionsAr": [
+      "ليس لديّ أبناء",
+      "واحد",
+      "اثنان أو أكثر"
+    ],
+    "why": "Some people are open to a previous marriage only if there are no children.",
+    "whyAr": "يتقبّل بعض الأشخاص زواجًا سابقًا إذا لم يكن هناك أبناء."
+  },
+  {
+    "id": "q3",
+    "section": "about_you",
+    "text": "Highest education",
+    "type": "A",
+    "options": [
+      "Secondary",
+      "Diploma",
+      "Bachelor's",
+      "Master's or higher"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "ar": "ما أعلى مؤهّل دراسي حصلت عليه؟",
+    "optionsAr": [
+      "الثانوية العامة",
+      "دبلوم",
+      "بكالوريوس",
+      "ماجستير أو أعلى"
+    ],
+    "why": "We compare your qualification with the other person’s education preference.",
+    "whyAr": "نقارن مؤهّلك بالمستوى الدراسي الذي يفضّله الطرف الآخر."
+  },
+  {
+    "id": "q4",
+    "section": "about_you",
+    "text": "Work sector",
+    "type": "A",
+    "options": [
+      "Government",
+      "Semi-government",
+      "Private",
+      "Military or police",
+      "Own business",
+      "Studying",
+      "Not working"
+    ],
+    "scoring": "none_profile_only",
+    "allow_other": true,
+    "ar": "في أي قطاع أعمل؟",
+    "optionsAr": [
+      "حكومي",
+      "شبه حكومي",
+      "خاص",
+      "القوات المسلحة أو الشرطة",
+      "لديّ مشروع خاص",
+      "أدرس",
+      "لا أعمل"
+    ],
+    "why": "Your profile shows your sector without naming your employer.",
+    "whyAr": "نُظهر قطاع العمل في الملف دون ذكر اسم جهة العمل."
+  },
+  {
+    "id": "q5",
+    "section": "about_you",
+    "text": "Work schedule",
+    "type": "A",
+    "options": [
+      "Regular day hours",
+      "Shifts",
+      "Rotation away from home",
+      "Long hours or frequent travel",
+      "Flexible or remote",
+      "Not working"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "ar": "كيف يبدو جدول عملي؟",
+    "optionsAr": [
+      "دوام نهاري منتظم",
+      "مناوبات",
+      "مناوبات لأيام بعيدًا عن المنزل",
+      "ساعات طويلة أو سفر متكرر",
+      "دوام مرن أو عمل عن بُعد",
+      "لا أعمل"
+    ],
+    "why": "We check whether time away for work fits both people’s expectations.",
+    "whyAr": "نتحقق من تقبّل الطرفين للغياب عن المنزل بسبب العمل."
+  },
+  {
+    "id": "q6",
+    "section": "about_you",
+    "text": "Smoking, including medwakh and vape",
+    "type": "A",
+    "options": [
+      "No",
+      "Occasionally",
+      "Yes"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "ar": "هل أدخّن، بما في ذلك المدواخ والسجائر الإلكترونية؟",
+    "optionsAr": [
+      "لا",
+      "أحيانًا",
+      "نعم"
+    ],
+    "why": "We check how your smoking habits fit the other person’s preferences.",
+    "whyAr": "نقارن عادات التدخين بما يتقبّله الطرف الآخر."
+  },
+  {
+    "id": "q37",
+    "section": "health",
+    "text": "How does your health currently affect everyday tasks?",
+    "type": "P",
+    "options": [
+      "I manage my usual routine",
+      "I adjust my routine on some days",
+      "I regularly need help or adjustments",
+      "Prefer to discuss privately"
+    ],
+    "scoring": "private",
+    "allow_other": true,
+    "ar": "كيف تؤثّر حالتي الصحية حاليًا في مهامي اليومية؟",
+    "optionsAr": [
+      "أمارس أنشطتي كالمعتاد",
+      "أغيّر روتيني في بعض الأيام",
+      "أحتاج بانتظام إلى مساعدة أو ترتيبات خاصة",
+      "أفضّل مناقشة ذلك على انفراد"
+    ],
+    "why": "Your adviser can discuss practical needs without asking for a diagnosis.",
+    "whyAr": "يمكن للمستشار الأسري مناقشة احتياجاتك اليومية دون طلب تشخيص طبي.",
+    "sample": 0
+  },
+  {
+    "id": "q38",
+    "section": "health",
+    "text": "What would help you manage any ongoing treatment or appointments?",
+    "type": "P",
+    "options": [
+      "I have no ongoing care needs",
+      "I manage my care independently",
+      "I need flexibility in our weekly plans",
+      "I would like someone to come with me",
+      "Prefer to discuss privately"
+    ],
+    "scoring": "private",
+    "allow_other": true,
+    "ar": "ما الذي يساعدني على الالتزام بأي علاج أو مواعيد طبية مستمرة؟",
+    "optionsAr": [
+      "لا أحتاج إلى متابعة حاليًا",
+      "أتولّى المتابعة بنفسي",
+      "أحتاج إلى مرونة في جدولنا الأسبوعي",
+      "أودّ أن يرافقني أحد",
+      "أفضّل مناقشة ذلك على انفراد"
+    ],
+    "why": "Your adviser can help you explain what support would fit your schedule.",
+    "whyAr": "يمكن للمستشار الأسري مساعدتك في توضيح الدعم الذي يناسب مواعيدك.",
+    "sample": 1
+  },
+  {
+    "id": "q39",
+    "section": "health",
+    "text": "If stress affects your sleep or mood for several days, what helps most?",
+    "type": "P",
+    "options": [
+      "Quiet time on my own",
+      "Someone listening without giving advice",
+      "Help with everyday responsibilities",
+      "Support in speaking to a professional",
+      "Prefer to discuss privately"
+    ],
+    "scoring": "private",
+    "allow_other": true,
+    "ar": "إذا أثّر الضغط النفسي في نومي أو مزاجي لعدّة أيام، فما أكثر ما يساعدني؟",
+    "optionsAr": [
+      "وقت هادئ بمفردي",
+      "أن يُصغي إليّ أحد دون تقديم نصائح",
+      "المساعدة في المسؤوليات اليومية",
+      "التشجيع على التواصل مع مختصّ",
+      "أفضّل مناقشة ذلك على انفراد"
+    ],
+    "why": "Your adviser can help you put your preferred kind of emotional support into words.",
+    "whyAr": "يمكن للمستشار الأسري مساعدتك على وصف الدعم النفسي الذي يناسبك.",
+    "sample": 1
+  },
+  {
+    "id": "q40",
+    "section": "health",
+    "text": "When would you want to discuss any health concerns that could affect plans for children?",
+    "type": "P",
+    "options": [
+      "Before engagement, with the adviser’s help",
+      "After engagement, before the marriage contract",
+      "After speaking with a healthcare professional",
+      "I have no concerns to raise now",
+      "Prefer to discuss privately"
+    ],
+    "scoring": "private",
+    "allow_other": true,
+    "ar": "متى أفضّل مناقشة أي مسألة صحية قد تؤثّر في خطط الإنجاب؟",
+    "optionsAr": [
+      "قبل الخطبة بمساعدة المستشار الأسري",
+      "بعد الخطبة وقبل عقد القران",
+      "بعد استشارة مختصّ صحي",
+      "لا توجد مسألة أودّ طرحها حاليًا",
+      "أفضّل مناقشة ذلك على انفراد"
+    ],
+    "why": "Your adviser can help you choose a time to talk without sharing medical details here.",
+    "whyAr": "يساعدك المستشار الأسري على اختيار وقت للحوار دون ذكر تفاصيل طبية هنا.",
+    "sample": 0
+  },
+  {
+    "id": "q7",
+    "section": "what_you_accept",
+    "text": "Partner's age (choose all that apply)",
+    "type": "B",
+    "options": [
+      "18–22",
+      "23–26",
+      "27–30",
+      "31–35",
+      "36–40",
+      "41+"
+    ],
+    "scoring": "filter",
+    "multi_select": "all_that_apply",
+    "allow_other": false,
+    "ar": "ما الفئات العمرية التي تناسبني في شريك الحياة؟ أختار كلّ ما يناسبني.",
+    "optionsAr": [
+      "18–22",
+      "23–26",
+      "27–30",
+      "31–35",
+      "36–40",
+      "41 فأكثر"
+    ],
+    "why": "Both people’s ages must fall within the ranges each selected.",
+    "whyAr": "يجب أن يقع عمر كل طرف ضمن الفئات التي اختارها الآخر."
+  },
+  {
+    "id": "q8",
+    "section": "what_you_accept",
+    "text": "A partner who was married before",
+    "type": "B",
+    "options": [
+      "Acceptable",
+      "Acceptable if no children",
+      "Not acceptable"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "ar": "هل أتقبّل الارتباط بمن سبق له الزواج؟",
+    "optionsAr": [
+      "نعم",
+      "فقط إذا لم يكن لديه أبناء",
+      "لا"
+    ],
+    "why": "Your choice determines whether we include people who were married before.",
+    "whyAr": "يحدّد اختيارك ما إذا كانت الترشيحات تشمل من سبق لهم الزواج."
+  },
+  {
+    "id": "q9",
+    "section": "what_you_accept",
+    "text": "A partner who smokes",
+    "type": "B",
+    "options": [
+      "Acceptable",
+      "Only occasionally",
+      "Not acceptable"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "ar": "هل أتقبّل أن يدخّن شريك حياتي؟",
+    "optionsAr": [
+      "نعم",
+      "فقط إن كان يدخّن أحيانًا",
+      "لا"
+    ],
+    "why": "We check how often a potential partner smokes against your preference.",
+    "whyAr": "نراعي مدى تقبّلك للتدخين عند اختيار الترشيحات."
+  },
+  {
+    "id": "q10",
+    "section": "what_you_accept",
+    "text": "Partner's minimum education",
+    "type": "B",
+    "options": [
+      "Any",
+      "Diploma or above",
+      "Bachelor's or above"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "ar": "ما الحدّ الأدنى للمؤهّل الدراسي لشريك حياتي؟",
+    "optionsAr": [
+      "أي مستوى دراسي",
+      "دبلوم أو أعلى",
+      "بكالوريوس أو أعلى"
+    ],
+    "why": "We include people whose education meets your minimum.",
+    "whyAr": "نراعي الحدّ الأدنى الذي اخترته للمؤهّل الدراسي عند الترشيح."
+  },
+  {
+    "id": "q11",
+    "section": "what_you_accept",
+    "text": "A partner whose work keeps them away for days at a time",
+    "type": "B",
+    "options": [
+      "Acceptable",
+      "Short rotations only",
+      "Not acceptable"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "ar": "هل أتقبّل غياب شريك حياتي لأيام بسبب العمل؟",
+    "optionsAr": [
+      "نعم",
+      "للمناوبات القصيرة فقط",
+      "لا"
+    ],
+    "why": "If you accept short rotations only, the adviser can clarify the length of absences.",
+    "whyAr": "إذا كنت تتقبّل المناوبات القصيرة فقط، يمكن للمستشار الأسري توضيح مدة الغياب."
+  },
+  {
+    "id": "q12",
+    "section": "home_location",
+    "text": "Moving to another emirate after marriage",
+    "type": "B",
+    "options": [
+      "Anywhere",
+      "Neighbouring emirate only",
+      "Must stay in my emirate"
+    ],
+    "scoring": "filter",
+    "allow_other": true,
+    "ar": "هل يمكنني الانتقال إلى إمارة أخرى بعد الزواج؟",
+    "optionsAr": [
+      "إلى أي إمارة",
+      "إلى إمارة مجاورة فقط",
+      "لا بدّ أن أبقى في إمارتي"
+    ],
+    "why": "For different emirates, at least one person must be open to moving to the other’s emirate.",
+    "whyAr": "إذا اختلفت الإمارتان، ينبغي أن يقبل أحد الطرفين الانتقال إلى إمارة الآخر."
+  },
+  {
+    "id": "q13",
+    "section": "home_location",
+    "text": "First home after marriage",
+    "type": "C",
+    "options": [
+      "Independent home",
+      "Independent, near the husband's family",
+      "Own section in the husband's family home",
+      "Open"
+    ],
+    "topic": "home",
+    "scoring": "matrix",
+    "open_option_index": 3,
+    "matrix": {
+      "0-1": 0.7,
+      "0-2": 0.2,
+      "1-2": 0.5
+    },
+    "allow_other": true,
+    "ar": "أين أتخيّل بيتنا الأول بعد الزواج؟",
+    "optionsAr": [
+      "في منزل مستقل",
+      "في منزل مستقل قريب من أهل الزوج",
+      "في قسم مستقل من منزل أهل الزوج",
+      "جميع الخيارات واردة"
+    ],
+    "why": "We compare how much independence and proximity to family you each want.",
+    "whyAr": "نقارن رغبة كل طرف في استقلال السكن والقرب من الأهل."
+  },
+  {
+    "id": "q14",
+    "section": "home_location",
+    "text": "Domestic help",
+    "type": "C",
+    "options": [
+      "Full-time live-in",
+      "Part-time",
+      "None",
+      "Open"
+    ],
+    "topic": "home",
+    "scoring": "ordinal",
+    "open_option_index": 3,
+    "allow_other": true,
+    "ar": "ما نوع المساعدة المنزلية التي أفضّلها؟",
+    "optionsAr": [
+      "مساعدة منزلية مقيمة بدوام كامل",
+      "مساعدة بدوام جزئي",
+      "دون مساعدة منزلية",
+      "جميع الخيارات واردة"
+    ],
+    "why": "This helps you discuss who shares the work and space at home.",
+    "whyAr": "يساعد هذا في مناقشة توزيع أعمال البيت وخصوصيته."
+  },
+  {
+    "id": "q15",
+    "section": "work_money",
+    "text": "Before children, the wife",
+    "type": "C",
+    "options": [
+      "Works full time",
+      "Works part time",
+      "Does not work",
+      "Her decision"
+    ],
+    "topic": "work",
+    "scoring": "ordinal",
+    "open_option_index": 3,
+    "allow_other": true,
+    "ar": "كيف أتصوّر عمل الزوجة قبل الإنجاب؟",
+    "optionsAr": [
+      "تعمل بدوام كامل",
+      "تعمل بدوام جزئي",
+      "لا تعمل",
+      "القرار لها"
+    ],
+    "why": "We compare expectations for work in the first years of marriage.",
+    "whyAr": "نقارن توقّعاتكما بشأن العمل في بداية الزواج."
+  },
+  {
+    "id": "q16",
+    "section": "work_money",
+    "text": "After the first child, the wife",
+    "type": "C",
+    "options": [
+      "Continues full time",
+      "Part time or flexible",
+      "Stops working",
+      "Her decision"
+    ],
+    "topic": "work",
+    "scoring": "ordinal",
+    "open_option_index": 3,
+    "allow_other": true,
+    "ar": "كيف أتصوّر عمل الزوجة بعد ولادة الطفل الأول؟",
+    "optionsAr": [
+      "تواصل العمل بدوام كامل",
+      "تعمل بدوام جزئي أو مرن",
+      "تتوقّف عن العمل",
+      "القرار لها"
+    ],
+    "why": "Your answers can help you plan childcare and work schedules together.",
+    "whyAr": "تساعدكما الإجابات في التخطيط لرعاية الطفل وتنظيم أوقات العمل."
+  },
+  {
+    "id": "q17",
+    "section": "work_money",
+    "text": "The wife's salary",
+    "type": "C",
+    "options": [
+      "Hers alone",
+      "Partly to the household",
+      "Fully shared",
+      "Decide together"
+    ],
+    "topic": "money",
+    "scoring": "matrix",
+    "open_option_index": 3,
+    "matrix": {
+      "0-1": 0.5,
+      "0-2": 0,
+      "1-2": 0.5
+    },
+    "allow_other": true,
+    "ar": "كيف أتصوّر استخدام راتب الزوجة؟",
+    "optionsAr": [
+      "تحتفظ به كاملًا",
+      "تساهم بجزء منه في مصاريف المنزل",
+      "نتشاركه كاملًا",
+      "نقرّر معًا"
+    ],
+    "why": "We compare expectations about contributions without asking for salary amounts.",
+    "whyAr": "نقارن توقّعاتكما بشأن المساهمة في المصاريف دون طلب قيمة الراتب."
+  },
+  {
+    "id": "q18",
+    "section": "work_money",
+    "text": "Household money is managed by",
+    "type": "C",
+    "options": [
+      "The husband",
+      "Jointly",
+      "Whoever is better at it"
+    ],
+    "topic": "money",
+    "scoring": "matrix",
+    "matrix": {
+      "0-1": 0.5,
+      "0-2": 0.5,
+      "1-2": 0.75
+    },
+    "allow_other": true,
+    "ar": "من يدير ميزانية المنزل؟",
+    "optionsAr": [
+      "الزوج",
+      "نديرها معًا",
+      "الأقدر منّا على إدارتها"
+    ],
+    "why": "This identifies who each of you expects to manage household spending.",
+    "whyAr": "نعرف مَن يتوقّع كل طرف أن يتولّى إدارة مصاريف المنزل."
+  },
+  {
+    "id": "q19",
+    "section": "work_money",
+    "text": "Spending style",
+    "type": "C",
+    "options": [
+      "Save first",
+      "Balanced",
+      "Enjoy now"
+    ],
+    "topic": "money",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "ما أسلوبي في الإنفاق؟",
+    "optionsAr": [
+      "أدّخر أولًا",
+      "أوازن بين الادّخار والإنفاق",
+      "أفضّل الاستمتاع بما لديّ الآن"
+    ],
+    "why": "We compare how you balance today’s spending with future plans.",
+    "whyAr": "نقارن كيفية الموازنة بين مصاريف اليوم وخطط المستقبل."
+  },
+  {
+    "id": "q20",
+    "section": "work_money",
+    "text": "Wedding size",
+    "type": "C",
+    "options": [
+      "Small, family only",
+      "Medium",
+      "Large celebration",
+      "Open"
+    ],
+    "topic": "money",
+    "scoring": "ordinal",
+    "open_option_index": 3,
+    "allow_other": true,
+    "ar": "ما حجم حفل الزفاف الذي أفضّله؟",
+    "optionsAr": [
+      "حفل صغير يقتصر على العائلة",
+      "حفل متوسط",
+      "حفل كبير",
+      "جميع الخيارات واردة"
+    ],
+    "why": "This helps you discuss the guest list and the scale of the celebration early.",
+    "whyAr": "يساعدكما هذا على مناقشة عدد المدعوّين وحجم الحفل مبكرًا."
+  },
+  {
+    "id": "q21",
+    "section": "children",
+    "text": "Number of children",
+    "type": "C",
+    "options": [
+      "1–2",
+      "3–4",
+      "5 or more",
+      "As God wills"
+    ],
+    "topic": "kids",
+    "scoring": "ordinal",
+    "open_option_index": 3,
+    "allow_other": true,
+    "ar": "ما عدد الأبناء الذي أتمنّاه؟",
+    "optionsAr": [
+      "طفل أو طفلان",
+      "ثلاثة أو أربعة",
+      "خمسة فأكثر",
+      "ما يكتبه الله لنا"
+    ],
+    "why": "We compare the family size each of you hopes for.",
+    "whyAr": "نقارن تصوّر كل طرف لحجم الأسرة التي يتمنّاها."
+  },
+  {
+    "id": "q22",
+    "section": "children",
+    "text": "First child",
+    "type": "C",
+    "options": [
+      "Soon after marriage",
+      "After 1–2 years",
+      "After more than 2 years",
+      "As God wills"
+    ],
+    "topic": "kids",
+    "scoring": "ordinal",
+    "open_option_index": 3,
+    "allow_other": true,
+    "ar": "متى أتمنّى أن نرزق بطفلنا الأول؟",
+    "optionsAr": [
+      "بعد الزواج بوقت قصير",
+      "بعد سنة إلى سنتين",
+      "بعد أكثر من سنتين",
+      "متى ما شاء الله"
+    ],
+    "why": "This helps you discuss timing and how it fits your other plans.",
+    "whyAr": "يساعدكما هذا على مناقشة توقيت الإنجاب ومدى ملاءمته لخططكما الأخرى."
+  },
+  {
+    "id": "q23",
+    "section": "children",
+    "text": "Childcare while both parents work",
+    "type": "C",
+    "options": [
+      "Grandparents",
+      "Nanny at home",
+      "Nursery",
+      "Mother stays home"
+    ],
+    "topic": "kids",
+    "scoring": "matrix",
+    "matrix": {
+      "0-1": 0.5,
+      "0-2": 0.6,
+      "0-3": 0.5,
+      "1-2": 0.6,
+      "1-3": 0.2,
+      "2-3": 0.3
+    },
+    "allow_other": true,
+    "ar": "من أفضّل أن يرعى الأطفال أثناء دوام الوالدين؟",
+    "optionsAr": [
+      "الجدّ أو الجدّة",
+      "مربّية في المنزل",
+      "الحضانة",
+      "أفضّل أن تتفرّغ الأم لرعايتهم"
+    ],
+    "why": "Comparing childcare plans can reveal different expectations of grandparents or parents.",
+    "whyAr": "تساعد مقارنة خطط الرعاية على توضيح الدور المتوقّع من الوالدين والأجداد."
+  },
+  {
+    "id": "q24",
+    "section": "family",
+    "text": "In big decisions, our parents' opinion",
+    "type": "C",
+    "options": [
+      "We decide alone",
+      "They advise, we decide",
+      "Their view weighs heavily"
+    ],
+    "topic": "fam",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "ما دور رأي والدينا في القرارات الكبيرة؟",
+    "optionsAr": [
+      "نقرّر بمفردنا",
+      "نستشيرهم والقرار لنا",
+      "لرأيهم وزن كبير في قرارنا"
+    ],
+    "why": "We compare how much influence each person expects parents to have.",
+    "whyAr": "نقارن مدى تأثير رأي الوالدين الذي يتوقّعه كل طرف."
+  },
+  {
+    "id": "q25",
+    "section": "family",
+    "text": "Visiting family",
+    "type": "C",
+    "options": [
+      "Daily",
+      "Several times a week",
+      "Weekly",
+      "Less often"
+    ],
+    "topic": "fam",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "كم مرّة أفضّل أن نزور الأهل؟",
+    "optionsAr": [
+      "يوميًا",
+      "عدّة مرّات في الأسبوع",
+      "مرّة في الأسبوع",
+      "أقل من مرّة في الأسبوع"
+    ],
+    "why": "We compare how often each of you would like to set aside time for family visits.",
+    "whyAr": "نقارن الوقت الذي يفضّل كل طرف تخصيصه للزيارات العائلية."
+  },
+  {
+    "id": "q26",
+    "section": "family",
+    "text": "A parent living with us later, if needed",
+    "type": "C",
+    "options": [
+      "Yes",
+      "Only if necessary",
+      "Prefer not"
+    ],
+    "topic": "fam",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "هل أتقبّل أن يسكن معنا أحد والدينا مستقبلًا إذا احتاج إلى ذلك؟",
+    "optionsAr": [
+      "نعم",
+      "عند الضرورة فقط",
+      "أفضّل ألّا يسكن معنا"
+    ],
+    "why": "This brings up future care arrangements that may affect your home.",
+    "whyAr": "يساعدكما هذا على مناقشة ترتيبات رعاية الوالدين التي قد تؤثّر في السكن."
+  },
+  {
+    "id": "q41",
+    "section": "family",
+    "text": "How often do you currently care for a relative who depends on you?",
+    "type": "P",
+    "options": [
+      "I have no caregiving duties",
+      "Occasionally, as needed",
+      "On specific days each week",
+      "Every day",
+      "Prefer to discuss privately"
+    ],
+    "scoring": "private",
+    "allow_other": true,
+    "ar": "كم مرّة أقدّم الرعاية حاليًا لأحد أفراد عائلتي ممّن يعتمدون عليّ؟",
+    "optionsAr": [
+      "ليست لديّ مسؤوليات رعاية",
+      "من حين إلى آخر حسب الحاجة",
+      "في أيام محدّدة من الأسبوع",
+      "يوميًا",
+      "أفضّل مناقشة ذلك على انفراد"
+    ],
+    "why": "Your adviser can help plan around existing commitments without identifying relatives.",
+    "whyAr": "يساعدك المستشار الأسري على مراعاة التزاماتك الحالية دون ذكر أسماء أقاربك.",
+    "sample": 1
+  },
+  {
+    "id": "q42",
+    "section": "family",
+    "text": "How much notice would you like before relatives visit your home?",
+    "type": "C",
+    "options": [
+      "They can drop in at any time",
+      "A call on the way is enough",
+      "Earlier that day",
+      "At least a day in advance"
+    ],
+    "topic": "fam",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "متى أفضّل أن يخبرنا الأهل بزيارتهم لنا في البيت؟",
+    "optionsAr": [
+      "نرحّب بهم في أي وقت دون موعد",
+      "يكفي اتصال وهم في الطريق",
+      "في وقت مبكر من اليوم نفسه",
+      "قبل الزيارة بيوم على الأقل"
+    ],
+    "why": "We compare how you balance welcoming family with privacy at home.",
+    "whyAr": "نقارن كيف يوازن كل طرف بين استقبال الأهل وخصوصية البيت.",
+    "sample": 1
+  },
+  {
+    "id": "q43",
+    "section": "family",
+    "text": "How much of a routine disagreement would you share with a parent for advice?",
+    "type": "C",
+    "options": [
+      "I would keep it between us",
+      "Only the general topic",
+      "The topic and my own feelings",
+      "Both sides of the conversation, with permission"
+    ],
+    "topic": "fam",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "إذا طلبت نصيحة أحد والدَيّ في خلاف يومي بيننا، فما الذي أشاركه معه؟",
+    "optionsAr": [
+      "أفضّل أن يبقى الأمر بيننا",
+      "الموضوع بشكل عام فقط",
+      "الموضوع وما أشعر به",
+      "ما قاله كلّ منّا بعد الاستئذان"
+    ],
+    "why": "This helps you agree on privacy when seeking family advice.",
+    "whyAr": "يساعدكما هذا على تحديد حدود الخصوصية عند استشارة الأهل.",
+    "sample": 1
+  },
+  {
+    "id": "q27",
+    "section": "faith_values",
+    "text": "Religious practice",
+    "type": "C",
+    "options": [
+      "Obligations and extra worship",
+      "Obligations",
+      "Working on it"
+    ],
+    "topic": "faith",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "كيف أصف ممارستي للعبادات؟",
+    "optionsAr": [
+      "أحرص على الفرائض والنوافل",
+      "أحرص على الفرائض",
+      "أسعى للانتظام في أداء الفرائض"
+    ],
+    "why": "We compare the place worship has in your daily routines.",
+    "whyAr": "نقارن موقع العبادة في الروتين اليومي لكل منكما."
+  },
+  {
+    "id": "q28",
+    "section": "faith_values",
+    "text": "The wife's dress in public",
+    "type": "C",
+    "options": [
+      "Niqab",
+      "Sheila and abaya",
+      "Her choice"
+    ],
+    "topic": "faith",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "كيف أتصوّر لباس الزوجة في الأماكن العامة؟",
+    "optionsAr": [
+      "النقاب",
+      "الشيلة والعباءة",
+      "الخيار لها"
+    ],
+    "why": "This helps the adviser identify expectations about dress and personal choice.",
+    "whyAr": "يساعد هذا المستشار الأسري على فهم توقّعاتكما بشأن اللباس وحرية الاختيار."
+  },
+  {
+    "id": "q29",
+    "section": "faith_values",
+    "text": "Music and entertainment at home",
+    "type": "C",
+    "options": [
+      "Fine",
+      "Within limits",
+      "Avoid"
+    ],
+    "topic": "faith",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "ما رأيي في الموسيقى والترفيه في المنزل؟",
+    "optionsAr": [
+      "أتقبّلهما",
+      "أتقبّلهما ضمن حدود",
+      "أفضّل تجنّبهما"
+    ],
+    "why": "We compare the boundaries you each prefer for entertainment at home.",
+    "whyAr": "نقارن الضوابط التي يفضّلها كل طرف للترفيه في البيت."
+  },
+  {
+    "id": "q30",
+    "section": "faith_values",
+    "text": "Mixed gatherings",
+    "type": "C",
+    "options": [
+      "Comfortable",
+      "Family occasions only",
+      "Avoid"
+    ],
+    "topic": "faith",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "ما مدى ارتياحي للتجمّعات المختلطة؟",
+    "optionsAr": [
+      "أرتاح لحضورها",
+      "أحضر المناسبات العائلية فقط",
+      "أفضّل تجنّبها"
+    ],
+    "why": "This helps you discuss which gatherings you would attend together.",
+    "whyAr": "يساعدكما هذا على مناقشة المناسبات التي ترغبان في حضورها معًا."
+  },
+  {
+    "id": "q44",
+    "section": "faith_values",
+    "text": "How do your religious beliefs guide a decision like financing a home?",
+    "type": "P",
+    "options": [
+      "I check the terms against my understanding",
+      "I seek advice from a trusted religious scholar",
+      "I rely on a product’s Sharia review",
+      "I am still working out my approach",
+      "Prefer to discuss privately"
+    ],
+    "scoring": "private",
+    "allow_other": true,
+    "ar": "كيف توجّهني قناعاتي الدينية في قرار مثل تمويل منزل؟",
+    "optionsAr": [
+      "أراجع الشروط وفق فهمي للأحكام الشرعية",
+      "أستشير عالمًا أثق بعلمه",
+      "أعتمد على المراجعة الشرعية للتمويل",
+      "ما زلت أبحث عن الطريقة التي تناسبني",
+      "أفضّل مناقشة ذلك على انفراد"
+    ],
+    "why": "Your adviser can help you explain the principles that matter to you in a shared decision.",
+    "whyAr": "يساعدك المستشار الأسري على توضيح المبادئ التي تهمّك عند اتخاذ قرار مشترك.",
+    "sample": 0
+  },
+  {
+    "id": "q45",
+    "section": "faith_values",
+    "text": "How would you plan for prayer times on a day out together?",
+    "type": "C",
+    "options": [
+      "Choose stops for prayer before we leave",
+      "Check prayer times and decide where as we go",
+      "Each of us plans individually"
+    ],
+    "topic": "faith",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "كيف نراعي مواقيت الصلاة إذا خرجنا معًا ليوم كامل؟",
+    "optionsAr": [
+      "نحدّد أماكن الصلاة قبل الخروج",
+      "نراجع المواقيت ونختار المكان في حينه",
+      "يرتّب كلّ منّا وقت صلاته ومكانها بنفسه"
+    ],
+    "why": "We compare how closely you would like to coordinate your prayer routines.",
+    "whyAr": "نقارن مدى رغبة كل طرف في تنسيق أوقات الصلاة مع الآخر.",
+    "sample": 1
+  },
+  {
+    "id": "q46",
+    "section": "faith_values",
+    "text": "How often would you like to read or reflect on the Qur’an together?",
+    "type": "C",
+    "options": [
+      "Daily",
+      "Several times a week",
+      "Once a week",
+      "Occasionally, without a fixed time",
+      "I prefer individual reading"
+    ],
+    "topic": "faith",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "كم مرّة أودّ أن نقرأ القرآن أو نتدبّر آياته معًا؟",
+    "optionsAr": [
+      "يوميًا",
+      "عدّة مرّات في الأسبوع",
+      "مرّة في الأسبوع",
+      "من حين إلى آخر دون موعد ثابت",
+      "أفضّل القراءة بمفردي"
+    ],
+    "why": "We compare how often you would like to set aside time for a shared practice.",
+    "whyAr": "نقارن الوقت الذي يودّ كل طرف تخصيصه للقراءة والتدبّر معًا.",
+    "sample": 1
+  },
+  {
+    "id": "q47",
+    "section": "faith_values",
+    "text": "If you follow different religious opinions on a household matter, what would you prefer?",
+    "type": "C",
+    "options": [
+      "Agree on one approach for the household",
+      "Agree on shared matters and allow personal differences",
+      "Each follows their own view where possible"
+    ],
+    "topic": "faith",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "إن أخذ كلّ منّا برأي فقهي مختلف في أمر يخصّ البيت، فماذا أفضّل؟",
+    "optionsAr": [
+      "أن نتّفق على رأي واحد في البيت",
+      "أن نتّفق في الأمور المشتركة ونتقبّل الاختلاف في الأمور الشخصية",
+      "أن يعمل كلّ منّا برأيه متى أمكن"
+    ],
+    "why": "We compare how much room each person wants for differences in practice.",
+    "whyAr": "نقارن المساحة التي يفضّلها كل طرف للاختلاف في الممارسة.",
+    "sample": 1
+  },
+  {
+    "id": "q48",
+    "section": "faith_values",
+    "text": "In Ramadan, how many evenings a week would you reserve for worship away from social commitments?",
+    "type": "C",
+    "options": [
+      "Every evening",
+      "Four to six evenings",
+      "One to three evenings",
+      "We can decide each evening"
+    ],
+    "topic": "faith",
+    "scoring": "ordinal",
+    "open_option_index": 3,
+    "allow_other": true,
+    "ar": "في رمضان، كم ليلة في الأسبوع أودّ أن نخصّصها للعبادة بعيدًا عن المناسبات الاجتماعية؟",
+    "optionsAr": [
+      "كل ليلة",
+      "من أربع إلى ست ليالٍ",
+      "من ليلة إلى ثلاث ليالٍ",
+      "نقرّر في كل ليلة حسب ظروفنا"
+    ],
+    "why": "We compare how you would plan worship around visits and invitations in Ramadan.",
+    "whyAr": "نقارن كيف يودّ كل طرف تنظيم وقت العبادة والزيارات والعزائم في رمضان.",
+    "sample": 1
+  },
+  {
+    "id": "q31",
+    "section": "lifestyle",
+    "text": "Travel abroad",
+    "type": "C",
+    "options": [
+      "Several times a year",
+      "Once a year",
+      "Mostly GCC or local",
+      "Rarely"
+    ],
+    "topic": "life",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "كيف أفضّل أن تكون رحلاتنا خارج الدولة؟",
+    "optionsAr": [
+      "عدّة رحلات في السنة",
+      "رحلة كل سنة",
+      "أفضّل السفر داخل الدولة أو إلى دول الخليج",
+      "نادرًا ما أسافر"
+    ],
+    "why": "We compare how often and how far you would like to travel.",
+    "whyAr": "نقارن توقّعاتكما بشأن عدد الرحلات ووجهاتها."
+  },
+  {
+    "id": "q32",
+    "section": "lifestyle",
+    "text": "A free weekend",
+    "type": "C",
+    "options": [
+      "Home with family",
+      "Malls and restaurants",
+      "Desert, sea or outdoors",
+      "Travel"
+    ],
+    "topic": "life",
+    "scoring": "matrix",
+    "matrix": {
+      "0-1": 0.4,
+      "0-2": 0.4,
+      "0-3": 0.3,
+      "1-2": 0.5,
+      "1-3": 0.5,
+      "2-3": 0.6
+    },
+    "allow_other": true,
+    "ar": "كيف أحبّ أن أقضي عطلة نهاية الأسبوع إذا لم تكن لديّ التزامات؟",
+    "optionsAr": [
+      "في البيت مع العائلة",
+      "في مراكز التسوّق والمطاعم",
+      "في البرّ أو البحر أو الهواء الطلق",
+      "في السفر"
+    ],
+    "why": "Your choices help you picture a weekend you would both enjoy.",
+    "whyAr": "تساعدكما الإجابات على تخيّل عطلة تستمتعان بها معًا."
+  },
+  {
+    "id": "q33",
+    "section": "lifestyle",
+    "text": "Social life",
+    "type": "C",
+    "options": [
+      "Many gatherings",
+      "Balanced",
+      "Mostly at home"
+    ],
+    "topic": "life",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "كيف أفضّل أن تكون حياتنا الاجتماعية؟",
+    "optionsAr": [
+      "لقاءات ومناسبات كثيرة",
+      "توازن بين اللقاءات والبيت",
+      "أفضّل قضاء معظم الوقت في البيت"
+    ],
+    "why": "We compare how much time you would like to spend socialising.",
+    "whyAr": "نقارن الوقت الذي يفضّل كل طرف قضاءه مع الآخرين."
+  },
+  {
+    "id": "q49",
+    "section": "lifestyle",
+    "text": "On a typical weeknight, how much time do you like to spend on your own?",
+    "type": "C",
+    "options": [
+      "I prefer spending the evening together",
+      "Up to half an hour",
+      "Half an hour to an hour",
+      "More than an hour"
+    ],
+    "topic": "life",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "في مساء يوم عمل عادي، كم من الوقت أحبّ أن أقضيه بمفردي؟",
+    "optionsAr": [
+      "أفضّل أن نقضي المساء معًا",
+      "حتى نصف ساعة",
+      "من نصف ساعة إلى ساعة",
+      "أكثر من ساعة"
+    ],
+    "why": "Your answers help you plan time together while leaving room to recharge.",
+    "whyAr": "تساعدكما الإجابات على الموازنة بين الوقت المشترك ووقت الراحة لكل منكما.",
+    "sample": 1
+  },
+  {
+    "id": "q50",
+    "section": "lifestyle",
+    "text": "With everyone’s permission, who could see family photos online?",
+    "type": "C",
+    "options": [
+      "I prefer keeping photos offline",
+      "Only close family in a private chat",
+      "Family and close friends on a private account",
+      "A wider audience, including public posts"
+    ],
+    "topic": "life",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "بعد موافقة من يظهرون في الصور العائلية، مع مَن أفضّل مشاركتها إلكترونيًا؟",
+    "optionsAr": [
+      "أفضّل عدم مشاركتها إلكترونيًا",
+      "الأهل المقرّبون فقط في محادثة خاصة",
+      "الأهل والأصدقاء المقرّبون على حساب خاص",
+      "نطاق أوسع يشمل النشر العام"
+    ],
+    "why": "We compare your preferred boundaries for your family’s online privacy.",
+    "whyAr": "نقارن توقّعاتكما بشأن خصوصية العائلة على الإنترنت.",
+    "sample": 1
+  },
+  {
+    "id": "q34",
+    "section": "personality_interests",
+    "text": "In a disagreement I",
+    "type": "D",
+    "options": [
+      "Talk it through right away",
+      "Cool down first, then talk",
+      "Prefer a trusted family member to help"
+    ],
+    "topic": "pers",
+    "scoring": "matrix",
+    "matrix": {
+      "0-1": 0.6,
+      "0-2": 0.3,
+      "1-2": 0.5
+    },
+    "allow_other": true,
+    "ar": "كيف أتصرف عند الخلاف؟",
+    "optionsAr": [
+      "أناقش الأمر فورًا",
+      "أهدأ أولًا ثم نتحدّث",
+      "أفضّل أن يساعدنا شخص نثق به من العائلة"
+    ],
+    "why": "This helps you agree on how to begin a difficult conversation.",
+    "whyAr": "يساعدكما هذا على الاتفاق على طريقة لبدء الحوار عند الخلاف."
+  },
+  {
+    "id": "q35",
+    "section": "personality_interests",
+    "text": "I show care",
+    "type": "D",
+    "options": [
+      "In words, often",
+      "Through actions",
+      "I am reserved"
+    ],
+    "topic": "pers",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "كيف أعبّر عن اهتمامي؟",
+    "optionsAr": [
+      "أعبّر بالكلام كثيرًا",
+      "أعبّر بالأفعال",
+      "أميل إلى التحفّظ في التعبير"
+    ],
+    "why": "We compare how each of you tends to express care.",
+    "whyAr": "نقارن الطريقة التي يعبّر بها كل طرف عن اهتمامه."
+  },
+  {
+    "id": "q51",
+    "section": "personality_interests",
+    "text": "After taking a break during an argument, when would you like to talk again?",
+    "type": "D",
+    "options": [
+      "Within an hour",
+      "Later that day",
+      "The next day",
+      "After a few days"
+    ],
+    "topic": "pers",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "إذا توقّفنا أثناء الخلاف لنهدأ، فمتى أفضّل أن نعود للحوار؟",
+    "optionsAr": [
+      "خلال ساعة",
+      "لاحقًا في اليوم نفسه",
+      "في اليوم التالي",
+      "بعد بضعة أيام"
+    ],
+    "why": "This helps you choose when to return to a difficult conversation.",
+    "whyAr": "يساعدكما هذا على الاتفاق على موعد للعودة إلى الحوار بعد أن تهدآ.",
+    "sample": 1
+  },
+  {
+    "id": "q52",
+    "section": "personality_interests",
+    "text": "If the same disagreement keeps coming up, when would you seek family counselling?",
+    "type": "D",
+    "options": [
+      "As soon as it happens again",
+      "After trying a solution together",
+      "After several attempts on our own",
+      "I prefer to work through it between us"
+    ],
+    "topic": "pers",
+    "scoring": "ordinal",
+    "allow_other": true,
+    "ar": "إذا تكرّر الخلاف نفسه، فمتى أفضّل أن نستعين بمستشار أسري؟",
+    "optionsAr": [
+      "عند تكراره مباشرة",
+      "بعد أن نجرّب حلًا معًا",
+      "بعد عدّة محاولات بيننا",
+      "أفضّل أن نواصل البحث عن حلّ بيننا"
+    ],
+    "why": "We compare how soon each person would want professional help with a recurring issue.",
+    "whyAr": "نقارن توقيت اللجوء إلى المستشار الأسري الذي يفضّله كل طرف عند تكرّر الخلاف.",
+    "sample": 1
+  },
+  {
+    "id": "q36",
+    "section": "personality_interests",
+    "text": "Interests (choose up to 3)",
+    "type": "D",
+    "options": [
+      "Sports",
+      "Reading",
+      "Cooking",
+      "Arts",
+      "Gaming",
+      "Desert and camping",
+      "Horses or camels",
+      "Sea and fishing",
+      "Travel",
+      "Volunteering",
+      "Photography",
+      "Technology"
+    ],
+    "topic": "int",
+    "scoring": "overlap",
+    "multi_select": "max_3",
+    "allow_other": false,
+    "ar": "ما اهتماماتي؟ أختار ثلاثة على الأكثر.",
+    "optionsAr": [
+      "الرياضة",
+      "القراءة",
+      "الطبخ",
+      "الفنون",
+      "الألعاب الإلكترونية",
+      "البرّ والتخييم",
+      "الخيل أو الإبل",
+      "البحر وصيد السمك",
+      "السفر",
+      "التطوّع",
+      "التصوير",
+      "التقنية"
+    ],
+    "why": "Shared interests count a little toward the score and can help start a conversation.",
+    "whyAr": "تؤثّر الاهتمامات المشتركة بدرجة بسيطة في نتيجة التوافق وقد تفتح بابًا للحوار."
+  }
+]
