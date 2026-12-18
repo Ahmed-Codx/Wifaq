@@ -11,7 +11,7 @@ async function run(){
   const {default:worker}=await import('./worker.mjs')
   const html=readFileSync(resolve(__dirname,'../../output/Wifaq-Journey.html'))
   const db=new DatabaseSync(':memory:')
-  for(const file of ['0000_feedback.sql','0001_counts.sql']){
+  for(const file of ['0000_feedback.sql','0001_counts.sql','0002_surveys.sql']){
     db.exec(readFileSync(resolve(__dirname,'drizzle',file),'utf8'))
   }
   const env={DB:{
@@ -30,7 +30,7 @@ async function run(){
         return res.end(html)
       }
       if(req.url==='/favicon.ico'){res.writeHead(204);return res.end()}
-      assert.equal(req.url,'/api/counts')
+      assert(['/api/counts','/api/survey'].includes(req.url))
       assert(['GET','POST'].includes(req.method))
       const init={method:req.method,headers:req.headers}
       if(req.method==='POST')Object.assign(init,{body:req,duplex:'half'})
@@ -94,6 +94,7 @@ async function run(){
   }
   const register=async(page,repeat=false)=>{
     await page.click('.bar [data-act="slide:3"]')
+    await page.locator('.sampleAccounts > summary').click()
     await act(page,repeat?'account:A':'account:B')
     const click=()=>page.click('form[data-form=signin] button[type=submit]')
     // The browser can skip a write it knows the server already acknowledged.

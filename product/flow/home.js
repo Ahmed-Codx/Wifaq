@@ -19,7 +19,7 @@ function impact(){
  <div class="totals">
  <div>${icon('users-round',22)}<strong>${display('registered')}</strong><span>${t('سجّلوا في التجربة','Registrations')}</span></div>
  <div>${icon('badge-check',22)}<strong>${display('completed')}</strong><span>${t('وصلوا للخطوة الأخيرة','Reached the final step')}</span></div>
- </div></section>`
+ </div>${surveyImpact()}</section>`
 }
 async function countsRequest(step){
  const controller=new AbortController()
@@ -51,6 +51,7 @@ async function refreshCounts(){
   countingFailed=false
  }catch{countingFailed=true}
  finally{
+  if(model.screen==='start')try{await surveyRequest()}catch{surveyFailed=true}
   tallyBusy=false
   const el=$('.impact')
   if(el)el.outerHTML=impact()

@@ -19,6 +19,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../../output/Wifaq-Journey.html'
   const choose=async()=>{await p.locator('[data-act^="select:"]').first().click();await act('send')}
   await p.goto(url+'#en')
   await p.click('.bar [data-act="slide:3"]')
+  await p.locator('.sampleAccounts > summary').click()
   await act('account:A')
   await submit('signin')
   await p.locator('html[data-theme=heritage]').waitFor()
@@ -74,6 +75,7 @@ const url=pathToFileURL(path.resolve(__dirname,'../../output/Wifaq-Journey.html'
   await act('wait7');await act('returnSet')
   assert.equal(await p.locator('.match').count(),5)
   await act('menu');await act('reset')
+  await p.locator('.sampleAccounts > summary').click()
   await p.locator('form[data-form=signin]').waitFor()
   await p.locator('.deckDots [data-act="slide:3"][aria-current=step]').waitFor()
   assert.equal(await btn('resume').isVisible(),false)

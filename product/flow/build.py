@@ -38,7 +38,7 @@ def bundle():
                      'const art=' + json.dumps(artwork),
                      'const questions=' + read(HERE / 'questions.json'),
                      read(HERE / 'engine.js'), read(HERE / 'advisor.js'), continuation(),
-                     read(HERE / 'flow.js'), read(HERE / 'access.js'), read(HERE / 'home.js'), read(HERE / 'cases.js'), read(HERE / 'events.js'),
+                     read(HERE / 'flow.js'), read(HERE / 'access.js'), read(HERE / 'home.js'), read(HERE / 'survey.js'), read(HERE / 'cases.js'), read(HERE / 'events.js'),
                      read(HERE / 'feedback.js'), 'show()'])
     notices = '\n'.join(read(ROOT / 'licenses' / name) for name in ['dm-sans.txt','readex-pro.txt','lucide.txt','amiri.txt',
                    'cormorant-garamond.txt','noto-naskh-arabic.txt'])

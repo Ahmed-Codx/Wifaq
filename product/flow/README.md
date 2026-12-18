@@ -1,6 +1,6 @@
 # Wifaq · وِفاق
 
-**Tatweer · Community track · v2.0.0-preview.3**
+**Tatweer · Community track · v2.0.0-preview.4**
 
 [Launch the English demo](https://wifaq-journey.recentmango64.chatgpt.site/#en) · [Launch in Arabic](https://wifaq-journey.recentmango64.chatgpt.site/#ar)
 
@@ -10,7 +10,9 @@ Open [Wifaq-Journey.html](../../output/Wifaq-Journey.html) in a browser after do
 
 ## Try each sign-in
 
-Scroll to the last slide or choose **Sign in**. Pick one of three fictional accounts. The design changes as soon as you select a role. Use the simulated UAE PASS button to continue. No password, ID or verification code is requested.
+Scroll to the last slide or choose **Sign in**. Enter only a first name or nickname and select male or female. The name stays in this tab and is cleared by sign-out. It is not sent to the server. This is a visitor entry for a fictional prototype and does not authenticate an identity.
+
+Open **Demo accounts and adviser** to pick one of three fictional accounts. The design changes as soon as you select a role. Use the simulated UAE PASS button to continue. No password, ID or verification code is requested.
 
 | Account | Design | First screen |
 | --- | --- | --- |
@@ -48,6 +50,12 @@ The hosted homepage shows how many browsers signed up for the demo and how many 
 
 A random ID and milestone flags stay in browser storage across resets. The website receives only that ID and the milestone for each count. The database stores hashes for duplicate detection. Reloading, repeating a demo or retrying a request with the same ID counts once. Separate devices, cleared storage and shared browsers can affect the totals. The totals measure demo use and cannot verify people, marriages or external testers. The offline file shows local activity only.
 
+## Visitor ratings
+
+After finishing the engagement plan, visitors can optionally rate their liking of Wifaq and its fit in their community from 1 to 10. The homepage publishes the two averages, an equally weighted overall average and the response count. No ratings is shown as a dash rather than zero. Scores are opinions and do not demonstrate marriage outcomes or tester eligibility.
+
+The survey request contains only the anonymous browser ID and two integer scores. The private database stores a hash and those scores, and the public API returns aggregates. Only browsers with a completion can submit. Repeating a request updates the existing response. Separate devices, shared browsers or cleared storage can affect uniqueness. Questionnaire answers, names and gender are excluded from count and survey payloads. The offline build uses local figures. Browser choice and population are not independently verified.
+
 ## Page feedback
 
 Use the speech bubble to comment on the current screen. On the website, **Send feedback** saves the note, a fixed screen identifier, the selected language and the time in a private database. The feedback request excludes questionnaire answers, names, case IDs and page contents. Please omit identifying or sensitive information from your note. Sending feedback is optional. Clearing a demo session does not delete a submitted note. The offline file offers copying instead.
@@ -68,6 +76,8 @@ node product/flow/check.cjs
 node product/flow/feedback.test.mjs --browser
 node product/flow/counts.test.mjs
 node product/flow/live.test.cjs
+node product/flow/survey.test.mjs
+node product/flow/custom.test.cjs
 ```
 
 To package the hosted version, run `python3 product/flow/package.py /path/to/sites-checkout` with a dedicated Sites checkout and its own project manifest. It embeds the built HTML in the Worker and includes the schema in `product/flow/drizzle`. The database binding is `DB`. The offline file works independently.

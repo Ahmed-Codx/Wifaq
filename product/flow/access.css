@@ -101,3 +101,46 @@
  .signIn>.btn{font-size:.96rem}
  .staffIdentity small{display:none}
 }
+.customSignIn{gap:20px}
+.genderPicker{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.genderPicker legend{margin-bottom:10px}
+.genderPicker label{position:relative;display:block}
+.genderPicker input{position:absolute;width:1px;height:1px;opacity:0}
+.genderPicker span{display:block;text-align:center;border:1px solid var(--rim);border-radius:var(--control,14px);padding:11px;font-weight:550;background:var(--surface,white)}
+.genderPicker input:checked+span{background:var(--hint);border-color:var(--plum);box-shadow:inset 0 0 0 1px var(--plum)}
+.genderPicker input:focus-visible+span{outline:3px solid var(--pine);outline-offset:3px}
+.customNote{font-size:.85rem;line-height:1.5}
+.sampleAccounts{max-width:480px;margin-top:4px}
+.sampleAccounts summary{font-size:.9rem;color:var(--plum)}
+.sampleAccounts[open] .signIn{margin-top:15px;padding:8px 2px}
+.scene-3:has(.sampleAccounts[open]){min-height:100%;align-items:start}
+.surveyImpact{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+.surveyHeadline,.surveyHeadline>span,.ratingRow,.scaleEnds{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.surveyHeadline>span{justify-content:start}
+.surveyHeadline strong{font-size:1.45rem;color:var(--deep)}
+.surveyHeadline strong small{display:inline;font-size:.85rem}
+.surveyImpact>small{font-size:.81rem;margin-top:3px}
+.surveyImpact details{border:0;padding:0;margin-top:5px;background:transparent}
+.surveyImpact summary{font-size:.85rem;padding:5px 0;min-height:30px}
+.ratingRow{margin-top:9px;font-size:.9rem}
+.surveyImpact details>small{font-size:.8rem;margin-top:10px}
+.ratingQuestion legend{font-size:1.05rem;font-weight:600;line-height:1.5}
+.ratingScale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.ratingScale label{position:relative}
+.ratingScale input{position:absolute;opacity:0;width:1px;height:1px}
+.ratingScale span{display:grid;place-items:center;min-height:44px;border:1px solid var(--rim);border-radius:var(--control,10px);font-weight:570;background:white;color:var(--deep)}
+.ratingScale input:checked+span{background:var(--plum);color:white;border-color:var(--plum)}
+.ratingScale input:focus-visible+span{outline:3px solid var(--pine);outline-offset:2px}
+.scaleEnds{margin-top:7px;font-size:.8rem}
+.opinionForm{gap:24px;margin-block:8px}
+#surveyError:empty{display:none}
+#surveyError{font-size:.9rem;color:var(--danger)}
+.scene-0:has(.surveyImpact details[open]){align-items:start}
+@media(max-width:720px){
+ .ratingScale{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+ .scene-0:has(.surveyImpact) .portico{height:clamp(90px,20svh,200px)}
+ .scene-0:has(.surveyImpact) .entry{gap:10px}
+ .surveyImpact{padding-top:8px;margin-top:10px}
+ .surveyHeadline strong{font-size:1.25rem}
+ .scene-0:has(.surveyImpact) .entry h1{font-size:1.9rem}
+}

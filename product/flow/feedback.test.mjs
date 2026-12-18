@@ -8,6 +8,7 @@ import worker from './worker.mjs'
 const db=new DatabaseSync(':memory:')
 db.exec(readFileSync(new URL('./drizzle/0000_feedback.sql',import.meta.url),'utf8'))
 db.exec(readFileSync(new URL('./drizzle/0001_counts.sql',import.meta.url),'utf8'))
+db.exec(readFileSync(new URL('./drizzle/0002_surveys.sql',import.meta.url),'utf8'))
 const env={DB:{
   prepare(sql){
     const stmt=db.prepare(sql)
@@ -36,7 +37,7 @@ if(process.argv.includes('--browser')){
  const html=readFileSync(new URL('../../output/Wifaq-Journey.html',import.meta.url))
  const server=createServer(async (req,res)=>{
    if(req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return}
-   if(!['/api/feedback','/api/counts'].includes(req.url)){res.writeHead(404);res.end();return}
+   if(!['/api/feedback','/api/counts','/api/survey'].includes(req.url)){res.writeHead(404);res.end();return}
    const init={method:req.method,headers:req.headers}
    if(req.method==='POST')Object.assign(init,{body:req,duplex:'half'})
    const received=await worker.fetch(new Request('http://'+req.headers.host+req.url,init),env)
@@ -55,6 +56,7 @@ if(process.argv.includes('--browser')){
    await p.fill('#feedback-text','Only for the start screen')
    await p.keyboard.press('Escape')
    await p.click('.bar [data-act="slide:3"]')
+   await p.click('.sampleAccounts > summary')
    await p.click('form[data-form=signin] [data-act="account:B"]')
    await p.click('form[data-form=signin] button[type=submit]')
    assert.equal(await p.locator('html').getAttribute('data-theme'),'contemporary')

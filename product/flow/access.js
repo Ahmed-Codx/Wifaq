@@ -15,7 +15,7 @@ function applyTheme(){
  const logo=$('.logo img')
  if(logo)logo.src=markFor(style)
 }
-function signin(){
+function sampleSignin(){
  const id=model.preview
  return `<form data-form="signin" class="signIn" autocomplete="off">
   <fieldset><legend>${t('اختر حسابًا تجريبيًا','Choose a demo account')}</legend>
@@ -30,6 +30,22 @@ function signin(){
   <button type="button" data-act="privacy" aria-label="${t('الخصوصية والعدّادات','Privacy and counters')}">${icon('circle-help',17)}</button></small>
  </form>`
 }
+function signin(){
+ return `<form data-form="customSignin" class="signIn customSignIn" autocomplete="off">
+ <label class="field">${t('اسمك','Your name')}<input name="displayName" required maxlength="40" dir="auto" autocomplete="given-name" placeholder="${t('الاسم الأول أو اسم مستعار','First name or nickname')}"></label>
+ <fieldset class="genderPicker"><legend>${t('الجنس','Gender')}</legend>
+ ${['A','B'].map(id=>`<label><input type="radio" name="gender" value="${id}" required ${model.preview===id?'checked':''}><span>${id==='A'?t('ذكر','Male'):t('أنثى','Female')}</span></label>`).join('')}
+ </fieldset>
+ ${submit(t('ابدأ رحلتك','Start your journey'),'user-round')}
+ <small class="customNote">${t('يبقى اسمك في هذا التبويب فقط. نعدّ التسجيل والإتمام بمعرّف متصفّح مجهول.','Your name stays in this tab. Sign-ups and finishes use an anonymous browser ID.')}</small>
+ </form><details class="sampleAccounts"><summary>${t('حسابات العرض والمستشارة','Demo accounts and adviser')}</summary>${sampleSignin()}</details>`
+}
+function customSignIn(data){
+ const display=String(data.displayName||'').trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,40)
+ if(!display||!['A','B'].includes(data.gender)||model.account)return
+ model.preview=data.gender
+ signIn(display)
+}
 function pickAccount(id){
  if(model.account||!accountIds.includes(id))return
  model.preview=id
@@ -38,7 +54,7 @@ function pickAccount(id){
  for(const image of document.querySelectorAll('.accountArt img'))image.classList.toggle('selected',image.dataset.scene===theme())
  storeState()
 }
-function signIn(){
+function signIn(displayName){
  if(model.account||!accountIds.includes(model.preview))return
  const id=model.preview
  model=fresh()
@@ -53,6 +69,7 @@ function signIn(){
   return navigate('cases')
  }
  model.id=id
+ if(typeof displayName==='string'){model.displayName=displayName;model.customIdentity=true}
  countStep('register')
  navigate('paths')
 }

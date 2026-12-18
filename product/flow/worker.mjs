@@ -89,9 +89,36 @@ async function counts(request,db,url) {
   return Response.json(totals,{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
 }
 
+async function survey(request,db,url){
+ const origin=request.headers.get('Origin'), site=request.headers.get('Sec-Fetch-Site')
+ if((origin!==null&&origin!==url.origin)||(site&&!['same-origin','none'].includes(site)))return respond(403)
+ if(request.method!=='GET'){
+  const payload=await readPost(request,url,256)
+  if(payload instanceof Response)return payload
+  const {id,enjoyment,community}=payload
+  if(Object.keys(payload).sort().join(',')!=='community,enjoyment,id'||typeof id!=='string'||
+   !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)||
+   ![enjoyment,community].every(n=>Number.isInteger(n)&&n>=1&&n<=10))return respond(400)
+  const now=await consumeBudget(request,db,'survey',12)
+  if(now===null)return respond(429)
+  const hash=await digest('wifaq-demo|'+id.toLowerCase())
+  const completed=await db.prepare('SELECT id_hash FROM demo_completions WHERE id_hash=?').bind(hash).first()
+  if(!completed)return respond(409)
+  await db.batch([
+   db.prepare('DELETE FROM feedback_limits WHERE expires<=?').bind(now),
+   db.prepare('INSERT INTO demo_surveys(id_hash,enjoyment,community) VALUES(?,?,?) ON CONFLICT(id_hash) DO UPDATE SET enjoyment=excluded.enjoyment,community=excluded.community').bind(hash,enjoyment,community)
+  ])
+ }
+ const data=await db.prepare('SELECT count(*) AS responses, ROUND(AVG(enjoyment),1) AS enjoyment, ROUND(AVG(community),1) AS community, ROUND(AVG((enjoyment+community)/2.0),1) AS overall FROM demo_surveys').first()
+ return Response.json(data,{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
+}
+
 export default {
   async fetch(request,env){
     const url=new URL(request.url)
+    if(url.pathname==='/api/survey'){
+      try{return await survey(request,env.DB,url)}catch{return respond(503)}
+    }
     if (url.pathname==='/api/counts') {
       try {return await counts(request,env.DB,url)} catch {return respond(503)}
     }

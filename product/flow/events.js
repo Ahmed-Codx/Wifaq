@@ -39,9 +39,7 @@ function render(){
   case 'advisor':return staffCase()
   case 'cooling':case 'declined':return resolution()
   case 'session':case 'after':return After.render(model.after)
-  case 'finish':return `<img class="inset" src="${art.majlis}" alt="">${chip(t('اكتملت التجربة','Demo complete'),'circle-check','sage')}
-   ${heading(t('قرار الزواج لكما','The choice is yours'),t('شكرًا لتجربة وِفاق','Thank you for exploring Wifaq.'))}
-   ${btn('reset',t('تجربة المسار الآخر','Try the other path'),'refresh-cw')}${model.after?.closed?'':goBack('after',t('العودة إلى خطّتي','Back to my plan'))}`
+  case 'finish':return finishScreen()
  }
 }
 function header(){
@@ -204,6 +202,8 @@ function run(action,data={}){
  }
  case 'account':return pickAccount(arg)
  case 'signin':return signIn()
+ case 'customSignin':return customSignIn(data)
+ case 'survey':return submitSurvey(data)
  case 'reset':case 'signout':
   model=fresh()
   show()
@@ -311,8 +311,8 @@ function run(action,data={}){
  case 'closeCase':Matching.stop(db,p.id,data.reason,now());model.after=null;return navigate('cooling')
  case 'wait7':model.offset+=7*day;Matching.tick(db,now());return show()
  case 'anotherName':{
-  const id=model.id
-  model=fresh();model.account=model.preview=model.id=id
+  const id=model.id,display=model.displayName,custom=model.customIdentity
+  model=fresh();model.account=model.preview=model.id=id;model.displayName=display;model.customIdentity=custom
   model.route='known';return navigate('register')
  }
  case 'returnSet':model.route='find';model.saved=false;return navigate('matches')
@@ -349,6 +349,7 @@ document.addEventListener('input',e=>{
  if(e.target.name==='first')model.first=e.target.value
 })
 document.addEventListener('change',e=>{
+ if(e.target.name==='gender'&&!model.account)pickAccount(e.target.value)
  if(e.target.name==='rep'){
   me().familyRep=e.target.checked
   const preview=$('[data-screen="review"] details')

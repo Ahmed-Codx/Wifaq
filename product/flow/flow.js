@@ -41,7 +41,7 @@ function answer(q,p){
  const x=p.answers[q.id]
  return x==null?'—':x.other?`<bdi dir="auto">${escape(x.other)}</bdi>`:(Array.isArray(x)?x:[x]).map(n=>escape(options(q)[n])).join(t('، ', ', '))
 }
-const demoName=p=>p.gender==='F'?bi('مريم','Maryam'):bi('خالد','Khalid')
+const demoName=p=>model.displayName&&p.id===model.id?bi(model.displayName,model.displayName):p.gender==='F'?bi('مريم','Maryam'):bi('خالد','Khalid')
 const partnerName=p=>known()?bi(model.first,model.first):p.id==='A'||p.id==='B'?demoName(p):
  p.gender==='F'?bi('سارة','Sara'):bi('راشد','Rashid')
 const plus=(act,title,ico=next(),more='')=>btn(act,title,ico,'primary trailing',more)

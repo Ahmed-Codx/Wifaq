@@ -25,7 +25,8 @@ const url=pathToFileURL(resolve(__dirname,'../../output/Wifaq-Journey.html')).hr
    await goto(0)
    if(width>720){
     await page.mouse.move(width/2,height/2)
-    await page.mouse.wheel(0,100)
+    const geometry=await page.locator('#slides').evaluate(v=>({height:v.clientHeight,scene:v.children[0].offsetHeight}))
+    await page.mouse.wheel(0,geometry.scene>geometry.height+1?geometry.scene:100)
    }else await page.click('[data-act=down]')
    await goto(1)
    await page.click('[data-act=lang]')
@@ -38,6 +39,7 @@ const url=pathToFileURL(resolve(__dirname,'../../output/Wifaq-Journey.html')).hr
    await goto(0)
    await page.click('.bar [data-act="slide:3"]')
    await goto(3)
+   await page.locator('.sampleAccounts > summary').click()
    const account=width>720?'A':'B'
    const expectedTheme=account==='A'?'heritage':'contemporary'
    await page.click('form[data-form=signin] [data-act="account:'+account+'"]')
@@ -53,7 +55,7 @@ const url=pathToFileURL(resolve(__dirname,'../../output/Wifaq-Journey.html')).hr
    await page.click('[data-act=menu]')
    await page.click('[data-act=signout]')
    await goto(3)
-   await page.locator('form[data-form=signin]').waitFor()
+   await page.locator('form[data-form=customSignin]').waitFor()
    assert.equal(await page.locator('.bar [data-act=resume]').count(),0)
    assert.deepEqual(errors,[])
    console.log('Passed presentation, language switch and resume',width,height)

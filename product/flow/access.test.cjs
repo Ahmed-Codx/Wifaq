@@ -27,6 +27,7 @@ const url=pathToFileURL(resolve(__dirname,'../../output/Wifaq-Journey.html')).hr
    await p.goto(url+'#'+lang)
    await act('slide:3')
    for(const [id,style] of [['B','contemporary'],['A','heritage'],['advisor','premium']]){
+    await p.locator('.sampleAccounts > summary').click()
     await act('account:'+id)
     await check(style,'.signIn')
     await capture(id+'-signin')
@@ -60,7 +61,7 @@ const url=pathToFileURL(resolve(__dirname,'../../output/Wifaq-Journey.html')).hr
     }
     await act('menu')
     await p.click('#sheet [data-act=signout]')
-    await check('contemporary','.signIn')
+    await check('contemporary','.customSignIn')
     assert(!await p.evaluate(()=>JSON.stringify(sessionStorage).includes('Secret Example')))
    }
    assert.deepEqual(errors,[])
