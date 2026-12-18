@@ -1,6 +1,6 @@
 # Wifaq · وِفاق
 
-**Tatweer · Community track · v2.0.0-preview.7**
+**Tatweer · Community track · v2.0.0-preview.8**
 
 [Launch the English demo](https://wifaq-journey.recentmango64.chatgpt.site/#en) · [Launch in Arabic](https://wifaq-journey.recentmango64.chatgpt.site/#ar)
 
@@ -16,7 +16,11 @@ The adviser signs in through the hosting platform. The server checks the configu
 
 Private questionnaires are stored server-side. Partners cannot fetch one another’s answers. The adviser sees submitted answers only. Both submissions, both participants’ consent and both self-reported parent approvals are required before a shared session starts. The adviser can compare responses, set a live topic, join optional browser audio, issue a shared report and collect two survey ratings. A participant can stop a session. This is independent of the public demo and its sample role switching.
 
-Audio was checked with three isolated Chrome profiles and synthetic microphones on a local test network. Physical phones and separate mobile networks still need testing. No TURN relay, recording, transcription or AI analysis is configured. The private comparison labels equal/different choices; these are not validated compatibility scores. Cases expire after 30 days and are purged on the next private API request, or sooner through adviser deletion. Parent approval is a participant declaration, not independent identity verification.
+The adviser can filter the submitted choices by agreement, difference or items to clarify. A bilingual classifier ranks questions against the current topic and interprets written responses conservatively. Health items and explicit private requests are excluded from this comparison. The adviser can move a neutral title to the shared topic field and update the session. Full answers and prompts stay on the adviser screen.
+
+For optional live AI, both participants must select **Allow AI for this session** after the conversation starts. The adviser joins audio, selects the spoken language, then selects **Start live AI**. The first download is about 66 MB. On the adviser’s device, Whisper Tiny transcribes short windows of participant audio. The guide identifies relevant submitted answers and suggests points for clarification. The adviser should verify the excerpts, particularly for dialects and overlapping speech. No compatibility prediction is made.
+
+Local checks used isolated Chrome profiles and synthetic speech. The pilot has no TURN relay. Physical phones and separate mobile networks still need testing. Cases expire after 30 days and are purged on the next private API request, or sooner through adviser deletion. Parent approval is a participant declaration, not independent identity verification.
 
 ## Try each public demo sign-in
 

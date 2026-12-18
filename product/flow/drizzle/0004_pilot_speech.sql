@@ -1,0 +1,1 @@
+ALTER TABLE pilot_members ADD COLUMN speech_epoch INTEGER NOT NULL DEFAULT 0;

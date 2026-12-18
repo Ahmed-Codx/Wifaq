@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite'
 import worker from './worker.mjs'
 import catalog from './questions.json' with {type:'json'}
 const db=new DatabaseSync(':memory:')
-for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot'])db.exec(readFileSync(new URL('./drizzle/'+f+'.sql',import.meta.url),'utf8'))
+for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0004_pilot_speech'])db.exec(readFileSync(new URL('./drizzle/'+f+'.sql',import.meta.url),'utf8'))
 const env={WIFAQ_ADVISER_EMAIL:'owner@test.local',DB:{prepare(sql){const s=db.prepare(sql);const bind=(...a)=>({first:()=>s.get(...a),all:()=>({results:s.all(...a)}),run:()=>s.run(...a)});return {...bind(),bind}},batch:ss=>{db.exec('BEGIN');try{const r=ss.map(s=>s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}}
 const base='https://wifaq.test',owner={'oai-authenticated-user-id':'site-owner','oai-authenticated-user-email':'owner@test.local'},otherOwner={'oai-authenticated-user-id':'other-owner','oai-authenticated-user-email':'owner@test.local'}
 const req=(path,body,headers={})=>worker.fetch(new Request(base+'/api/pilot'+path,{method:body?'POST':'GET',headers:{...(body?{Origin:base,'Content-Type':'application/json'}:{}),...headers},...(body?{body:JSON.stringify(body)}:{})}),env)
@@ -46,6 +46,21 @@ await ok('/session',{caseId:ca.id,action:'start',topic:'Family expectations'},ow
 state=await ok('/case?caseId='+ca.id,null,a.h)
 assert.equal(state.case.topic,'Family expectations');assert.ok(state.case.active)
 const epoch=state.case.active,aid=(await ok('/me',null,a.h)).member.id,bid=(await ok('/me',null,b.h)).member.id
+const speechConsent={caseId:ca.id,epoch,allow:true}
+const speechStatus=async()=> (await ok('/case?caseId='+ca.id,null,owner)).case.speechAllowed
+assert.equal(await speechStatus(),false)
+assert.equal((await req('/speech',speechConsent,owner)).status,403)
+assert.equal((await req('/speech',speechConsent,x.h)).status,403)
+assert.equal((await req('/speech',{...speechConsent,epoch:epoch-1},a.h)).status,409)
+await ok('/speech',speechConsent,a.h)
+assert.equal(await speechStatus(),false)
+await ok('/speech',speechConsent,b.h)
+assert.equal(await speechStatus(),true)
+assert.equal((await ok(`/signals?caseId=${ca.id}&epoch=${epoch}&after=0`,null,owner)).speechAllowed,true)
+await ok('/speech',{...speechConsent,allow:false},b.h)
+assert.equal(await speechStatus(),false)
+assert.equal((await ok(`/signals?caseId=${ca.id}&epoch=${epoch}&after=0`,null,owner)).speechAllowed,false)
+await ok('/speech',speechConsent,b.h)
 await ok('/signals',{caseId:ca.id,epoch,to:bid,payload:{description:{type:'offer',sdp:'test'}}},a.h)
 assert.equal((await ok(`/signals?caseId=${ca.id}&epoch=${epoch}&after=0`,null,b.h)).signals.length,1)
 assert.equal((await ok(`/signals?caseId=${ca.id}&epoch=${epoch}&after=0`,null,a.h)).signals.length,0)
@@ -59,6 +74,8 @@ assert.equal((await ok('/case?caseId='+ca.id,null,b.h)).case.active,0)
 assert.equal((await req('/session',{caseId:ca.id,action:'start',topic:'Restart'},owner)).status,409)
 await ok('/consent',{caseId:ca.id,consent:true,guardian:true},a.h)
 await ok('/session',{caseId:ca.id,action:'start',topic:'Restart'},owner)
+assert.equal(await speechStatus(),false)
+assert.equal((await req('/session',{caseId:ca.id,epoch,action:'topic',topic:'Stale'},owner)).status,409)
 await ok('/session',{caseId:ca.id,action:'end'},owner)
 assert.equal((await req(`/signals?caseId=${ca.id}&epoch=${epoch}&after=0`,null,a.h)).status,409)
 assert.equal((await req('/report',{caseId:ca.id,report:'Not authorized'},a.h)).status,409)

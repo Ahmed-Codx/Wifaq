@@ -73,10 +73,12 @@ export async function pilot(request,env){
  const actor=owner?'adviser':member.id
  const members=await all('SELECT * FROM pilot_members WHERE case_id=? ORDER BY slot',caseId)
  const ready=members.length===2&&members.every(m=>m.submitted&&m.consent&&m.guardian)
+ const speechAllowed=Boolean(c.active && ready && members.every(m=>m.speech_epoch===c.active))
  if(route==='/case'&&request.method==='GET'){
   const roster=await all('SELECT actor,seen FROM pilot_presence WHERE case_id=? AND seen>?',caseId,now-20)
   const publicCase={id:c.id,label:c.label,active:c.active,topic:c.topic,report:c.report,closed:c.closed,expires:c.expires,ready,roster:roster.map(r=>r.actor),members:members.map(m=>({id:m.id,name:m.name,gender:m.gender,submitted:!!m.submitted,consent:!!m.consent,guardian:!!m.guardian,...(owner&&m.submitted?{answers:JSON.parse(m.answers)}:{})}))}
-  return reply({case:publicCase,...(!owner?{self:{answers:JSON.parse(member.answers),submitted:!!member.submitted,consent:!!member.consent,guardian:!!member.guardian,rating:member.rating,community:member.community}}:{})})
+  publicCase.speechAllowed=speechAllowed
+  return reply({case:publicCase,...(!owner?{self:{answers:JSON.parse(member.answers),submitted:!!member.submitted,consent:!!member.consent,guardian:!!member.guardian,speechConsent:Boolean(c.active&&member.speech_epoch===c.active),rating:member.rating,community:member.community}}:{})})
  }
  if(request.method!=='POST'&&route!=='/signals')return fail('method',405)
  if(route==='/answers'){
@@ -89,7 +91,14 @@ export async function pilot(request,env){
  if(route==='/consent'){
   if(owner||c.active||c.closed)return fail('locked',409)
   if(typeof body.consent!=='boolean'||typeof body.guardian!=='boolean')return fail('input',400)
-  await stmt('UPDATE pilot_members SET consent=?,guardian=? WHERE id=?',+body.consent,+body.guardian,member.id).run();return reply({ok:true})
+  const changed=await stmt('UPDATE pilot_members SET consent=?,guardian=? WHERE id=? AND EXISTS(SELECT 1 FROM pilot_cases WHERE id=? AND active=0 AND closed=0) RETURNING id',+body.consent,+body.guardian,member.id,caseId).first()
+  return changed?reply({ok:true}):fail('locked',409)
+ }
+ if(route==='/speech'){
+  if(owner)return fail('permission',403)
+  if(!ready||!c.active||c.closed||body.epoch!==c.active||typeof body.allow!=='boolean')return fail('session',409)
+  const changed=await stmt('UPDATE pilot_members SET speech_epoch=? WHERE id=? AND EXISTS(SELECT 1 FROM pilot_cases WHERE id=? AND active=? AND closed=0) RETURNING id',body.allow?c.active:0,member.id,caseId,c.active).first()
+  return changed?reply({ok:true}):fail('session',409)
  }
  if(route==='/withdraw'){
   if(owner||c.closed)return fail('permission',403)
@@ -107,7 +116,13 @@ export async function pilot(request,env){
   if(body.action==='start'){
    const changed=await stmt('UPDATE pilot_cases SET active=?,topic=? WHERE id=? AND active=0 AND closed=0 AND (SELECT count(*) FROM pilot_members WHERE case_id=? AND submitted=1 AND consent=1 AND guardian=1)=2 RETURNING id',Date.now(),topic,caseId,caseId).first()
    if(!changed)return fail('consent',409)
-  }else await stmt('UPDATE pilot_cases SET active=?,topic=? WHERE id=?',body.action==='end'?0:c.active,body.action==='end'?c.topic:topic,caseId).run()
+  }else{
+   if(!c.active || (body.epoch!==undefined&&c.active!==body.epoch))return fail('session',409)
+   const changed=body.action==='end'
+    ?await stmt('UPDATE pilot_cases SET active=0 WHERE id=? AND active=? RETURNING id',caseId,c.active).first()
+    :await stmt('UPDATE pilot_cases SET topic=? WHERE id=? AND active=? AND closed=0 RETURNING id',topic,caseId,c.active).first()
+   if(!changed)return fail('session',409)
+  }
   if(body.action!=='topic')await db.batch([stmt('DELETE FROM pilot_signals WHERE case_id=?',caseId),stmt('DELETE FROM pilot_presence WHERE case_id=?',caseId)])
   return reply({ok:true})
  }
@@ -130,7 +145,7 @@ export async function pilot(request,env){
    await stmt('INSERT INTO pilot_presence(case_id,actor,seen) VALUES(?,?,?) ON CONFLICT(case_id,actor) DO UPDATE SET seen=excluded.seen',caseId,actor,now).run()
    const after=Number(url.searchParams.get('after')||0)
    if(!Number.isSafeInteger(after)||after<0)return fail('input',400)
-   return reply({signals:await all('SELECT id,sender,payload FROM pilot_signals WHERE case_id=? AND epoch=? AND recipient=? AND id>? ORDER BY id LIMIT 100',caseId,c.active,actor,after)})
+   return reply({speechAllowed,signals:await all('SELECT id,sender,payload FROM pilot_signals WHERE case_id=? AND epoch=? AND recipient=? AND id>? ORDER BY id LIMIT 100',caseId,c.active,actor,after)})
   }
   const allowed=['adviser',...members.map(m=>m.id)]
   if(!allowed.includes(body.to)||body.to===actor||typeof body.payload!=='object'||!body.payload||JSON.stringify(body.payload).length>16000)return fail('input',400)

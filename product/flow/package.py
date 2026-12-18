@@ -25,6 +25,9 @@ def package(destination):
         shutil.copyfile(migration, destination / 'drizzle' / migration.name)
     worker=(HERE / 'worker.mjs').read_text()
     (destination / 'worker.mjs').write_text(worker)
+    for name, token in [('pilot-speech-worker.js', '__PILOT_SPEECH__'), ('pilot-capture.js', '__PILOT_CAPTURE__')]:
+        shutil.copyfile(HERE / name, destination / name)
+        worker = worker.replace(token, base64.b64encode((HERE / name).read_bytes()).decode())
     shutil.copyfile(HERE / 'pilot-worker.mjs', destination / 'pilot-worker.mjs')
     shutil.copyfile(HERE / 'questions.json', destination / 'questions.json')
     shutil.copyfile(HERE / 'pilot-worker.mjs', dist / 'server/pilot-worker.mjs')

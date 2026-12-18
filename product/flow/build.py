@@ -64,11 +64,15 @@ def bundle():
     OUT.write_text(html, encoding='utf8')
     print(OUT.name, OUT.stat().st_size, 'bytes')
     pilot = read(HERE / 'pilot.html')
-    fonts = '\n'.join(block for block in css.split('}') if '@font-face' in block)
     # Reuse bundled fonts without pulling private profile data into the demo.
     import re
     fonts = '\n'.join(re.findall(r'@font-face\s*\{[^}]+\}', css))
-    pilot = pilot.replace('__FONTS__', fonts).replace('__PILOT_JS__', read(HERE / 'pilot.js').replace('__QUESTIONS__', read(HERE / 'questions.json')))
+    modules = ['guide','analysis','desk','speech','audio']
+    private_js = read(HERE / 'pilot.js').replace('__QUESTIONS__', read(HERE / 'questions.json'))
+    private_js = private_js.replace('/* PILOT_MODULES */', '\n;\n'.join(read(HERE / f'pilot-{name}.js') for name in modules))
+    assert '</script' not in private_js.lower()
+    pilot = pilot.replace('__FONTS__', fonts).replace('__PILOT_JS__', private_js)
+    pilot = pilot.replace('__PILOT_CSS__',read(HERE / 'pilot.css')).replace('__PILOT_MARK__', artwork['premiumLogo'])
     (OUT.parent / 'Wifaq-Private-Pilot.html').write_text(pilot, encoding='utf8')
     map_js = read(HERE / 'process-map.js')
     map_page = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wifaq process map</title><style>'+css+'body{padding:28px 0 50px}main{max-width:960px!important}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.processMap{margin-top:24px}</style><main class="wrap"><header><h1>Wifaq · Process map</h1><button class="btn secondary" id="lang">العربية</button></header><div id="map"></div></main><script>'

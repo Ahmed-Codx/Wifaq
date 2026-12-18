@@ -1,0 +1,143 @@
+body{font-family:DM,Readex,Arial,sans-serif}
+[hidden]{display:none!important}
+body[data-theme=premium]{--ink:#212e29;--brand:#194f43;--line:#e0e3dc;--soft:#edf3ef;--bg:#f7f8f5}
+body[data-theme=premium] main{max-width:1220px;margin-top:28px}
+header{max-width:1220px;padding-block:17px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);letter-spacing:-.04em;font-size:26px}
+.brand img{width:39px;height:37px}
+button,.button{font-weight:600;transition:background .18s,border-color .18s}
+button.secondary{border-color:var(--line);background:white}
+button.secondary:hover,.case:hover{background:var(--soft);border-color:var(--brand)}
+nav button.secondary{border:none;background:none}
+main{overflow-wrap:anywhere}
+h1,h2,h3,p,label{letter-spacing:normal}
+h1{margin:8px 0 24px;font-weight:600;letter-spacing:-.035em}
+h2,h3{line-height:1.36;font-weight:600;margin:0 0 12px}
+h3{font-size:19px}
+.eyebrow{font-weight:600;font-size:13px;color:var(--brand);margin-bottom:6px}
+:lang(ar){letter-spacing:normal}
+section,.card{background:white;box-shadow:0 3px 12px #132d1b04}
+main>.narrow{background:white;border:1px solid var(--line);padding:clamp(22px,4vw,44px);border-radius:24px;box-shadow:0 18px 60px #223e322c}
+main>.narrow h1{font-size:clamp(24px,3vw,34px)}
+label,summary{font-weight:500}summary{cursor:pointer}
+select{appearance:none;background-color:white; padding-inline-end:34px}
+select{background-image:linear-gradient(45deg,transparent 50%,var(--brand) 50%),linear-gradient(135deg,var(--brand) 50%,transparent 50%);background-position:calc(100% - 20px) 52%,calc(100% - 14px) 52%;background-size:6px 6px;background-repeat:no-repeat}
+[dir=rtl] select{background-position:14px 52%,20px 52%}
+input,select,textarea{min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+select{cursor:pointer;text-overflow:ellipsis}
+.spread,.comparisonTop{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.caseHeading{display:flex;align-items:center;gap:18px;margin-bottom:22px;flex-wrap:wrap}
+.caseHeading h1{margin:0;font-size:32px}
+.caseHeading .status{margin-inline-start:auto}
+.case{display:flex;background:#fff;padding:18px;gap:10px;border-radius:16px}
+.case b{font-size:19px}
+.caseForm{display:flex;align-items:end;flex-wrap:wrap;gap:12px}
+.caseForm label{flex:auto;margin:0}
+.caseForm input{margin-top:4px}
+.caseForm button{margin:0}
+.memberStrip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.memberStrip section{margin:0;padding:17px 22px}
+.memberStrip h2{font-size:18px;margin:0}
+.memberStrip p{margin:4px 0 0;color:#5a635d}
+.deskSplit{display:grid;grid-template-columns:minmax(0,1.46fr) minmax(320px,1fr);gap:22px;align-items:start}
+.deskSplit>div{min-width:0}
+.deskPrivate{grid-column:1;grid-row:1}
+.deskCall{grid-column:2;grid-row:1;position:sticky;top:0}
+.deskSplit section,.deskSplit .card{margin:14px 0;padding:22px}
+.deskSplit button,.deskSplit select,.deskSplit input,.comparisonTop button{font-size:15px;min-height:44px;padding-block:10px}
+.deskSplit button{padding-inline:16px}
+.deskSplit h2{font-size:25px;letter-spacing:-.02em}
+.deskSplit .muted,.guide small,.memberStrip small{color:#56645f}
+.guideBar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0}
+.guideBar button{background:#f6f7f5;color:var(--ink);display:flex;flex-direction:column;align-items:start;gap:0;padding:12px 14px;border:1px solid transparent;min-width:0}
+.metric b{font-size:25px;line-height:1.3;font-weight:600}
+.metric span{font-size:14px}
+.tag,.metric{color:var(--ink);background:#f1f3f1}
+.metric[aria-pressed=true]{border-color:currentColor;box-shadow:inset 0 0 0 1px}
+.guideBar .differ,.tag.differ{background:#fff0e6;color:#924822}
+.guideBar .clarify,.tag.clarify{background:#f0edf8;color:#604881}
+.guideBar .agree,.tag.agree{background:#e2f2eb;color:#1c5b42}
+.tag{display:inline-flex;font-weight:600;font-size:14px;padding:4px 11px;border-radius:8px}
+.guideFilters,.replyPair{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.guideFilters{grid-template-columns:42fr 58fr}
+.focusCard{padding:20px 0 12px}
+.focusCard h3{margin:12px 0;font-size:21px}
+.replyPair>div{min-width:0;background:#f6f7f5;padding:15px 17px;border-radius:14px}
+.replyPair p,.prompt p{margin:4px 0 0;line-height:1.45;font-weight:500}
+.replyPair small,.prompt small{font-weight:600}
+.prompt{margin:16px 0 0;background:#faf6ed;border-inline-start:3px solid #b08c50;border-radius:0 14px 14px 0;padding:12px 18px}
+[dir=rtl] .prompt{border-radius:14px 0 0 14px}
+.prompt small{color:#7e5824}
+.guideActions,.heard .spread{margin:14px 0 0}
+.stepQuestions{border-block:1px solid var(--line);padding:12px 0}
+.stepQuestions button,.guideActions button,.heard button{border:none;padding-inline:4px;text-decoration:underline;text-underline-offset:4px}
+.comparisonTop{position:sticky;top:0;z-index:2;background:var(--bg);padding:10px 0;justify-content:start}
+.comparisonTop+h1{margin-top:18px}
+.compare h2{margin:10px 0}
+.setup label{margin:0 0 8px}
+.setup .actions,.permission small{margin-top:12px}
+.permission small{display:block}
+[data-action=end-session],[data-action=withdraw],[data-action=delete-case]{color:#8e3928!important}
+.deskSplit .room{background:#143e34;color:#fff;border:0}
+.deskSplit .room .eyebrow,.deskSplit .room small,.deskSplit .room .muted{color:#c2ded4}
+.deskSplit .room button{border:1px solid #527469;background:#214d42;color:white}
+.deskSplit .room button[data-action=join-audio]{color:#16392f;background:#f6efdd}
+.deskSplit .audioGrid{grid-template-columns:1fr;gap:0;margin:10px 0 15px}
+.deskSplit .speaker{border:none;border-bottom:1px solid #ffffff20;border-radius:0;padding:10px 6px;font-size:15px}
+.deskSplit .speaker>span:last-child{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.deskSplit .speaker .orb{width:17px;height:17px;flex:none;background:#698a80;border:2px solid #93b9a8}
+.deskSplit .speaking .orb{background:#adf2bd;box-shadow:0 0 0 5px #a2e7ad40}
+#audioStatus:empty{display:none}
+.modelNote{background:#eaf2ee;color:#164536;padding:12px 14px;border-radius:12px}
+.voiceControls p,.heard small,.modelNote{font-size:15px}
+.heard{border:1px solid #7ba794}
+.heard .replyPair p{font-size:15px}
+.code{font-size:15px;margin-block:8px}
+button[data-action^=copy]{min-height:40px;font-size:14px;padding:7px 14px}
+details.notice{margin-top:24px}
+.choices{margin-bottom:18px}
+form button{margin-top:10px}
+form .actions button{margin:0}
+@media(max-width:850px){
+ .deskSplit{display:flex;flex-direction:column;gap:0}
+ .deskSplit>div{width:100%}
+ .deskCall{position:static}
+ .deskSplit section,.deskSplit .card{padding:18px}
+ .deskCall:empty{display:none}
+}
+@media(max-width:620px){
+ header{padding:14px;gap:5px}
+ .brand{font-size:20px;gap:4px}
+ .brand img{width:30px;height:29px}
+ nav button.secondary{padding:6px}
+ .memberStrip,.replyPair,.guideFilters,.guideBar{grid-template-columns:1fr}
+ .guideBar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .guideBar button{flex-direction:row;gap:8px;align-items:center;padding:9px}
+ .metric b{font-size:19px}
+ .metric span{font-size:13px}
+ .caseHeading{gap:9px;margin-bottom:14px}
+ .caseHeading h1{font-size:24px}
+ .caseHeading .status{margin-inline-start:0}
+ .caseHeading button{font-size:14px;min-height:40px;padding:8px 12px}
+ .stepQuestions,.guideActions{gap:4px}
+ .deskSplit .stepQuestions button{padding-inline:0}
+ main>.narrow{padding:20px}
+ .caseForm button{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+.permission{border-top:1px solid var(--line);padding-top:20px;margin-top:22px}
+.permission p{font-size:15px}
+.liveAsk{font-weight:500;border-inline-start:3px solid #b08c50;padding-inline-start:12px}
+body[data-theme=premium] .narrow{max-width:590px}
+.deskSplit .voiceControls label{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 14px;font-size:15px}
+.voiceControls label select{width:auto}
+.deskCall .room h2{font-size:22px;margin-bottom:6px}
+@media(min-width:851px) and (max-height:900px){
+ .deskSplit .room,.deskSplit .setup,.deskSplit .voiceControls{padding:16px 20px}
+ .deskSplit .speaker{padding-block:7px}
+ .deskSplit .voiceControls p{margin:6px 0}
+ .deskSplit .voiceControls h3{margin-bottom:4px}
+ .deskSplit .audioGrid{margin:6px 0 12px}
+}
