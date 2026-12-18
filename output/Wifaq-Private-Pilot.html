@@ -149,6 +149,23 @@ body[data-theme=premium] .narrow{max-width:590px}
  .deskSplit .audioGrid{margin:6px 0 12px}
 }
 
+.chemistry{scroll-margin-top:24px}
+.chemistry h2{margin-top:12px}
+.chemistryScore{display:flex;align-items:center;gap:20px;margin:22px 0}
+.chemistryScore>strong{white-space:nowrap;flex-shrink:0;font-size:clamp(42px,7vw,64px);line-height:1.1;letter-spacing:-.04em;color:var(--brand);direction:ltr}
+.chemistryScore small{display:block;margin-top:4px}
+.chemistryTopics{display:grid;gap:8px}
+.chemistryTopics details{padding:12px 14px;border-radius:12px;background:var(--soft)}
+.chemistryTopics summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px}
+.chemistryTopics summary span{font-variant-numeric:tabular-nums}
+.chemistryTopics li{margin:7px 0;font-size:15px}
+.chemistryMethod{font-size:14px;margin-top:18px}
+.chemistryMethod summary{cursor:pointer;min-height:30px}
+.chemistryShare{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+.chemistryShare p,.chemistryShare label{font-size:14px}
+.chemistryShare small{display:block;margin-top:10px}
+@media(max-width:380px){.chemistryScore{gap:12px}.chemistryScore b{font-size:15px}}
+
 /* Private case list and owner controls */
 .inboxGrid{display:grid;align-items:start;gap:24px;grid-template-columns:minmax(0,1fr)}
 .inboxGrid.hasOwner{grid-template-columns:minmax(0,1fr) minmax(306px,32%)}
@@ -1553,7 +1570,7 @@ const button=(act,en,ar,secondary=false)=>`<button data-action="${act}" class="$
 const label=q=>t(q.text,q.ar),opts=q=>lang==='ar'?q.optionsAr:q.options;
 const relevant=()=>catalog.filter(q=>!q.show_if||answers.q1?.value!==0).map(q=>participantQuestion(q,auth.member?.gender,false));
 const name=id=>id==='adviser'?t('Family adviser','المستشار الأسري'):data?.case.members.find(m=>m.id===id)?.name||t('Waiting for participant','بانتظار المشارك');
-const errorText=code=>({
+const errorText=code=>({relay:t('The audio relay is unavailable. Try again shortly.','خدمة ترحيل الصوت غير متاحة. حاول مجددًا بعد قليل.'),
  address:t('Enter another person’s ChatGPT email.','أدخل بريد حساب ChatGPT الخاص بالشخص الآخر.'),
  duplicate:t('Check existing invitations. A maximum of 20 advisers can be listed.','راجع الدعوات الموجودة. الحد الأقصى ٢٠ مستشارًا.'),
  unavailable:t('This assignment is no longer available. Refresh the list.','تغيّر الإسناد. يرجى تحديث القائمة.'),
@@ -1562,7 +1579,7 @@ const errorText=code=>({
 async function api(route,body){const response=await fetch('/api/pilot'+route,{signal:AbortSignal.timeout(15000),method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{})});const r=await response.json();if(!response.ok)throw Object.assign(Error(errorText(r.error)),{status:response.status});return r}
 function shell(content){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#language').textContent=t('العربية','English');$('#logout').hidden=!auth.role;$('#logout').textContent=t('Sign out','تسجيل الخروج');document.body.dataset.theme=auth.role==='adviser'?'premium':auth.member?.gender==='M'?'heritage':'contemporary';$('#app').innerHTML=content+'<p id="error" role="alert"></p>';syncInbox()}
 const notice=()=>`<details class="notice"><summary>${t('Privacy and AI in this trial','الخصوصية والذكاء الاصطناعي في التجربة')}</summary>
- <p>${t('Only the assigned adviser can view submitted answers. The owner can change your adviser. Your partner cannot see your answers. The adviser’s device compares choices, ranks topics and interprets custom responses. Health questions and private requests stay out of this analysis.','يرى المستشار المعيّن وحده إجاباتك المرسلة ولا يراها الطرف الآخر. يمكن لمالك المنصة تغيير المستشار. يقارن جهاز المستشار الاختيارات ويرتّب المواضيع ويقترح تفسيرًا للإجابات المكتوبة. تُستثنى أسئلة الصحة وطلبات الخصوصية من التحليل.')}</p>
+ <p>${t('Only the assigned adviser can view submitted answers. The owner can change your adviser. Your partner cannot see your answers. Your adviser may share the overall alignment percentage and topic summary with both of you. The adviser’s device compares choices, ranks topics and interprets custom responses. Health questions and private requests stay out of this analysis.','يرى المستشار المعيّن وحده إجاباتك المرسلة ولا يراها الطرف الآخر. يمكن لمالك المنصة تغيير المستشار. ويمكن للمستشار نشر نسبة التقارب العامة وملخص المواضيع للطرفين. يقارن جهاز المستشار الاختيارات ويرتّب المواضيع ويقترح تفسيرًا للإجابات المكتوبة. تُستثنى أسئلة الصحة وطلبات الخصوصية من التحليل.')}</p>
  <p>${t('Speech analysis needs separate permission from both people each session. No audio or transcript is saved by Wifaq. Cases expire after 30 days and are deleted on the next private request. The site owner can delete your case sooner.','يتطلب تحليل الصوت موافقة مستقلة من الطرفين لكل جلسة. لا يحفظ وِفاق الصوت أو النص. تنتهي الحالات بعد ٣٠ يومًا وتُحذف عند الطلب الخاص التالي، ويمكن لمالك المنصة حذفها قبل ذلك.')}</p></details>`
 function adviserEntry(){
  const switchAccount=`<p><a target="_top" href="/signout-with-chatgpt?return_to=%2Fadviser">${t('Switch ChatGPT account','تغيير حساب ChatGPT')}</a></p>`
@@ -1572,7 +1589,7 @@ function adviserEntry(){
  if(auth.signedIn)return `<p class="notice">${t('This ChatGPT account has no adviser access. Ask the owner to invite the email you use for ChatGPT.','لا يملك هذا الحساب صلاحية المستشار. اطلب من المالك دعوة البريد المستخدم في حساب ChatGPT.')}</p>${switchAccount}`
  return `<p>${t('Sign in with the owner’s ChatGPT account or the account the owner invited.','سجّل الدخول بحساب المالك في ChatGPT أو بالحساب الذي دعاه المالك.')}</p><a class="button" target="_top" href="/signin-with-chatgpt?return_to=%2Fadviser">${t('Adviser sign-in','دخول المستشار الأسري')}</a>`
 }
-function entry(){view='entry';const adviser=location.pathname==='/adviser';shell(`<div class="narrow"><div class="eyebrow">${t('Private pilot','التجربة الخاصة')}</div><h1>${adviser?t('Your adviser workspace','مساحتك كمستشار أسري'):invite?t('Your private profile','ملفك الخاص'):t('Welcome back','أهلًا بعودتك')}</h1>${adviser?`${adviserEntry()}<p><a href="/private">${t('Participant sign-in','دخول المشارك')}</a></p>`:invite?`<form data-form="join"><label>${t('First name or nickname','الاسم الأول أو اسم مستعار')}<input name="name" maxlength="40" required autocomplete="given-name"></label><label>${t('Gender','الجنس')}<select name="gender" required><option value="">${t('Choose','اختر')}</option><option value="M">${t('Male','ذكر')}</option><option value="F">${t('Female','أنثى')}</option></select></label>${notice()}<label><input type="checkbox" name="consent" required>${t('I am 18 or older. I agree to the assigned adviser reviewing my submitted answers and using on-device AI to compare them. The owner may reassign my case.','عمري ١٨ سنة أو أكثر. أوافق على مراجعة المستشار المعيّن لإجاباتي المرسلة ومقارنتها بالذكاء الاصطناعي على جهازه. يمكن لمالك المنصة تغيير المستشار.')}</label><button>${t('Create my account','إنشاء حسابي')}</button></form>`:`<p>${t('Use your private return code. For a new account, ask your adviser for your own invitation.','استخدم رمز العودة الخاص بك. للحساب الجديد، اطلب دعوتك الخاصة من المستشار.')}</p><form data-form="login"><label>${t('Private return code','رمز العودة الخاص')}<input name="code" required autocomplete="off" spellcheck="false" dir="ltr" maxlength="48"></label><button>${t('Sign in','دخول')}</button></form><p><a href="/adviser">${t('Adviser sign-in','دخول المستشار الأسري')}</a></p>`}</div>`)}
+function entry(){view='entry';const adviser=location.pathname==='/adviser';shell(`<div class="narrow"><div class="eyebrow">${t('Private pilot','التجربة الخاصة')}</div><h1>${adviser?t('Your adviser workspace','مساحتك كمستشار أسري'):invite?t('Your private profile','ملفك الخاص'):t('Welcome back','أهلًا بعودتك')}</h1>${adviser?`${adviserEntry()}<p><a href="/private">${t('Participant sign-in','دخول المشارك')}</a></p>`:invite?`<form data-form="join"><label>${t('First name or nickname','الاسم الأول أو اسم مستعار')}<input name="name" maxlength="40" required autocomplete="given-name"></label><label>${t('Gender','الجنس')}<select name="gender" required><option value="">${t('Choose','اختر')}</option><option value="M">${t('Male','ذكر')}</option><option value="F">${t('Female','أنثى')}</option></select></label>${notice()}<label><input type="checkbox" name="consent" required>${t('I am 18 or older. I agree to the assigned adviser reviewing my submitted answers and using on-device AI to compare them. The owner may reassign my case.','عمري ١٨ سنة أو أكثر. أوافق على مراجعة المستشار المعيّن لإجاباتي المرسلة ومقارنتها بالذكاء الاصطناعي على جهازه. يمكن لمالك المنصة تغيير المستشار. ويمكن للمستشار نشر نسبة التقارب العامة وملخص المواضيع للطرفين.')}</label><button>${t('Create my account','إنشاء حسابي')}</button></form>`:`<p>${t('Use your private return code. For a new account, ask your adviser for your own invitation.','استخدم رمز العودة الخاص بك. للحساب الجديد، اطلب دعوتك الخاصة من المستشار.')}</p><form data-form="login"><label>${t('Private return code','رمز العودة الخاص')}<input name="code" required autocomplete="off" spellcheck="false" dir="ltr" maxlength="48"></label><button>${t('Sign in','دخول')}</button></form><p><a href="/adviser">${t('Adviser sign-in','دخول المستشار الأسري')}</a></p>`}</div>`)}
 let revision=0
 async function loadCase(id,render=true){
  const rev=++revision
@@ -1595,8 +1612,8 @@ function dashboard(){
  <span class="status">${c.closed?t('Report issued','صدر التقرير'):c.active?t('In session','الجلسة نشطة'):c.ready?t('Ready to start','جاهز للبدء'):t('Preparing','قيد التحضير')} · ${e(c.id.slice(0,8))}</span></div>`
  const secret=returnCode?`<section><h2>${t('Save your private return code','احفظ رمز العودة الخاص بك')}</h2><p>${t('Keep this code secret. You will only see it once.','احتفظ بالرمز سرًا. يظهر مرة واحدة فقط.')}</p><span class="code">${e(returnCode)}</span><div class="actions">${button('copy:code','Copy code','نسخ الرمز')}${button('saved-code','I saved my code','حفظت الرمز',true)}</div></section>`:''
  const report=c.report?`<section><h2>${t('Shared adviser report','تقرير المستشار المشترك')}</h2><div class="report">${e(c.report)}</div><p class="muted">${t('The decision remains with both of you.','القرار لكما وحدكما.')}</p></section>`:''
- shell(banner+secret+report+(!c.active&&!c.closed?people:'')+(adviser?adviserPanel():c.active?sessionPanel():c.closed?surveyForm():participantPanel())+notice())
- if(c.active)renderSpeakers()
+ shell(banner+secret+report+(!adviser?chemistryPanel(false):'')+(!c.active&&!c.closed?people:'')+(adviser?adviserPanel():c.active?sessionPanel():c.closed?surveyForm():participantPanel())+notice())
+ if(c.active){renderSpeakers();if(rtc)updateAudioStatus(rtc)}
 }
 function participantPanel(){const s=data.self,c=data.case;return `${!s.submitted?`<section><h2>${t('Your private questionnaire','استبيانك الخاص')}</h2><p>${t('One question at a time. You can write your own answer or choose to discuss it privately.','سؤال واحد في كل مرة. يمكنك كتابة إجابتك أو اختيار مناقشتها على انفراد.')}</p>${button('question','Continue questionnaire','متابعة الاستبيان')}</section>`:`<p class="notice">${t('Your answers have been submitted privately to the adviser. Your partner cannot view them.','أُرسلت إجاباتك للمستشار بشكل خاص. لا يستطيع الطرف الآخر الاطّلاع عليها.')}</p>`}${!c.closed?`<form data-form="consent" class="card"><h2>${t('Before a session','قبل الجلسة')}</h2>${c.assignment&&!s.consent?`<p class="notice">${t('Your adviser has changed. Confirm your consent and parent or guardian approval for the new adviser.','تغيّر المستشار المعيّن. أكّد موافقتك وموافقة وليّ أمرك على الجلسة مع المستشار الجديد.')}</p>`:''}<label><input type="checkbox" name="consent" ${s.consent?'checked':''} ${c.active?'disabled':''}>${t('I freely agree to a conversation with my partner and adviser.','أوافق بحرية على الحوار مع الطرف الآخر والمستشار الأسري.')}</label><label><input type="checkbox" name="guardian" ${s.guardian?'checked':''} ${c.active?'disabled':''}>${t('My parent or guardian has approved this conversation.','وافق والدي أو ولي أمري على هذا الحوار.')}</label><p class="muted">${t('Wifaq records your declaration without independently verifying parent approval.','يُسجّل هذا إقرارك، ولم يتحقق وِفاق بشكل مستقل من موافقة ولي الأمر.')}</p>${!c.active?`<button>${t('Save consent','حفظ الموافقة')}</button>`:''}</form>`:''}${!c.active&&!c.closed?`<p>${t('Your adviser can start once both people submit and all approvals are recorded. This page updates automatically.','يستطيع المستشار البدء بعد إرسال الاستبيانين وتسجيل الموافقات. تتحدث الصفحة تلقائيًا.')}</p>`:''}`}
 // Only participant screens use this copy. Keep the shared question IDs and
@@ -1837,6 +1854,47 @@ function adviserGuide(catalog, members, lang) {
   })
 }
 
+
+// A descriptive percentage of explicit, comparable choices. Open, custom,
+// background, health and private responses do not enter the denominator.
+function chemistrySummary(catalog,members){
+ if(members?.length!==2||!members.every(m=>m.submitted&&m.answers))return null
+ const en=adviserGuide(catalog,members,'en'),ar=new Map(adviserGuide(catalog,members,'ar').map(row=>[row.id,row]))
+ const result={version:1,overall:null,compared:0,agree:[],differ:[],clarify:[]}
+ for(const row of en){
+  if(!['agree','differ','clarify'].includes(row.kind))continue
+  result[row.kind].push({id:row.id,title:row.title,titleAr:ar.get(row.id).title,section:row.sectionLabel,sectionAr:ar.get(row.id).sectionLabel})
+ }
+ result.compared=result.agree.length+result.differ.length
+ if(result.compared)result.overall=Math.round(result.agree.length/result.compared*100)
+ return result
+}
+if(typeof module!=='undefined')module.exports={adviserGuide,chemistrySummary}
+
+;
+function chemistryPanel(adviser){
+ const c=data.case,r=c.chemistry
+ if(!r)return adviser?`<section class="chemistry"><div class="eyebrow">${t('Adviser only','للمستشار فقط')}</div><h2>${t('Chemistry report','تقرير التقارب')}</h2><p>${t('Available after both participants review and submit their questionnaires.','يظهر بعد مراجعة الطرفين للاستبيان وإرساله.')}</p></section>`:''
+ const title=row=>lang==='ar'?row.titleAr:row.title
+ const groups=[
+  ['agree',t('Where you agree','نقاط الاتفاق')],
+  ['differ',t('Where you differ','نقاط الاختلاف')],
+  ['clarify',t('To discuss','مواضيع للاستعراض')]
+ ]
+ return `<section class="chemistry" aria-labelledby="chemistryTitle">
+  <div class="spread"><div class="eyebrow">${adviser?t('Adviser preview','معاينة المستشار'):t('Shared by your adviser','نشره المستشار لكما')}</div>
+   ${adviser?`<span class="status">${c.chemistryPublished?t('Published to both','منشور للطرفين'):t('Private','خاص')}</span>`:''}</div>
+  <h2 id="chemistryTitle">${t('Chemistry report','تقرير التقارب')}</h2>
+  <div class="chemistryScore"><strong>${r.overall===null?'—':e(r.overall)+'%'}</strong><div><b>${t('Questionnaire alignment','التقارب في الاستبيان')}</b><small>${r.overall===null?t('No comparable choices','لا توجد اختيارات قابلة للمقارنة'):t(`Based on ${r.compared} comparable choices`,`بناءً على ${r.compared} اختيارًا قابلًا للمقارنة`)}</small></div></div>
+  <div class="chemistryTopics">${groups.map(([kind,label])=>`<details><summary><b>${label}</b><span>${r[kind].length}</span></summary>
+   ${r[kind].length?`<ul>${r[kind].map(row=>`<li>${e(title(row))}</li>`).join('')}</ul>`:`<p>${t('No topics in this group.','لا توجد مواضيع في هذه المجموعة.')}</p>`}</details>`).join('')}</div>
+  <details class="chemistryMethod"><summary>${t('How this percentage is calculated','كيف تُحسب النسبة؟')}</summary><p>${t('Identical explicit choices divided by all comparable choices. Written, open, health and private answers are excluded. This measure has not been validated to predict marriage outcomes.','عدد الاختيارات الصريحة المتطابقة مقسومًا على جميع الاختيارات القابلة للمقارنة. تُستثنى الإجابات المكتوبة والمفتوحة والصحية والخاصة. لم يُعتمد هذا المؤشر علميًا للتنبؤ بنتائج الزواج.')}</p></details>
+  ${adviser?`<div class="chemistryShare">${c.chemistryPublished?
+   `<p>${t('Both participants can see the percentage and these topic lists. Their individual answers stay private.','يرى الطرفان النسبة وقوائم المواضيع هذه، وتبقى إجابة كل طرف خاصة.')}</p>${button('hide-chemistry','Stop sharing report','إيقاف مشاركة التقرير',true)}<small>${t('Stopping sharing cannot recall a copy already seen or saved.','لا يمكن سحب نسخة سبق الاطلاع عليها أو حفظها.')}</small>`:
+   `<p>${t('Publishing shares this percentage and topic lists with both people. Individual answers and private disclosures stay out of the shared report.','ينشر هذا الإجراء النسبة وقوائم المواضيع للطرفين. لا يتضمن التقرير المشترك إجابات الأفراد أو الإفصاحات الخاصة.')}</p><label><input id="chemistryConfirm" type="checkbox">${t('I reviewed the summary and approve sharing it with both participants.','راجعت الملخص وأوافق على نشره للطرفين.')}</label>${r.overall===null?'':button('publish-chemistry','Publish to both participants','نشر التقرير للطرفين')}`}</div>`:''}
+ </section>`
+}
+
 ;
 // A bilingual nearest-neighbour classifier, trained entirely on public question
 // text and examples. A similarity match retrieves evidence, never a verdict.
@@ -2038,7 +2096,7 @@ function adviserPanel(){
   <label>${t('Both people will see your text.','سيطّلع الطرفان على نصك.')}<textarea name="report" required maxlength="4000">${e(desk.report)}</textarea></label>
   <label><input type="checkbox" required>${t('I checked this report for private disclosures and consent.','راجعت التقرير للتأكد من الخصوصية والموافقة.')}</label>
   <button>${t('Issue report and finish','إصدار التقرير والإتمام')}</button></form>`:''
- return `<div class="deskSplit"><div class="deskCall">${c.active?sessionPanel():''}${!c.closed?callSetup(c):''}${c.active?'<div id="speechControls">'+speechControls()+'</div>':report}</div><div class="deskPrivate">${c.active?'<div id="liveAnalysis">'+liveAnalysis()+'</div>':''}${guidePanel(c)}</div></div>
+ return `<div class="deskSplit"><div class="deskCall">${c.active?sessionPanel():''}${!c.closed?callSetup(c):''}${c.active?'<div id="speechControls">'+speechControls()+'</div>':report}</div><div class="deskPrivate">${c.active?'<div id="liveAnalysis">'+liveAnalysis()+'</div>':''}${chemistryPanel(true)}${guidePanel(c)}</div></div>
  ${auth.isOwner&&!c.active?button('delete-case','Delete this case and its data','حذف الحالة وبياناتها',true):''}`
 }
 function compare(){
@@ -2335,8 +2393,10 @@ function dropPeer(id,state){
  delete state.generations[id]
  delete state.remoteStreams[id]
  delete state.pending[id]
+ delete state.received[id]
  pc.close()
  document.getElementById('audio-'+id)?.remove()
+ state.blocked?.delete(id)
  if(state.actor==='adviser')syncSpeech()
  renderSpeakers()
 }
@@ -2344,7 +2404,7 @@ function dropPeer(id,state){
 function peer(id,generation,state){
  if(state.generations[id]===generation)return state.peers[id]
  dropPeer(id,state)
- const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.cloudflare.com:3478'}]})
+ const pc=new RTCPeerConnection({iceServers:state.iceServers})
  state.peers[id]=pc
  state.generations[id]=generation
  state.pending[id]=[]
@@ -2367,8 +2427,9 @@ function peer(id,generation,state){
    $('#audio').append(audio)
   }
   audio.srcObject=stream
-  audio.play().catch(()=>{
+  audio.play().then(()=>{if(live())state.blocked.delete(id)}).catch(()=>{
    if(!live())return
+   state.blocked.add(id)
    audio.controls=true
    audioMessage(t('Tap play on the audio controls to hear the call.','اضغط على تشغيل في عناصر التحكم بالصوت لسماع المكالمة.'))
   })
@@ -2378,9 +2439,7 @@ function peer(id,generation,state){
  pc.onconnectionstatechange=()=>{
   if(!live())return
   renderSpeakers()
-  if(['failed','disconnected'].includes(pc.connectionState)){
-   audioMessage(t('Audio connection lost. Leave and rejoin audio, or try a different network.','انقطع اتصال الصوت. غادر الصوت وأعد الانضمام أو جرّب شبكة أخرى.'))
-  }
+  updateAudioStatus(state)
  }
  return pc
 }
@@ -2439,6 +2498,7 @@ async function pollAudio(state){
     }
    }
   }while(batch.length===100&&rtc===state)
+  if(rtc===state){checkAudioTraffic(state);refreshAudioRelay(state)}
   if(!state.started&&rtc===state){
    // Skip pre-join history, then announce this join to every other member.
    // A later join always announces itself, so join order does not matter.
@@ -2453,14 +2513,26 @@ async function joinAudio(){
  if(rtc||!data?.case.active||!data.case.ready)return
  if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error(t('This browser does not support microphone calls. Try Safari or Chrome with HTTPS.','هذا المتصفح لا يدعم المكالمات. جرّب سفاري أو كروم عبر اتصال آمن.'))
  const ticket=++audioJoinTicket,c=data.case,actor=auth.role==='adviser'?'adviser':auth.member.id
- const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false})
+ audioMessage(t('Preparing your audio connection…','جارٍ تجهيز الاتصال الصوتي…'))
+ const configuration=await api('/ice?caseId='+encodeURIComponent(caseId)+'&epoch='+c.active)
+ if(ticket!==audioJoinTicket||c.id!==caseId||data?.case.active!==c.active)return
+ let stream
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false})}
+ catch(err){
+  const messages={
+   NotAllowedError:t('Microphone access is blocked. Allow it in this site’s browser settings, then try again.','الميكروفون محظور. اسمح باستخدامه في إعدادات الموقع في المتصفح ثم حاول مجددًا.'),
+   NotFoundError:t('No microphone was found. Connect one and try again.','لم يُعثر على ميكروفون. وصّل ميكروفونًا وحاول مجددًا.'),
+   NotReadableError:t('The microphone is unavailable. Close other apps or tabs using it, then try again.','الميكروفون غير متاح. أغلق التطبيقات أو التبويبات الأخرى التي تستخدمه ثم حاول مجددًا.')
+  }
+  throw Error(messages[err.name]||t('Could not start the microphone. Check your browser settings.','تعذّر تشغيل الميكروفون. تحقق من إعدادات المتصفح.'))
+ }
  if(ticket!==audioJoinTicket||c.id!==caseId||data?.case.active!==c.active){
   stream.getTracks().forEach(track=>track.stop())
   return
  }
  const others=['adviser',...c.members.map(m=>m.id)].filter(id=>id!==actor)
  const state={caseId,epoch:c.active,actor,stream,others,peers:{},pending:{},remoteStreams:{},generations:{},
-  joinId:crypto.randomUUID(),retired:Object.fromEntries(others.map(id=>[id,new Set()])),after:0,muted:false}
+  relayRefreshAt:Date.now()+2700000,iceServers:configuration.iceServers,relayAvailable:configuration.relayAvailable,joinedAt:Date.now(),received:{},blocked:new Set(),joinId:crypto.randomUUID(),retired:Object.fromEntries(others.map(id=>[id,new Set()])),after:0,muted:false}
  rtc=state
  renewAudioLease(state)
  stream.getAudioTracks().forEach(track=>track.addEventListener('ended',()=>endUnverifiedAudio(state)))
@@ -2475,6 +2547,77 @@ async function joinAudio(){
 }
 
 setInterval(()=>{if(rtc)pollAudio(rtc)},2000)
+
+// Inspect transport counters on this device only. No diagnostics leave the browser.
+async function checkAudioTraffic(state){
+ if(rtc!==state||state.checkingTraffic)return
+ state.checkingTraffic=true
+ try{
+  await Promise.all(Object.entries(state.peers).map(async([id,pc])=>{
+   const stats=await pc.getStats()
+   let bytes=0
+   stats.forEach(row=>{if(row.type==='inbound-rtp'&&(row.kind==='audio'||row.mediaType==='audio'))bytes+=row.bytesReceived||0})
+   if(rtc===state&&state.peers[id]===pc)state.received[id]=bytes
+  }))
+  if(rtc===state){renderSpeakers();updateAudioStatus(state)}
+ }catch{ /* Calls continue if a browser omits media statistics. */ }
+ finally{state.checkingTraffic=false}
+}
+
+function audioPeerStatus(id){
+ if(!rtc)return t('Audio not connected','الصوت غير متصل')
+ if(id===rtc.actor)return rtc.muted?t('Microphone muted','الميكروفون مكتوم'):t('Microphone on','الميكروفون يعمل')
+ if(rtc.blocked.has(id))return t('Tap Enable sound','اضغط على تفعيل الصوت')
+ const pc=rtc.peers[id]
+ if(!pc)return t('Not joined yet','لم ينضم بالصوت بعد')
+ if(rtc.received[id]>0&&pc.connectionState==='connected')return t('Receiving audio','يصل الصوت')
+ return ({connected:t('Connected · checking audio','متصل · جارٍ فحص الصوت'),connecting:t('Connecting','جارٍ الاتصال'),failed:t('Network connection failed','فشل الاتصال بالشبكة'),disconnected:t('Connection interrupted','انقطع الاتصال')})[pc.connectionState]||t('Connecting','جارٍ الاتصال')
+}
+
+function updateAudioStatus(state){
+ if(rtc!==state)return
+ const failed=Object.values(state.peers).some(pc=>['failed','disconnected'].includes(pc.connectionState))
+ const pending=Date.now()-state.joinedAt>15000&&Object.values(state.peers).some(pc=>pc.connectionState!=='connected')
+ const message=state.blocked.size
+  ?t('Your browser paused playback. Tap Enable sound to hear the call.','أوقف المتصفح تشغيل الصوت. اضغط على تفعيل الصوت لسماع المكالمة.')
+  :failed||pending
+   ?state.relayAvailable?t('The audio connection is taking too long. Try Reconnect audio.','الاتصال الصوتي يستغرق وقتًا طويلًا. جرّب إعادة الاتصال بالصوت.'):
+    t('A direct audio connection could not be established. A relay is not configured for this site. Try the same Wi-Fi and Reconnect audio.','تعذّر إنشاء اتصال صوتي مباشر. خدمة ترحيل الصوت غير مفعّلة في الموقع. جرّب شبكة واي فاي واحدة ثم أعد الاتصال بالصوت.')
+   :!state.relayAvailable?t('Direct connection only. Some networks need a relay to connect.','الاتصال المباشر فقط. قد تحتاج بعض الشبكات إلى خدمة ترحيل الصوت.'):''
+ audioMessage(message)
+}
+
+async function enableCallSound(){
+ const state=rtc
+ if(!state)return
+ await state.context?.resume().catch(()=>{})
+ await Promise.all(Object.entries(state.peers).map(async([id])=>{
+  const audio=document.getElementById('audio-'+id)
+  if(!audio)return
+  try{await audio.play();state.blocked.delete(id);audio.controls=false}
+  catch{state.blocked.add(id);audio.controls=true}
+ }))
+ if(rtc===state){renderSpeakers();updateAudioStatus(state)}
+}
+
+
+async function refreshAudioRelay(state){
+ if(rtc!==state||!state.relayAvailable||state.refreshingRelay||Date.now()<state.relayRefreshAt)return
+ state.refreshingRelay=true
+ try{
+  const next=await api('/ice?caseId='+encodeURIComponent(state.caseId)+'&epoch='+state.epoch)
+  if(rtc!==state)return
+  if(!next.relayAvailable)throw Error('relay')
+  state.iceServers=next.iceServers
+  for(const pc of Object.values(state.peers))pc.setConfiguration({iceServers:next.iceServers})
+  state.relayRefreshAt=Date.now()+2700000
+ }catch(err){
+  if(rtc!==state)return
+  state.relayRefreshAt=Date.now()+60000
+  if([401,403,409].includes(err.status))endUnverifiedAudio(state)
+  else audioMessage(t('Could not refresh the audio relay. If audio stops, use Reconnect audio.','تعذّر تحديث خدمة ترحيل الصوت. إذا توقف الصوت، أعد الاتصال بالصوت.'))
+ }finally{state.refreshingRelay=false}
+}
 
 ;
 // Adviser case list. The server determines the role, assignments and visible events.
@@ -2495,6 +2638,8 @@ function inboxStage(stage){
 
 function inboxEvent(kind){
  return ({
+  chemistry_published:t('Chemistry report shared','نُشر تقرير التقارب'),
+  chemistry_hidden:t('Chemistry report hidden','أُخفي تقرير التقارب'),
   assigned:t('Case assigned','إسناد الحالة'),
   joined:t('A participant joined','انضم أحد الطرفين'),
   submitted:t('Questionnaire submitted','أُرسل استبيان'),
@@ -2919,12 +3064,12 @@ function sessionPanel(){
  return `<section class="room"><div class="eyebrow">${t('Live session','الجلسة المباشرة')}</div><h2>${e(data.case.topic)}</h2>
  <div class="audioGrid" id="speakers"></div>
  <div class="actions">${button(rtc?'stop-audio':'join-audio',rtc?'Leave audio':'Join with microphone',rtc?'مغادرة الصوت':'الانضمام بالميكروفون')}
- ${rtc?button('mute',rtc.muted?'Unmute':'Mute',rtc.muted?'تشغيل الميكروفون':'كتم الميكروفون',true):''}
+ ${rtc?button('enable-sound','Enable sound','تفعيل الصوت',true)+button('reconnect-audio','Reconnect audio','إعادة الاتصال بالصوت',true)+button('mute',rtc.muted?'Unmute':'Mute',rtc.muted?'تشغيل الميكروفون':'كتم الميكروفون',true):''}
  ${auth.role!=='adviser'?button('withdraw','Stop this session','إيقاف الجلسة',true):''}</div>
- <p id="audioStatus" role="status"></p>${!rtc?`<p class="muted">${t('Audio is optional. Some mobile networks may block the connection.','الصوت اختياري. قد تمنع بعض شبكات الهاتف الاتصال.')}</p>`:''}
+ <p id="audioStatus" role="status"></p>${!rtc?`<p class="muted">${t('Join with your microphone, then check the connection status below each person.','انضم بالميكروفون ثم تحقق من حالة الاتصال أسفل اسم كل مشارك.')}</p>`:''}
  ${auth.role==='participant'?permissionPanel():''}</section>`
 }
-function renderSpeakers(){if(!$('#speakers'))return;$('#speakers').innerHTML=['adviser',...data.case.members.map(m=>m.id)].map(id=>`<div class="speaker" data-speaker="${e(id)}"><span class="orb" aria-hidden="true"></span><span>${e(name(id))}<small>${rtc&&(id===rtc.actor||rtc.peers[id]?.connectionState==='connected')?t('Audio connected','الصوت متصل'):t('Audio not connected','الصوت غير متصل')}</small></span></div>`).join('')}
+function renderSpeakers(){if(!$('#speakers'))return;$('#speakers').innerHTML=['adviser',...data.case.members.map(m=>m.id)].map(id=>`<div class="speaker" data-speaker="${e(id)}"><span class="orb" aria-hidden="true"></span><span>${e(name(id))}<small>${audioPeerStatus(id)}</small></span></div>`).join('')}
 async function initialize(){try{auth=await api('/me');if(auth.role==='adviser'){if(invite){throw Error(t('You are signed in as the adviser. Open this participant invitation on the participant’s own device.','أنت مسجل كمستشار. افتح هذه الدعوة على جهاز المشارك نفسه.'))}await cases()}else if(auth.pendingAdviser&&location.pathname==='/adviser')entry();else if(auth.member)await loadCase(auth.member.caseId);else entry()}catch(err){shell(`<h1>${t('Wifaq private pilot','تجربة وِفاق الخاصة')}</h1><p id="error">${e(err.message)}</p>`)}}
 $('#language').onclick=()=>{lang=lang==='en'?'ar':'en';localStorage.setItem('pilot-language',lang);if(view==='entry')entry();else if(view==='cases')cases().catch(showError);else if(view==='question')question();else if(view==='review')review();else if(view==='compare'){prepareDesk(data.case);compare()}else dashboard()};
 $('#logout').onclick=async()=>{revision++;stopAudio();resetDesk();data=null;caseId='';answers={};returnCode='';invites=null;shell('');clearInbox();await api('/logout',{}).catch(showError);if(auth.role==='adviser')location.href='/signout-with-chatgpt?return_to=%2Fadviser';else{auth={};data=null;caseId='';entry()}};
@@ -2946,7 +3091,12 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-ac
  case'enable-ai':return enableSpeech()
  case'disable-ai':detachSpeech();return updateSpeechPanel()
  case'focus':case'earlier':case'later':case'inspect':case'use-topic':return guideAction(act,id)
- case'case':return loadCase(id);case'cases':stopAudio();return cases();case'dashboard':window.scrollTo(0,0);return dashboard();case'dismiss-invites':invites=null;return cases();case'saved-code':returnCode='';return dashboard();case'question':qi=relevant().findIndex(q=>!answers[q.id]);return qi===-1?review():question();case'answer':return saveAnswer(Number(id));case'private-answer':return saveAnswer('custom',t('I prefer to discuss this privately with the adviser.','أفضل مناقشة هذا على انفراد مع المستشار.'));case'previous':qi--;return question();case'edit':qi=Number(id);return question();case'submit-answers':await api('/answers',{caseId,answers,submit:true});return loadCase(caseId);case'compare':return compare();case'end-session':stopAudio();await api('/session',{caseId,action:'end',epoch:data.case.active});return loadCase(caseId);case'delete-case':if(!confirm(t('Permanently delete this case, answers and sign-ins?','هل تريد حذف الحالة والإجابات وبيانات الدخول نهائيًا؟')))return;await api('/delete',{caseId});return cases();case'withdraw':stopAudio();await api('/withdraw',{caseId});return loadCase(caseId);case'refresh':return loadCase(caseId);case'join-audio':return joinAudio();case'stop-audio':stopAudio();return dashboard();case'mute':rtc.muted=!rtc.muted;rtc.stream.getAudioTracks().forEach(t=>t.enabled=!rtc.muted);return dashboard();default:return inboxAction(act,id)}})});
+ case'case':return loadCase(id);case'cases':stopAudio();return cases();case'dashboard':window.scrollTo(0,0);return dashboard();case'dismiss-invites':invites=null;return cases();case'saved-code':returnCode='';return dashboard();case'question':qi=relevant().findIndex(q=>!answers[q.id]);return qi===-1?review():question();case'answer':return saveAnswer(Number(id));case'private-answer':return saveAnswer('custom',t('I prefer to discuss this privately with the adviser.','أفضل مناقشة هذا على انفراد مع المستشار.'));case'previous':qi--;return question();case'edit':qi=Number(id);return question();case'submit-answers':await api('/answers',{caseId,answers,submit:true});return loadCase(caseId);case'compare':return compare();case'end-session':stopAudio();await api('/session',{caseId,action:'end',epoch:data.case.active});return loadCase(caseId);case'delete-case':if(!confirm(t('Permanently delete this case, answers and sign-ins?','هل تريد حذف الحالة والإجابات وبيانات الدخول نهائيًا؟')))return;await api('/delete',{caseId});return cases();case'withdraw':stopAudio();await api('/withdraw',{caseId});return loadCase(caseId);case'refresh':return loadCase(caseId);case'publish-chemistry':
+  if(!$('#chemistryConfirm')?.checked)throw Error(t('Confirm that you reviewed the summary before publishing.','أكّد مراجعة الملخص قبل نشره.'))
+  await api('/chemistry',{caseId,publish:true});return loadCase(caseId)
+ case'hide-chemistry':
+  await api('/chemistry',{caseId,publish:false});return loadCase(caseId)
+ case'enable-sound':return enableCallSound();case'reconnect-audio':stopAudio();return joinAudio();case'join-audio':return joinAudio();case'stop-audio':stopAudio();return dashboard();case'mute':rtc.muted=!rtc.muted;rtc.stream.getAudioTracks().forEach(t=>t.enabled=!rtc.muted);return dashboard();default:return inboxAction(act,id)}})});
 let polling=false
 async function refreshCase(){
  if(busy||polling||!caseId||!data||!['dashboard','compare'].includes(view))return
@@ -2957,7 +3107,7 @@ async function refreshCase(){
   if(rev!==revision||busy||caseId!==id||!['dashboard','compare'].includes(view))return
   const changedEpoch=result.case.active!==data.case.active
   if(changedEpoch)stopAudio()
-  const signature=c=>JSON.stringify([c.assignment,c.topic,c.active,c.closed,c.ready,c.report,c.speechAllowed,c.members.map(m=>[m.name,m.submitted,m.consent,m.guardian])])
+  const signature=c=>JSON.stringify([c.assignment,c.topic,c.active,c.closed,c.ready,c.report,c.chemistryPublished,c.chemistryTime,c.chemistry,c.speechAllowed,c.members.map(m=>[m.name,m.submitted,m.consent,m.guardian])])
   const update=signature(result.case)!==signature(data.case)||result.self?.speechConsent!==data.self?.speechConsent
   data=result
   if(!data.case.speechAllowed)revokeSpeech()

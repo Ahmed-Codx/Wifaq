@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{readFileSync}=require('node:fs'),{resolve}=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
  const {default:worker}=await import('./worker.mjs');const db=new DatabaseSync(':memory:');
- for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0004_pilot_speech','0005_assignments'])db.exec(readFileSync(resolve(__dirname,'drizzle/'+f+'.sql'),'utf8'));
+ for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0004_pilot_speech','0005_assignments','0006_chemistry'])db.exec(readFileSync(resolve(__dirname,'drizzle/'+f+'.sql'),'utf8'));
  const env={WIFAQ_ADVISER_EMAIL:'qa@local.test',DB:{prepare(sql){const s=db.prepare(sql),bind=(...a)=>({first:()=>s.get(...a),all:()=>({results:s.all(...a)}),run:()=>s.run(...a)});return {...bind(),bind}},batch:ss=>ss.map(s=>s.run())}};
  const http=require('node:http')
  // Browser AudioWorklet loads bypass Playwright route interception.
@@ -71,7 +71,33 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{re
  for(let i=0;i<2;i++){const p=await page(false,i?320:390);await p.goto(links[i]);await p.locator('[name=name]').fill(i?'مشاركة تجريبية':'Trial person');await p.selectOption('[name=gender]',i?'F':'M');await p.check('[name=consent]');await p.locator('[data-form=join] button').click();await p.locator('[data-action=saved-code]').waitFor();const code=await p.locator('span.code').textContent();assert.equal(code.length,48);assert.equal(new URL(p.url()).hash,'');await p.click('[data-action=saved-code]');await p.click('[data-action=question]');await p.click('[data-action="answer:0"]');await p.waitForFunction(()=>document.querySelector('#questionTitle')?.textContent.includes('Highest education'));await p.locator('summary').click();await p.locator('[name=custom]').fill('My own answer');await p.locator('[data-form=custom] button').click();await p.waitForFunction(()=>document.querySelector('#questionTitle')?.textContent.includes('Work sector'));await fits(p);await p.click('[data-action=dashboard]');
  const rows=JSON.parse(readFileSync(resolve(__dirname,'questions.json'),'utf8')),answers=Object.fromEntries(rows.map(q=>[q.id,{value:0}]));answers.q24={value:i?2:0};answers.q19=i?{value:'custom',custom:'Put money aside first'}:{value:0};answers.q37={value:'custom',custom:'Must stay private'};const id=await p.evaluate(async()=> (await (await fetch('/api/pilot/me')).json()).member.caseId);assert.equal((await post(p,'/answers',{caseId:id,answers})).status,200);await p.reload();await p.click('[data-action=question]');await p.locator('[data-action=submit-answers]').waitFor();await p.click('[data-action="edit:0"]');await p.click('[data-action=dashboard]');
  assert.equal((await post(p,'/answers',{caseId:id,answers,submit:true})).status,200);await p.reload();await p.check('[data-form=consent] [name=consent]');await p.check('[data-form=consent] [name=guardian]');await p.locator('[data-form=consent] button').click();await p.waitForFunction(()=>document.querySelector('[name=consent]')?.checked===true);assert.ok(!await p.locator('body').textContent().then(s=>s.includes('Must stay private')));await fits(p);participants.push(p)}
- await adviser.reload();await adviser.locator('[data-action^="case:"]').filter({hasText:'Couple A'}).click();await adviser.click('[data-action="focus:differ"]')
+
+ await adviser.reload()
+ await adviser.locator('[data-action^="case:"]').filter({hasText:'Couple A'}).click()
+ const chemistry=adviser.locator('.chemistry')
+ await chemistry.getByRole('heading',{name:'Chemistry report',exact:true}).waitFor()
+ await chemistry.getByText('Private',{exact:true}).waitFor()
+ assert.match(await chemistry.locator('.chemistryScore strong').innerText(),/^\d+%$/)
+ for(const p of participants)assert.equal(await p.locator('.chemistry').count(),0)
+ await chemistry.locator('#chemistryConfirm').check()
+ await chemistry.locator('[data-action=publish-chemistry]').click()
+ for(const p of participants)await p.locator('.chemistry').getByRole('heading',{name:'Chemistry report',exact:true}).waitFor()
+ const scores=await Promise.all([adviser,...participants].map(p=>p.locator('.chemistryScore strong').innerText()))
+ assert.ok(scores.every(n=>n===scores[0]))
+ for(const p of participants){
+  const text=await p.locator('.chemistry').innerText()
+  assert.ok(!text.includes('Must stay private')&&!text.includes('Put money aside first'))
+ }
+ await adviser.screenshot({path:'/private/tmp/wifaq-chemistry-adviser.png',fullPage:true})
+ await participants[1].click('#language')
+ await participants[1].locator('.chemistry').getByRole('heading',{name:'تقرير التقارب',exact:true}).waitFor()
+ await fits(participants[1])
+ await participants[1].screenshot({path:'/private/tmp/wifaq-chemistry-ar.png',fullPage:true})
+ await participants[1].click('#language')
+ await adviser.click('[data-action=hide-chemistry]')
+ for(const p of participants)await p.waitForFunction(()=>!document.querySelector('.chemistry'))
+ console.log('Passed private chemistry report, explicit publish to both, Arabic shared summary and withdrawal.')
+ await adviser.click('[data-action="focus:differ"]')
  assert.equal(await adviser.inputValue('#topicFilter'),'q24')
  await adviser.click('[data-action="focus:clarify"]')
  assert.match(await adviser.locator('.modelNote').textContent(),/Possible agreement/)
@@ -80,7 +106,21 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{re
  for(const p of participants)await p.locator('[data-action=join-audio]').waitFor();
  for(const p of [adviser,...participants])await p.click('[data-action=join-audio]');
  for(const p of [adviser,...participants])await p.waitForFunction(()=>document.querySelectorAll('#audio audio').length===2,{},{timeout:30000});
- for(const p of [adviser,...participants])await p.waitForFunction(()=>Array.from(document.querySelectorAll('#speakers small')).every(x=>x.textContent==='Audio connected'),{},{timeout:30000});
+ for(const p of [adviser,...participants])await p.waitForFunction(()=>rtc?.others.every(id=>rtc.peers[id]?.connectionState==='connected'&&rtc.received[id]>0),{},{timeout:30000});
+ console.log('All three browsers received audio bytes from each other.')
+ // A browser can connect and still require a separate playback gesture.
+ await participants[0].evaluate(()=>{
+  const id=rtc.others[0],audio=document.getElementById('audio-'+id)
+  const real=audio.play.bind(audio);let blocked=true
+  audio.play=()=>blocked?Promise.reject(new DOMException('User gesture required','NotAllowedError')):real()
+  rtc.blocked.add(id)
+  window.releasePlayback=()=>{blocked=false}
+  updateAudioStatus(rtc)
+ })
+ await participants[0].getByText('Your browser paused playback. Tap Enable sound to hear the call.',{exact:true}).waitFor()
+ await participants[0].evaluate(()=>window.releasePlayback())
+ await participants[0].click('[data-action=enable-sound]')
+ await participants[0].waitForFunction(()=>rtc.blocked.size===0)
  assert.equal(await adviser.locator('[data-action=enable-ai]').count(),0)
  for(const p of participants){
   assert.equal(await p.locator('#guideBody').count(),0)

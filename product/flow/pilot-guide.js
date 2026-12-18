@@ -151,3 +151,20 @@ function adviserGuide(catalog, members, lang) {
     }
   })
 }
+
+
+// A descriptive percentage of explicit, comparable choices. Open, custom,
+// background, health and private responses do not enter the denominator.
+function chemistrySummary(catalog,members){
+ if(members?.length!==2||!members.every(m=>m.submitted&&m.answers))return null
+ const en=adviserGuide(catalog,members,'en'),ar=new Map(adviserGuide(catalog,members,'ar').map(row=>[row.id,row]))
+ const result={version:1,overall:null,compared:0,agree:[],differ:[],clarify:[]}
+ for(const row of en){
+  if(!['agree','differ','clarify'].includes(row.kind))continue
+  result[row.kind].push({id:row.id,title:row.title,titleAr:ar.get(row.id).title,section:row.sectionLabel,sectionAr:ar.get(row.id).sectionLabel})
+ }
+ result.compared=result.agree.length+result.differ.length
+ if(result.compared)result.overall=Math.round(result.agree.length/result.compared*100)
+ return result
+}
+if(typeof module!=='undefined')module.exports={adviserGuide,chemistrySummary}

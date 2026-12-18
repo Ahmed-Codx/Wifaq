@@ -32,7 +32,9 @@ def package(destination):
     shutil.copyfile(HERE / 'questions.json', destination / 'questions.json')
     shutil.copyfile(HERE / 'pilot-worker.mjs', dist / 'server/pilot-worker.mjs')
     shutil.copyfile(HERE / 'questions.json', dist / 'server/questions.json')
-    compiled = (HERE / 'pilot-worker.mjs').read_text().replace("import catalog from './questions.json' with {type:'json'}", 'const catalog='+ (HERE / 'questions.json').read_text()).replace('export async function pilot(', 'async function pilot(') + '\n' + worker.replace("import {pilot} from './pilot-worker.mjs'", '')
+    for directory in [destination, dist / 'server']:
+        shutil.copyfile(HERE / 'pilot-guide.js', directory / 'pilot-guide.js')
+    compiled = (HERE / 'pilot-worker.mjs').read_text().replace("import catalog from './questions.json' with {type:'json'}", 'const catalog='+ (HERE / 'questions.json').read_text()).replace("import guideTools from './pilot-guide.js'", (HERE / 'pilot-guide.js').read_text()).replace('const {chemistrySummary}=guideTools', '').replace('export async function pilot(', 'async function pilot(') + '\n' + worker.replace("import {pilot} from './pilot-worker.mjs'", '')
     (dist / 'server/index.js').write_text(compiled.replace('__WIFAQ_PREVIEW__', base64.b64encode(OUT.read_bytes()).decode()).replace('__WIFAQ_PROCESS_MAP__', base64.b64encode((OUT.parent/'Wifaq-Process-Map.html').read_bytes()).decode()).replace('__WIFAQ_PILOT__', base64.b64encode((OUT.parent/'Wifaq-Private-Pilot.html').read_bytes()).decode()))
     print('Bundled', OUT.name, 'and feedback and count endpoints.')
 

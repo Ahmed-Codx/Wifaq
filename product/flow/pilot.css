@@ -141,3 +141,20 @@ body[data-theme=premium] .narrow{max-width:590px}
  .deskSplit .voiceControls h3{margin-bottom:4px}
  .deskSplit .audioGrid{margin:6px 0 12px}
 }
+
+.chemistry{scroll-margin-top:24px}
+.chemistry h2{margin-top:12px}
+.chemistryScore{display:flex;align-items:center;gap:20px;margin:22px 0}
+.chemistryScore>strong{white-space:nowrap;flex-shrink:0;font-size:clamp(42px,7vw,64px);line-height:1.1;letter-spacing:-.04em;color:var(--brand);direction:ltr}
+.chemistryScore small{display:block;margin-top:4px}
+.chemistryTopics{display:grid;gap:8px}
+.chemistryTopics details{padding:12px 14px;border-radius:12px;background:var(--soft)}
+.chemistryTopics summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px}
+.chemistryTopics summary span{font-variant-numeric:tabular-nums}
+.chemistryTopics li{margin:7px 0;font-size:15px}
+.chemistryMethod{font-size:14px;margin-top:18px}
+.chemistryMethod summary{cursor:pointer;min-height:30px}
+.chemistryShare{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+.chemistryShare p,.chemistryShare label{font-size:14px}
+.chemistryShare small{display:block;margin-top:10px}
+@media(max-width:380px){.chemistryScore{gap:12px}.chemistryScore b{font-size:15px}}

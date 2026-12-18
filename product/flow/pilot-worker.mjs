@@ -1,5 +1,7 @@
 // Private pilot: independent server-authorized cases, no client role switching.
 import catalog from './questions.json' with {type:'json'}
+import guideTools from './pilot-guide.js'
+const {chemistrySummary}=guideTools
 const safeHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}
 const reply=(data,status=200,headers={})=>Response.json(data,{status,headers:{...safeHeaders,...headers}})
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('')
@@ -32,9 +34,9 @@ export async function pilot(request,env){
   try{const reader=request.body.getReader();for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>40000){await reader.cancel();return fail('size',413)}raw+=decoder.decode(value,{stream:true})}body=JSON.parse(raw+decoder.decode());if(!body||Array.isArray(body)||typeof body!=='object')return fail('input',400)}catch{return fail('input',400)}
  }
  const sensitive=['/register','/login'].includes(route)
- const budget=await hash('pilot|'+(sensitive?'auth':'app')+'|'+Math.floor(now/60)+'|'+(request.headers.get('CF-Connecting-IP')||'unknown'))
+ const budget=await hash('pilot|'+(sensitive?'auth':route==='/ice'?'ice':'app')+'|'+Math.floor(now/60)+'|'+(request.headers.get('CF-Connecting-IP')||'unknown'))
  const hits=await stmt('INSERT INTO feedback_limits(bucket,hits,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',budget,now+120).first()
- if(hits.hits>(sensitive?20:300))return reply({error:'rate'},429,{'Retry-After':'60'})
+ if(hits.hits>(sensitive?20:route==='/ice'?12:300))return reply({error:'rate'},429,{'Retry-After':'60'})
  // Bounded retention: trials expire after 30 days; credentials/invitations after 7 days.
  await db.batch([stmt('DELETE FROM pilot_signals WHERE expires<?',now),stmt('DELETE FROM pilot_sessions WHERE expires<?',now),stmt('DELETE FROM feedback_limits WHERE expires<?',now),stmt('DELETE FROM pilot_presence WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_sessions WHERE member_id IN(SELECT m.id FROM pilot_members m JOIN pilot_cases c ON c.id=m.case_id WHERE c.expires<?)',now),stmt('DELETE FROM pilot_signals WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_members WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_events WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_cases WHERE expires<?',now)])
  // The host supplies both headers. Never accept an identity or role from a form.
@@ -174,6 +176,30 @@ export async function pilot(request,env){
  const members=await all('SELECT * FROM pilot_members WHERE case_id=? ORDER BY slot',caseId)
  const ready=members.length===2&&members.every(m=>m.submitted&&m.consent&&m.guardian)
  const speechAllowed=Boolean(c.active && ready && members.every(m=>m.speech_epoch===c.active))
+ if(route==='/ice'&&!post){
+  if(!c.active||!ready||Number(url.searchParams.get('epoch'))!==c.active)return fail('session',409)
+  const stun={urls:'stun:stun.cloudflare.com:3478'}
+  const key=env.WIFAQ_TURN_KEY_ID,secret=env.WIFAQ_TURN_KEY_SECRET
+  if(!key&&!secret)return reply({iceServers:[stun],relayAvailable:false})
+  if(typeof key!=='string'||!/^[a-f0-9]{32}$/i.test(key)||typeof secret!=='string'||!secret)return fail('relay',503)
+  try{
+   const upstream=await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/'+key+'/credentials/generate-ice-servers',{
+    method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},
+    body:JSON.stringify({ttl:3600}),signal:AbortSignal.timeout(8000),redirect:'error'
+   })
+   if(!upstream.ok)return fail('relay',503)
+   const result=await upstream.json(),servers=result.iceServers
+   const allowed=/^(?:stun:stun|turns?:turn)\.cloudflare\.com(?::\d{1,5})?(?:\?transport=(?:udp|tcp))?$/
+   if(!Array.isArray(servers)||servers.length>8||!servers.every(server=>{
+    const urls=typeof server.urls==='string'?[server.urls]:server.urls
+    return Array.isArray(urls)&&urls.length>0&&urls.length<=12&&urls.every(u=>typeof u==='string'&&allowed.test(u))
+   })||!servers.some(server=>(typeof server.urls==='string'?[server.urls]:server.urls).some(u=>u.startsWith('turn'))&&typeof server.username==='string'&&typeof server.credential==='string'))return fail('relay',503)
+   // Recheck transfer, withdrawal and revocation after contacting the provider.
+   const valid=await stmt('SELECT id FROM pilot_cases WHERE id=? AND assignment=? AND active=? AND (SELECT count(*) FROM pilot_members WHERE case_id=? AND consent=1 AND guardian=1)=2',caseId,c.assignment,c.active,caseId).first()
+   if(!valid)return fail('session',409)
+   return reply({iceServers:servers.map(({urls,username,credential})=>({urls,...(username?{username}:{}),...(credential?{credential}:{})})),relayAvailable:true})
+  }catch{return fail('relay',503)}
+ }
  if(route==='/case'&&request.method==='GET'){
   const roster=await all('SELECT actor,seen FROM pilot_presence WHERE case_id=? AND seen>?',caseId,now-20)
   if(staff){
@@ -186,6 +212,9 @@ export async function pilot(request,env){
     now,email,caseId,c.assignment,caseId,c.assignment,email,now-60).run()
   }
   const publicCase={id:c.id,assignment:c.assignment,label:c.label,active:c.active,topic:c.topic,report:c.report,closed:c.closed,expires:c.expires,ready,roster:roster.map(r=>r.actor),members:members.map(m=>({id:m.id,name:m.name,gender:m.gender,submitted:!!m.submitted,consent:!!m.consent,guardian:!!m.guardian,...(staff&&m.submitted?{answers:JSON.parse(m.answers)}:{})}))}
+  publicCase.chemistry=staff?chemistrySummary(catalog,members.map(m=>({...m,answers:JSON.parse(m.answers)}))):c.chemistry_published?JSON.parse(c.chemistry):null
+  publicCase.chemistryPublished=!!c.chemistry_published
+  publicCase.chemistryTime=c.chemistry_published?c.chemistry_time:0
   publicCase.speechAllowed=speechAllowed
   return reply({case:publicCase,...(!staff?{self:{answers:JSON.parse(member.answers),submitted:!!member.submitted,consent:!!member.consent,guardian:!!member.guardian,speechConsent:Boolean(c.active&&member.speech_epoch===c.active),rating:member.rating,community:member.community}}:{})})
  }
@@ -250,6 +279,16 @@ export async function pilot(request,env){
    stmt('DELETE FROM pilot_presence WHERE case_id=? AND EXISTS(SELECT 1 FROM pilot_cases WHERE id=? AND assignment=?)',caseId,caseId,c.assignment),
    stmt('INSERT INTO pilot_events(case_id,assignment,kind,created,actor) SELECT id,?,?,?,? FROM pilot_cases WHERE id=?',c.assignment,body.action==='start'?'started':'ended',now,email,caseId)
   ])
+  return reply({ok:true})
+ }
+ if(route==='/chemistry'){
+  if(!staff)return fail('permission',403)
+  if(typeof body.publish!=='boolean')return fail('input',400)
+  const summary=chemistrySummary(catalog,members.map(m=>({...m,answers:JSON.parse(m.answers)})))
+  if(body.publish&&(!summary||summary.overall===null))return fail('incomplete',409)
+  const changed=await stmt('UPDATE pilot_cases SET chemistry=?,chemistry_published=?,chemistry_time=? WHERE id=? AND assignment=? AND adviser_id IS ? RETURNING id',body.publish?JSON.stringify(summary):'',+body.publish,body.publish?now:0,caseId,c.assignment,assignee).first()
+  if(!changed)return fail('permission',403)
+  await event(caseId,body.publish?'chemistry_published':'chemistry_hidden',email).run()
   return reply({ok:true})
  }
  if(route==='/report'){

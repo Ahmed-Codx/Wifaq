@@ -1,0 +1,3 @@
+ALTER TABLE pilot_cases ADD COLUMN chemistry TEXT NOT NULL DEFAULT '';
+ALTER TABLE pilot_cases ADD COLUMN chemistry_published INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE pilot_cases ADD COLUMN chemistry_time INTEGER NOT NULL DEFAULT 0;

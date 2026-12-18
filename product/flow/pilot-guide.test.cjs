@@ -52,3 +52,33 @@ test('open choices, nonexclusive topics, opt-outs and custom text cannot manufac
     assert.doesNotMatch(JSON.stringify(rows), /PRIVATE_NAME|PRIVATE_TEXT/)
   }
 })
+
+
+test('chemistry is based on explicit comparable choices and contains no private records',()=>{
+ const summarize=runInNewContext(readFileSync(require.resolve('./pilot-guide.js'),'utf8')+'\nchemistrySummary')
+ const a=member(),b=member()
+ let report=summarize(catalog,[a,b])
+ const count=report.compared
+ assert.ok(count>0)
+ assert.equal(report.overall,100)
+ b.answers.q24={value:1}
+ report=summarize(catalog,[a,b])
+ assert.equal(report.overall,Math.round((count-1)/count*100))
+ assert.equal(report.differ.length,1)
+ assert.equal(report.differ[0].id,'q24')
+ a.answers.q19={value:'custom',custom:'PRIVATE_TEXT'}
+ a.answers.q37={value:'custom',custom:'PRIVATE_HEALTH'}
+ report=summarize(catalog,[a,b])
+ assert.equal(report.compared,count-1)
+ assert.equal(report.clarify.length,1)
+ assert.ok(report.agree.every(r=>r.titleAr&&r.title))
+ assert.doesNotMatch(JSON.stringify(report),/PRIVATE_NAME|PRIVATE_TEXT|PRIVATE_HEALTH|answers|custom/)
+ assert.ok(![...report.agree,...report.differ,...report.clarify].some(r=>r.id==='q37'))
+ b.submitted=false
+ assert.equal(summarize(catalog,[a,b]),null)
+ b.submitted=true
+ for(const m of [a,b])m.answers=Object.fromEntries(catalog.map(q=>[q.id,{value:'custom',custom:'PRIVATE_TEXT'}]))
+ report=summarize(catalog,[a,b])
+ assert.equal(report.compared,0)
+ assert.equal(report.overall,null)
+})

@@ -67,7 +67,7 @@ def bundle():
     # Reuse bundled fonts without pulling private profile data into the demo.
     import re
     fonts = '\n'.join(re.findall(r'@font-face\s*\{[^}]+\}', css))
-    modules = ['guide','analysis','desk','speech','audio','inbox']
+    modules = ['guide','chemistry','analysis','desk','speech','audio','inbox']
     private_js = read(HERE / 'pilot.js').replace('__QUESTIONS__', read(HERE / 'questions.json'))
     private_js = private_js.replace('/* PILOT_MODULES */', read(HERE / 'gender.js') + '\n;\n' + '\n;\n'.join(read(HERE / f'pilot-{name}.js') for name in modules))
     assert '</script' not in private_js.lower()

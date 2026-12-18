@@ -85,7 +85,7 @@ function adviserPanel(){
   <label>${t('Both people will see your text.','سيطّلع الطرفان على نصك.')}<textarea name="report" required maxlength="4000">${e(desk.report)}</textarea></label>
   <label><input type="checkbox" required>${t('I checked this report for private disclosures and consent.','راجعت التقرير للتأكد من الخصوصية والموافقة.')}</label>
   <button>${t('Issue report and finish','إصدار التقرير والإتمام')}</button></form>`:''
- return `<div class="deskSplit"><div class="deskCall">${c.active?sessionPanel():''}${!c.closed?callSetup(c):''}${c.active?'<div id="speechControls">'+speechControls()+'</div>':report}</div><div class="deskPrivate">${c.active?'<div id="liveAnalysis">'+liveAnalysis()+'</div>':''}${guidePanel(c)}</div></div>
+ return `<div class="deskSplit"><div class="deskCall">${c.active?sessionPanel():''}${!c.closed?callSetup(c):''}${c.active?'<div id="speechControls">'+speechControls()+'</div>':report}</div><div class="deskPrivate">${c.active?'<div id="liveAnalysis">'+liveAnalysis()+'</div>':''}${chemistryPanel(true)}${guidePanel(c)}</div></div>
  ${auth.isOwner&&!c.active?button('delete-case','Delete this case and its data','حذف الحالة وبياناتها',true):''}`
 }
 function compare(){

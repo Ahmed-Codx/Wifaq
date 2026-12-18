@@ -83,7 +83,7 @@ function setup(t){
   const list=async who=>(await ok(who,'/cases')).cases
   const stage=async (who,caseId)=>(await list(who)).find(c=>c.id===caseId)?.stage
   const notices=async who=>(await ok(who,'/notifications')).notifications
-  return {call,ok,denied,join,submit,consent,create,grant,assign,list,stage,notices}
+  return {call,ok,denied,join,submit,consent,create,grant,assign,list,stage,notices,env}
 }
 
 test('an invitation needs owner authorization and acceptance from the correct signed-in account',async t=>{
@@ -369,4 +369,92 @@ test('removing an assignment and revoking a live adviser cut off reads, signalin
   assert.ok((await list(owner)).every(c=>!c.adviserId))
   assert.equal((await ok(owner,readCase)).case.active,0)
   assert.equal((await ok(owner,'/case?caseId='+second.id)).case.id,second.id)
+})
+
+
+test('relay credentials require an active assigned session and never expose the provider secret',async t=>{
+ const {env,call,ok,denied,create,join,submit,consent,grant,assign}=setup(t)
+ const pair=await create('Audio'),other=await create('Isolated')
+ const a=await join(pair,0),b=await join(pair,1),outsider=await join(other,0)
+ const adviserId=await grant()
+ let upstreamCalls=0
+ let response={iceServers:[{urls:['turns:turn.cloudflare.com:443?transport=tcp'],username:'short-lived',credential:'temporary-password'}]}
+ t.mock.method(globalThis,'fetch',async(url,options)=>{
+  upstreamCalls++
+  assert.equal(url,'https://rtc.live.cloudflare.com/v1/turn/keys/'+'a'.repeat(32)+'/credentials/generate-ice-servers')
+  assert.equal(options.headers.Authorization,'Bearer synthetic-provider-secret')
+  assert.deepEqual(JSON.parse(options.body),{ttl:3600})
+  assert.equal(options.redirect,'error')
+  return Response.json(response,{status:201})
+ })
+ const cold='/ice?caseId='+pair.id+'&epoch=0'
+ assert.equal((await call(a,cold)).status,409)
+ for(const who of [a,b]){await submit(who,pair.id);await consent(who,pair.id)}
+ await ok(owner,'/session',{caseId:pair.id,action:'start',topic:'Audio check'})
+ const epoch=(await ok(a,'/case?caseId='+pair.id)).case.active
+ const route='/ice?caseId='+pair.id+'&epoch='+epoch
+ await denied({},route);await denied(outsider,route);await denied(friend,route)
+ assert.equal((await call(a,route.replace(String(epoch),String(epoch-1)))).status,409)
+ assert.equal((await ok(a,route)).relayAvailable,false)
+ assert.equal(upstreamCalls,0)
+ env.WIFAQ_TURN_KEY_ID='a'.repeat(32)
+ env.WIFAQ_TURN_KEY_SECRET='synthetic-provider-secret'
+ const configured=await ok(owner,route)
+ assert.equal(configured.relayAvailable,true)
+ assert.equal(configured.iceServers[0].credential,'temporary-password')
+ assert.ok(!JSON.stringify(configured).includes('synthetic-provider-secret'))
+ assert.equal(upstreamCalls,1)
+ response={iceServers:[{urls:'turn:untrusted.test:3478',username:'short-lived',credential:'test'}]}
+ const invalid=await call(a,route)
+ assert.equal(invalid.status,503)
+ assert.equal((await invalid.json()).error,'relay')
+ await assign(pair.id,adviserId)
+ await denied(owner,route)
+ assert.equal((await call(friend,route)).status,409)
+ assert.equal(upstreamCalls,2,'A transferred session cannot issue more credentials')
+})
+
+
+test('chemistry stays adviser-only until publication and shared summaries never reveal answers',async t=>{
+ const {ok,call,denied,create,join,submit,grant,assign}=setup(t)
+ const pair=await create('Chemistry'),other=await create('Other')
+ const a=await join(pair,0),b=await join(pair,1),outsider=await join(other,0)
+ const id=pair.id,route='/case?caseId='+id
+ assert.equal((await ok(owner,route)).case.chemistry,null)
+ assert.equal((await call(owner,'/chemistry',{caseId:id,publish:true})).status,409)
+ await submit(a,id)
+ assert.equal((await ok(owner,route)).case.chemistry,null)
+ await submit(b,id)
+ const privateCase=(await ok(owner,route)).case
+ assert.equal(privateCase.chemistry.overall,100)
+ assert.equal(privateCase.chemistryPublished,false)
+ for(const who of [a,b]){
+  const c=(await ok(who,route)).case
+  assert.equal(c.chemistry,null)
+  assert.ok(c.members.every(m=>!m.answers))
+  await denied(who,'/chemistry',{caseId:id,publish:true})
+ }
+ await denied(outsider,route)
+ await denied(outsider,'/chemistry',{caseId:id,publish:true})
+ await denied({},'/chemistry',{caseId:id,publish:true})
+ await ok(owner,'/chemistry',{caseId:id,publish:true,overall:0,answers:'Untrusted client data'})
+ const ca=(await ok(a,route)).case,cb=(await ok(b,route)).case
+ assert.deepEqual(ca.chemistry,cb.chemistry)
+ assert.equal(ca.chemistry.overall,100,'Only the server computes the shared percentage')
+ assert.equal(ca.closed,0,'Publication does not finish the case')
+ assert.ok(!JSON.stringify(ca.chemistry).includes('Confidential answer'))
+ assert.ok(ca.members.every(m=>!m.answers))
+ assert.ok(!JSON.stringify(await ok(owner,'/cases')).includes('chemistry'))
+ await ok(owner,'/chemistry',{caseId:id,publish:false})
+ assert.equal((await ok(b,route)).case.chemistry,null)
+ assert.equal((await ok(owner,route)).case.chemistry.overall,100)
+ const adviserId=await grant()
+ await assign(id,adviserId)
+ await denied(owner,'/chemistry',{caseId:id,publish:true})
+ await ok(friend,'/chemistry',{caseId:id,publish:true})
+ assert.equal((await ok(a,route)).case.chemistry.overall,100)
+ await ok(friend,'/chemistry',{caseId:id,publish:false})
+ const events=(await ok(owner,'/audit?caseId='+id)).events
+ assert.ok(events.some(e=>e.kind==='chemistry_published'&&e.actor==='friend@example.test'))
+ assert.ok(events.some(e=>e.kind==='chemistry_hidden'))
 })

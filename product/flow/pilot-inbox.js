@@ -16,6 +16,8 @@ function inboxStage(stage){
 
 function inboxEvent(kind){
  return ({
+  chemistry_published:t('Chemistry report shared','نُشر تقرير التقارب'),
+  chemistry_hidden:t('Chemistry report hidden','أُخفي تقرير التقارب'),
   assigned:t('Case assigned','إسناد الحالة'),
   joined:t('A participant joined','انضم أحد الطرفين'),
   submitted:t('Questionnaire submitted','أُرسل استبيان'),
