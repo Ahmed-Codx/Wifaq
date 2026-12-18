@@ -18,7 +18,7 @@ test('comparable topics have localized, shareable questions independent of the p
       const r = rows.find(r => r.id === q.id)
       assert.equal(r.question, lang === 'ar' ? q.ar : q.text)
       assert.ok(r.sectionLabel && r.title)
-      if (q.type === 'C' || q.type === 'D') {
+      if ((q.type === 'C' || q.type === 'D') && q.id!=='q36') {
         assert.equal(r.kind,'agree',q.id)
         assert.match(r.prompt,lang === 'ar' ? /\p{Script=Arabic}.*؟$/u : /[A-Za-z].*\?$/)
       } else {
@@ -63,7 +63,7 @@ test('chemistry is based on explicit comparable choices and contains no private 
  assert.equal(report.overall,100)
  b.answers.q24={value:1}
  report=summarize(catalog,[a,b])
- assert.equal(report.overall,Math.round((count-1)/count*100))
+ assert.equal(report.overall,Math.round(((count-1)*100+50)/count))
  assert.equal(report.differ.length,1)
  assert.equal(report.differ[0].id,'q24')
  a.answers.q19={value:'custom',custom:'PRIVATE_TEXT'}

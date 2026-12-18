@@ -14,6 +14,7 @@ test('bilingual live topic retrieval and comparison of the same question',()=>{
  const pair=(a,b)=>[a,b].map(custom=>({value:'custom',custom}))
  const kind=(id,a,b)=>interpret(en.find(r=>r.id===id),pair(a,b),model,qs,'en').kind
  assert.equal(kind('q19','Put money aside first','Save first'),'agree')
+ assert.equal(kind('q34','talk immediately','calm down first'),'minor')
  assert.equal(kind('q25','كل يوم','مرة في الأسبوع'),'differ')
  assert.equal(kind('q20','A small wedding','A big wedding'),'differ')
  assert.equal(kind('q20','I do not want a small wedding','A small wedding'),'clarify')

@@ -166,6 +166,13 @@ body[data-theme=premium] .narrow{max-width:590px}
 .chemistryShare small{display:block;margin-top:10px}
 @media(max-width:380px){.chemistryScore{gap:12px}.chemistryScore b{font-size:15px}}
 
+.guideBar .minor,.tag.minor{background:#edf3e5;color:#3d5b31}
+.guideBar{grid-template-columns:repeat(5,minmax(0,1fr))}
+.chemistryTopics li{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.itemMark{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;color:var(--brand);font-size:14px}
+.compare>.itemMark{margin-inline-start:12px}
+@media(max-width:700px){.guideBar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 /* Private case list and owner controls */
 .inboxGrid{display:grid;align-items:start;gap:24px;grid-template-columns:minmax(0,1fr)}
 .inboxGrid.hasOwner{grid-template-columns:minmax(0,1fr) minmax(306px,32%)}
@@ -1700,6 +1707,28 @@ function participantQuestion(q,gender,allowMultiple=true){
 }
 
 ;
+// Prototype similarity rules. A score describes these questionnaire choices,
+// without estimating the importance of a topic or a marriage outcome.
+const chemistryOpenChoices={q13:3,q14:3,q15:3,q16:3,q17:3,q18:2,q20:3,q21:3,q22:3,q28:2,q48:3}
+function chemistryItemScore(q,left,right){
+ if(!q||!['C','D'].includes(q.type)||q.scoring==='private'||q.section==='health'||q.id==='q36')return null
+ const a=left?.value,b=right?.value,open=chemistryOpenChoices[q.id]??q.open_option_index
+ if([a,b].some(v=>!Number.isInteger(v)||v<0||v>=q.options.length||v===open))return null
+ if(a===b)return 100
+ // These choices overlap or describe different dimensions, so distance is unknown.
+ if(q.id==='q13'&&Math.min(a,b)===0&&Math.max(a,b)===1)return null
+ if(['q31','q35'].includes(q.id)||q.id==='q46'&&[a,b].includes(4))return null
+ if(q.scoring==='matrix'){
+  const similarity=q.matrix?.[Math.min(a,b)+'-'+Math.max(a,b)]
+  return Number.isFinite(similarity)&&similarity>=0&&similarity<=1?100*similarity:null
+ }
+ if(q.scoring==='ordinal'){
+  const indices=q.options.map((_,i)=>i).filter(i=>i!==open&&(q.id!=='q46'||i!==4))
+  const span=indices.length-1
+  return span>0?100*(1-Math.abs(indices.indexOf(a)-indices.indexOf(b))/span):null
+ }
+ return null
+}
 // Only the adviser has both sets of submitted answers. Rows contain catalogue
 // text and a comparison label, never a name, answer or quotation from the pair.
 function adviserGuide(catalog, members, lang) {
@@ -1824,7 +1853,6 @@ function adviserGuide(catalog, members, lang) {
   }
   // Some options describe who chooses, or leave a plan open. Comparing them
   // literally with a concrete plan would imply a position that was never given.
-  const openChoices = {q13:3, q14:3, q15:3, q16:3, q17:3, q18:2, q20:3, q21:3, q22:3, q28:2, q48:3}
   const privateRequest = a => a?.value === 'private' || (a?.value === 'custom' && [
     'I prefer to discuss this privately with the adviser.',
     'أفضل مناقشة هذا على انفراد مع المستشار.'
@@ -1834,9 +1862,9 @@ function adviserGuide(catalog, members, lang) {
     if (q.type === 'P' || q.scoring === 'private' || q.section === 'health' || pair.some(privateRequest)) return 'private'
     if (!['C', 'D'].includes(q.type) || !topics[q.id] || pair.some(a => !a)) return 'context'
     const [a,b] = pair.map(answer => answer.value)
-    if ([a,b].some(v => !Number.isInteger(v) || v < 0 || v >= q.options.length || v === openChoices[q.id])) return 'clarify'
+    if ([a,b].some(v => !Number.isInteger(v) || v < 0 || v >= q.options.length || v === chemistryOpenChoices[q.id])) return 'clarify'
     // The pilot records a single hobby. Different hobbies do not imply conflict.
-    if (q.id === 'q36' && a !== b) return 'context'
+    if (q.id === 'q36') return 'context'
     // "Independent home" includes an independent home near either family.
     if (q.id === 'q13' && a !== b && Math.max(a,b) === 1) return 'clarify'
     return a === b ? 'agree' : 'differ'
@@ -1844,10 +1872,12 @@ function adviserGuide(catalog, members, lang) {
   const i = lang === 'ar' ? 1 : 0
   return catalog.map(q => {
     const sectionLabel = sections[q.section]?.[i] ?? (i ? 'معلومات إضافية' : 'Background')
-    const kind = classify(q)
+    const initialKind=classify(q)
+    const score=['private','context'].includes(initialKind)?null:chemistryItemScore(q,...members.map(m=>m.answers[q.id]))
+    const kind=['private','context'].includes(initialKind)?initialKind:score===null?'clarify':score===100?'agree':score>=60?'minor':'differ'
     const topic = topics[q.id]
     return {
-      id: q.id, question: i ? q.ar : q.text, section: q.section, sectionLabel, kind,
+      id: q.id, question: i ? q.ar : q.text, section: q.section, sectionLabel, kind, score,
       prompt: kind === 'private' || kind === 'context' ? '' : topic[i+2],
       title: topic?.[i] ?? sectionLabel
     }
@@ -1855,43 +1885,49 @@ function adviserGuide(catalog, members, lang) {
 }
 
 
-// A descriptive percentage of explicit, comparable choices. Open, custom,
-// background, health and private responses do not enter the denominator.
+// Every scored question has the same maximum of 100. Average the raw marks,
+// then round the overall result once. Unknown similarity never becomes zero.
 function chemistrySummary(catalog,members){
  if(members?.length!==2||!members.every(m=>m.submitted&&m.answers))return null
  const en=adviserGuide(catalog,members,'en'),ar=new Map(adviserGuide(catalog,members,'ar').map(row=>[row.id,row]))
- const result={version:1,overall:null,compared:0,agree:[],differ:[],clarify:[]}
+ const result={version:2,overall:null,compared:0,agree:[],minor:[],differ:[],clarify:[]}
+ let points=0
  for(const row of en){
-  if(!['agree','differ','clarify'].includes(row.kind))continue
-  result[row.kind].push({id:row.id,title:row.title,titleAr:ar.get(row.id).title,section:row.sectionLabel,sectionAr:ar.get(row.id).sectionLabel})
+  if(!['agree','minor','differ','clarify'].includes(row.kind))continue
+  const score=row.score
+  result[row.kind].push({id:row.id,title:row.title,titleAr:ar.get(row.id).title,section:row.sectionLabel,sectionAr:ar.get(row.id).sectionLabel,score})
+  if(row.score!==null){points+=row.score;result.compared++}
  }
- result.compared=result.agree.length+result.differ.length
- if(result.compared)result.overall=Math.round(result.agree.length/result.compared*100)
+ if(result.compared)result.overall=Math.round(points/result.compared)
+ for(const key of ['minor','differ'])result[key].sort((a,b)=>a.score-b.score)
  return result
 }
-if(typeof module!=='undefined')module.exports={adviserGuide,chemistrySummary}
+if(typeof module!=='undefined')module.exports={adviserGuide,chemistrySummary,chemistryItemScore}
 
 ;
 function chemistryPanel(adviser){
  const c=data.case,r=c.chemistry
  if(!r)return adviser?`<section class="chemistry"><div class="eyebrow">${t('Adviser only','للمستشار فقط')}</div><h2>${t('Chemistry report','تقرير التقارب')}</h2><p>${t('Available after both participants review and submit their questionnaires.','يظهر بعد مراجعة الطرفين للاستبيان وإرساله.')}</p></section>`:''
+ const graded=r.version>=2
+ const needsUpdate=adviser&&c.chemistryNeedsUpdate
  const title=row=>lang==='ar'?row.titleAr:row.title
  const groups=[
-  ['agree',t('Where you agree','نقاط الاتفاق')],
-  ['differ',t('Where you differ','نقاط الاختلاف')],
-  ['clarify',t('To discuss','مواضيع للاستعراض')]
+  ['agree',t('Matching choices','اختيارات متطابقة')],
+  ...(graded?[['minor',t('Small differences','اختلافات بسيطة')]]:[]),
+  ['differ',graded?t('Differences to explore','اختلافات للاستعراض'):t('Where you differ','نقاط الاختلاف')],
+  ['clarify',t('Needs clarification','بحاجة إلى توضيح')]
  ]
  return `<section class="chemistry" aria-labelledby="chemistryTitle">
   <div class="spread"><div class="eyebrow">${adviser?t('Adviser preview','معاينة المستشار'):t('Shared by your adviser','نشره المستشار لكما')}</div>
-   ${adviser?`<span class="status">${c.chemistryPublished?t('Published to both','منشور للطرفين'):t('Private','خاص')}</span>`:''}</div>
+   ${adviser?`<span class="status">${needsUpdate?t('Earlier version shared','نُشرت نسخة سابقة'):c.chemistryPublished?t('Published to both','منشور للطرفين'):t('Private','خاص')}</span>`:''}</div>
   <h2 id="chemistryTitle">${t('Chemistry report','تقرير التقارب')}</h2>
   <div class="chemistryScore"><strong>${r.overall===null?'—':e(r.overall)+'%'}</strong><div><b>${t('Questionnaire alignment','التقارب في الاستبيان')}</b><small>${r.overall===null?t('No comparable choices','لا توجد اختيارات قابلة للمقارنة'):t(`Based on ${r.compared} comparable choices`,`بناءً على ${r.compared} اختيارًا قابلًا للمقارنة`)}</small></div></div>
-  <div class="chemistryTopics">${groups.map(([kind,label])=>`<details><summary><b>${label}</b><span>${r[kind].length}</span></summary>
-   ${r[kind].length?`<ul>${r[kind].map(row=>`<li>${e(title(row))}</li>`).join('')}</ul>`:`<p>${t('No topics in this group.','لا توجد مواضيع في هذه المجموعة.')}</p>`}</details>`).join('')}</div>
-  <details class="chemistryMethod"><summary>${t('How this percentage is calculated','كيف تُحسب النسبة؟')}</summary><p>${t('Identical explicit choices divided by all comparable choices. Written, open, health and private answers are excluded. This measure has not been validated to predict marriage outcomes.','عدد الاختيارات الصريحة المتطابقة مقسومًا على جميع الاختيارات القابلة للمقارنة. تُستثنى الإجابات المكتوبة والمفتوحة والصحية والخاصة. لم يُعتمد هذا المؤشر علميًا للتنبؤ بنتائج الزواج.')}</p></details>
-  ${adviser?`<div class="chemistryShare">${c.chemistryPublished?
+  <div class="chemistryTopics">${groups.map(([kind,label])=>`<details><summary><b>${label}</b><span>${(r[kind]||[]).length}</span></summary>
+   ${(r[kind]||[]).length?`<ul>${r[kind].map(row=>`<li>${e(title(row))}<bdi class="itemMark" dir="ltr">${graded&&row.score!==null&&row.score!==undefined?e(Math.round(row.score*10)/10)+'/100':''}</bdi></li>`).join('')}</ul>`:`<p>${t('No topics in this group.','لا توجد مواضيع في هذه المجموعة.')}</p>`}</details>`).join('')}</div>
+  <details class="chemistryMethod"><summary>${t('How this percentage is calculated','كيف تُحسب النسبة؟')}</summary><p>${t(graded?'Every scored question has a maximum of 100 and contributes equally to the average. Ordered choices use their distance and categorical choices use preset comparison rules. 100 means matching choices, 60–99 indicates a small difference, and below 60 suggests a difference to explore. Unclear, written, open, health and private answers are excluded. These prototype rules have not been validated to predict marriage outcomes.':'Identical explicit choices divided by all comparable choices. Written, open, health and private answers are excluded. This measure has not been validated to predict marriage outcomes.',graded?'العلامة القصوى لكل سؤال محسوب هي ١٠٠ ويساهم بالتساوي في المتوسط. تُحسب المسافة بين الخيارات المرتّبة وتُستخدم قواعد مقارنة محدّدة للفئات. ١٠٠ للاختيارات المتطابقة، و٦٠–٩٩ لاختلاف بسيط، وأقل من ٦٠ لاختلاف يستحق الاستعراض. تُستثنى الإجابات غير الواضحة والمكتوبة والمفتوحة والصحية والخاصة. هذه القواعد تجريبية ولم تُعتمد للتنبؤ بنتائج الزواج.':'عدد الاختيارات الصريحة المتطابقة مقسومًا على جميع الاختيارات القابلة للمقارنة. تُستثنى الإجابات المكتوبة والمفتوحة والصحية والخاصة. لم يُعتمد هذا المؤشر علميًا للتنبؤ بنتائج الزواج.')}</p></details>
+  ${adviser?`<div class="chemistryShare">${c.chemistryPublished&&!needsUpdate?
    `<p>${t('Both participants can see the percentage and these topic lists. Their individual answers stay private.','يرى الطرفان النسبة وقوائم المواضيع هذه، وتبقى إجابة كل طرف خاصة.')}</p>${button('hide-chemistry','Stop sharing report','إيقاف مشاركة التقرير',true)}<small>${t('Stopping sharing cannot recall a copy already seen or saved.','لا يمكن سحب نسخة سبق الاطلاع عليها أو حفظها.')}</small>`:
-   `<p>${t('Publishing shares this percentage and topic lists with both people. Individual answers and private disclosures stay out of the shared report.','ينشر هذا الإجراء النسبة وقوائم المواضيع للطرفين. لا يتضمن التقرير المشترك إجابات الأفراد أو الإفصاحات الخاصة.')}</p><label><input id="chemistryConfirm" type="checkbox">${t('I reviewed the summary and approve sharing it with both participants.','راجعت الملخص وأوافق على نشره للطرفين.')}</label>${r.overall===null?'':button('publish-chemistry','Publish to both participants','نشر التقرير للطرفين')}`}</div>`:''}
+   `${needsUpdate?`<p class="notice">${t('An earlier calculation is shared with both participants. Review these graded marks and republish to update their report.','يرى الطرفان تقريرًا بالحساب السابق. راجع العلامات المتدرّجة ثم أعد النشر لتحديث تقريرهما.')}</p>`:''}<p>${t('Publishing shares this percentage and topic lists with both people. Individual answers and private disclosures stay out of the shared report.','ينشر هذا الإجراء النسبة وقوائم المواضيع للطرفين. لا يتضمن التقرير المشترك إجابات الأفراد أو الإفصاحات الخاصة.')}</p><label><input id="chemistryConfirm" type="checkbox">${t('I reviewed the summary and approve sharing it with both participants.','راجعت الملخص وأوافق على نشره للطرفين.')}</label>${r.overall===null?'':button('publish-chemistry',needsUpdate?'Republish updated report':'Publish to both participants',needsUpdate?'إعادة نشر التقرير المحدّث':'نشر التقرير للطرفين')}`}${needsUpdate?button('hide-chemistry','Stop sharing earlier report','إيقاف مشاركة التقرير السابق',true):''}</div>`:''}
  </section>`
 }
 
@@ -2004,15 +2040,15 @@ function compareInterpretations(row, pair, model, questions, locale) {
   if(indices.includes(null))return {kind:'clarify',indices}
   // Reuse the guide's checks for noncommittal choices and overlapping options.
   const synthetic=indices.map(value=>({submitted:true,answers:{[row.id]:{value}}}))
-  const kind=adviserGuide(questions.filter(q=>q.id===row.id),synthetic,locale)[0]?.kind
-  return {kind:['agree','differ'].includes(kind)?kind:'clarify',indices}
+  const comparison=adviserGuide(questions.filter(q=>q.id===row.id),synthetic,locale)[0]
+  return {kind:['agree','minor','differ'].includes(comparison?.kind)?comparison.kind:'clarify',indices,score:comparison?.score??null}
 }
 
 ;
 // The desk exists only for the current authorized adviser case, in memory.
 let desk=null
 const kindLabel=kind=>({
- agree:t('Agreements','نقاط الاتفاق'),differ:t('Differences','نقاط الاختلاف'),
+ agree:t('Matching choices','اختيارات متطابقة'),minor:t('Small differences','اختلافات بسيطة'),differ:t('Differences to explore','اختلافات للاستعراض'),
  clarify:t('Clarify','للاستيضاح'),private:t('Private disclosure','إفصاح خاص'),context:t('Background','خلفية')
 })[kind]
 function resetDesk(){
@@ -2029,12 +2065,15 @@ function prepareDesk(c){
  const rows=all.filter(r=>r.prompt)
  const model=sessionModel(catalog,en,ar)
  const ranking=new Map(c.topic?model.rank(c.topic):[])
- rows.sort((a,b)=>(ranking.get(b.id)||0)-(ranking.get(a.id)||0)||Number(b.kind==='differ')-Number(a.kind==='differ'))
+ rows.sort((a,b)=>(ranking.get(b.id)||0)-(ranking.get(a.id)||0)||(a.score??101)-(b.score??101))
  const selection=previous?.topic===c.topic?previous.selected:rows[0]?.id
  desk={id:c.id,epoch:c.active,lang,topic:c.topic,complete:c.members.every(m=>m.submitted),rows,all,model,
    selected:selection||rows[0]?.id,filter:previous?.topic===c.topic?previous.filter:'all',section:previous?.topic===c.topic?previous.section:'',
    report:previous?.report||'',topicDraft:previous?.topic===c.topic?previous.topicDraft:c.topic,
    spoken:previous?.topic===c.topic?previous.spoken:{},relevant:previous?.topic===c.topic?previous.relevant:null}
+}
+function itemMark(score){
+ return score===null||score===undefined?'':String(Math.round(score*10)/10)+'/100'
 }
 function pairPanel(row){
  const q=catalog.find(q=>q.id===row.id)
@@ -2043,6 +2082,7 @@ function pairPanel(row){
 function interpretation(row,pair){
  const guess=compareInterpretations(row,pair,desk.model,catalog,lang)
  if(guess.kind==='clarify')return t('No clear comparison. Ask each person to describe a concrete example.','المقارنة غير واضحة. اطلب من كل طرف مثالًا محددًا.')
+ if(guess.kind==='minor')return t('Possible small difference. Check whether it matters to either person.','اختلاف بسيط محتمل. تحقّق مما إذا كان مهمًا لأيّ من الطرفين.')
  return guess.kind==='agree'?t('Possible agreement. Confirm that both mean the same thing.','اتفاق محتمل. تحقّق من أنكما تقصدان المعنى نفسه.'):t('Possible difference. Ask which parts are flexible.','اختلاف محتمل. اسأل عن الجوانب التي تقبل المرونة.')
 }
 function guideCard(row){
@@ -2050,7 +2090,7 @@ function guideCard(row){
  const pair=data.case.members.map(m=>m.answers[row.id])
  const custom=pair.some(a=>a?.value==='custom')
  return `<div class="focusCard">
-   <div class="spread"><span class="tag ${row.kind}">${kindLabel(row.kind)}</span><small>${e(row.sectionLabel)}</small></div>
+   <div class="spread"><span class="tag ${row.kind}">${kindLabel(row.kind)}</span><small><bdi dir="ltr" class="itemMark">${e(itemMark(row.score))}</bdi> ${e(row.sectionLabel)}</small></div>
    <h3>${e(row.question)}</h3>${pairPanel(row)}
    ${custom?`<p class="modelNote">${t('AI suggestion','اقتراح الذكاء الاصطناعي')} · ${interpretation(row,pair)}</p>`:''}
    <div class="prompt"><small>${t('Ask the couple','اسأل الطرفين')}</small><p>${e(row.prompt)}</p></div>
@@ -2065,7 +2105,7 @@ function guideBody(){
  const selected=filtered.find(r=>r.id===desk.selected)||filtered[0]
  desk.selected=selected?.id
  const sections=[...new Map(desk.rows.map(r=>[r.section,r.sectionLabel]))]
- return `<div class="guideBar">${['all','agree','differ','clarify'].map(kind=>`<button class="metric ${kind}" data-action="focus:${kind}" aria-pressed="${kind===desk.filter}"><b>${desk.rows.filter(r=>kind==='all'||r.kind===kind).length}</b><span>${kind==='all'?t('All topics','كل المواضيع'):kindLabel(kind)}</span></button>`).join('')}</div>
+ return `<div class="guideBar">${['all','agree','minor','differ','clarify'].map(kind=>`<button class="metric ${kind}" data-action="focus:${kind}" aria-pressed="${kind===desk.filter}"><b>${desk.rows.filter(r=>kind==='all'||r.kind===kind).length}</b><span>${kind==='all'?t('All topics','كل المواضيع'):kindLabel(kind)}</span></button>`).join('')}</div>
  <div class="guideFilters"><select id="sectionFilter" aria-label="${t('Area','المجال')}"><option value="">${t('All areas','جميع المجالات')}</option>${sections.map(([id,label])=>`<option value="${e(id)}" ${desk.section===id?'selected':''}>${e(label)}</option>`).join('')}</select>
  <select id="topicFilter" aria-label="${t('Question','السؤال')}" ${filtered.length?'':'disabled'}>${filtered.map(r=>`<option value="${r.id}" ${r.id===desk.selected?'selected':''}>${e(r.title)}</option>`).join('')}</select></div>
  ${guideCard(selected)}${filtered.length>1?`<div class="spread stepQuestions">${button('earlier','Previous','السابق',true)}<small>${filtered.indexOf(selected)+1} / ${filtered.length}</small>${button('later','Next topic','الموضوع التالي',true)}</div>`:''}`
@@ -2077,7 +2117,7 @@ function renderGuide(){
 function guidePanel(c){
  if(!desk.complete)return `<section><h2>${t('Private comparison','المقارنة الخاصة')}</h2><p>${t('The guide opens once both people have submitted their answers.','يظهر الدليل بعد إرسال الطرفين لإجاباتهما.')}</p></section>`
  return `<section class="guide"><div class="eyebrow">${t('Adviser only','للمستشار فقط')}</div><h2>${t('Questionnaire insights','نتائج الاستبيان')}</h2>
- <p class="muted">${t('Counts reflect submitted choices. AI ranks topics and suggests how to interpret custom answers. Verify with both people.','الأعداد من الاختيارات المرسلة. يرتّب الذكاء الاصطناعي المواضيع ويقترح تفسيرًا للإجابات المكتوبة. تحقّق مع الطرفين.')}</p>
+ <p class="muted">${t('Each comparable question is marked out of 100. AI suggestions for written answers stay outside the score.','لكل سؤال قابل للمقارنة علامة من ١٠٠. لا تدخل اقتراحات الذكاء الاصطناعي للإجابات المكتوبة في النسبة.')}</p>
  ${desk.rows.length?'<div id="guideBody">'+guideBody()+'</div>':`<p>${t('No answers are eligible for comparison.','لا توجد إجابات مناسبة للمقارنة.')}</p>`}
  <p class="muted">${t('Health, background and private requests are excluded.','تُستثنى الصحة والخلفية الشخصية وطلبات الخصوصية.')}</p>
  ${button('compare','Compare submitted answers','مقارنة الإجابات المرسلة',true)}</section>`
@@ -2104,7 +2144,7 @@ function compare(){
  view='compare'
  shell(`<div class="comparisonTop">${button('dashboard','Back to case','العودة للحالة',true)}${rtc?button('mute',rtc.muted?'Unmute':'Mute',rtc.muted?'تشغيل الميكروفون':'كتم الميكروفون',true)+button('stop-audio','Leave audio','مغادرة الصوت',true):''}</div>
  <h1>${t('Private comparison','المقارنة الخاصة')}</h1><p>${t('Only you can see this comparison. Keep private disclosures out of the shared conversation.','هذه المقارنة لك وحدك. احفظ خصوصية الإفصاحات عند الحوار المشترك.')}</p>
- ${desk.all.filter(row=>data.case.members.some(m=>m.answers?.[row.id])).map(row=>`<div class="compare"><span class="tag ${row.kind}">${kindLabel(row.kind)}</span><h2>${e(row.question)}</h2>${pairPanel(row)}</div>`).join('')}`)
+ ${desk.all.filter(row=>data.case.members.some(m=>m.answers?.[row.id])).map(row=>`<div class="compare"><span class="tag ${row.kind}">${kindLabel(row.kind)}</span><bdi class="itemMark" dir="ltr">${e(itemMark(row.score))}</bdi><h2>${e(row.question)}</h2>${pairPanel(row)}</div>`).join('')}`)
  window.scrollTo(0,0)
 }
 function guideAction(act,id){
@@ -3107,7 +3147,7 @@ async function refreshCase(){
   if(rev!==revision||busy||caseId!==id||!['dashboard','compare'].includes(view))return
   const changedEpoch=result.case.active!==data.case.active
   if(changedEpoch)stopAudio()
-  const signature=c=>JSON.stringify([c.assignment,c.topic,c.active,c.closed,c.ready,c.report,c.chemistryPublished,c.chemistryTime,c.chemistry,c.speechAllowed,c.members.map(m=>[m.name,m.submitted,m.consent,m.guardian])])
+  const signature=c=>JSON.stringify([c.assignment,c.topic,c.active,c.closed,c.ready,c.report,c.chemistryPublished,c.chemistryNeedsUpdate,c.chemistryTime,c.chemistry,c.speechAllowed,c.members.map(m=>[m.name,m.submitted,m.consent,m.guardian])])
   const update=signature(result.case)!==signature(data.case)||result.self?.speechConsent!==data.self?.speechConsent
   data=result
   if(!data.case.speechAllowed)revokeSpeech()

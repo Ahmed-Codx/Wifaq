@@ -1,3 +1,25 @@
+// Prototype similarity rules. A score describes these questionnaire choices,
+// without estimating the importance of a topic or a marriage outcome.
+const chemistryOpenChoices={q13:3,q14:3,q15:3,q16:3,q17:3,q18:2,q20:3,q21:3,q22:3,q28:2,q48:3}
+function chemistryItemScore(q,left,right){
+ if(!q||!['C','D'].includes(q.type)||q.scoring==='private'||q.section==='health'||q.id==='q36')return null
+ const a=left?.value,b=right?.value,open=chemistryOpenChoices[q.id]??q.open_option_index
+ if([a,b].some(v=>!Number.isInteger(v)||v<0||v>=q.options.length||v===open))return null
+ if(a===b)return 100
+ // These choices overlap or describe different dimensions, so distance is unknown.
+ if(q.id==='q13'&&Math.min(a,b)===0&&Math.max(a,b)===1)return null
+ if(['q31','q35'].includes(q.id)||q.id==='q46'&&[a,b].includes(4))return null
+ if(q.scoring==='matrix'){
+  const similarity=q.matrix?.[Math.min(a,b)+'-'+Math.max(a,b)]
+  return Number.isFinite(similarity)&&similarity>=0&&similarity<=1?100*similarity:null
+ }
+ if(q.scoring==='ordinal'){
+  const indices=q.options.map((_,i)=>i).filter(i=>i!==open&&(q.id!=='q46'||i!==4))
+  const span=indices.length-1
+  return span>0?100*(1-Math.abs(indices.indexOf(a)-indices.indexOf(b))/span):null
+ }
+ return null
+}
 // Only the adviser has both sets of submitted answers. Rows contain catalogue
 // text and a comparison label, never a name, answer or quotation from the pair.
 function adviserGuide(catalog, members, lang) {
@@ -122,7 +144,6 @@ function adviserGuide(catalog, members, lang) {
   }
   // Some options describe who chooses, or leave a plan open. Comparing them
   // literally with a concrete plan would imply a position that was never given.
-  const openChoices = {q13:3, q14:3, q15:3, q16:3, q17:3, q18:2, q20:3, q21:3, q22:3, q28:2, q48:3}
   const privateRequest = a => a?.value === 'private' || (a?.value === 'custom' && [
     'I prefer to discuss this privately with the adviser.',
     'أفضل مناقشة هذا على انفراد مع المستشار.'
@@ -132,9 +153,9 @@ function adviserGuide(catalog, members, lang) {
     if (q.type === 'P' || q.scoring === 'private' || q.section === 'health' || pair.some(privateRequest)) return 'private'
     if (!['C', 'D'].includes(q.type) || !topics[q.id] || pair.some(a => !a)) return 'context'
     const [a,b] = pair.map(answer => answer.value)
-    if ([a,b].some(v => !Number.isInteger(v) || v < 0 || v >= q.options.length || v === openChoices[q.id])) return 'clarify'
+    if ([a,b].some(v => !Number.isInteger(v) || v < 0 || v >= q.options.length || v === chemistryOpenChoices[q.id])) return 'clarify'
     // The pilot records a single hobby. Different hobbies do not imply conflict.
-    if (q.id === 'q36' && a !== b) return 'context'
+    if (q.id === 'q36') return 'context'
     // "Independent home" includes an independent home near either family.
     if (q.id === 'q13' && a !== b && Math.max(a,b) === 1) return 'clarify'
     return a === b ? 'agree' : 'differ'
@@ -142,10 +163,12 @@ function adviserGuide(catalog, members, lang) {
   const i = lang === 'ar' ? 1 : 0
   return catalog.map(q => {
     const sectionLabel = sections[q.section]?.[i] ?? (i ? 'معلومات إضافية' : 'Background')
-    const kind = classify(q)
+    const initialKind=classify(q)
+    const score=['private','context'].includes(initialKind)?null:chemistryItemScore(q,...members.map(m=>m.answers[q.id]))
+    const kind=['private','context'].includes(initialKind)?initialKind:score===null?'clarify':score===100?'agree':score>=60?'minor':'differ'
     const topic = topics[q.id]
     return {
-      id: q.id, question: i ? q.ar : q.text, section: q.section, sectionLabel, kind,
+      id: q.id, question: i ? q.ar : q.text, section: q.section, sectionLabel, kind, score,
       prompt: kind === 'private' || kind === 'context' ? '' : topic[i+2],
       title: topic?.[i] ?? sectionLabel
     }
@@ -153,18 +176,21 @@ function adviserGuide(catalog, members, lang) {
 }
 
 
-// A descriptive percentage of explicit, comparable choices. Open, custom,
-// background, health and private responses do not enter the denominator.
+// Every scored question has the same maximum of 100. Average the raw marks,
+// then round the overall result once. Unknown similarity never becomes zero.
 function chemistrySummary(catalog,members){
  if(members?.length!==2||!members.every(m=>m.submitted&&m.answers))return null
  const en=adviserGuide(catalog,members,'en'),ar=new Map(adviserGuide(catalog,members,'ar').map(row=>[row.id,row]))
- const result={version:1,overall:null,compared:0,agree:[],differ:[],clarify:[]}
+ const result={version:2,overall:null,compared:0,agree:[],minor:[],differ:[],clarify:[]}
+ let points=0
  for(const row of en){
-  if(!['agree','differ','clarify'].includes(row.kind))continue
-  result[row.kind].push({id:row.id,title:row.title,titleAr:ar.get(row.id).title,section:row.sectionLabel,sectionAr:ar.get(row.id).sectionLabel})
+  if(!['agree','minor','differ','clarify'].includes(row.kind))continue
+  const score=row.score
+  result[row.kind].push({id:row.id,title:row.title,titleAr:ar.get(row.id).title,section:row.sectionLabel,sectionAr:ar.get(row.id).sectionLabel,score})
+  if(row.score!==null){points+=row.score;result.compared++}
  }
- result.compared=result.agree.length+result.differ.length
- if(result.compared)result.overall=Math.round(result.agree.length/result.compared*100)
+ if(result.compared)result.overall=Math.round(points/result.compared)
+ for(const key of ['minor','differ'])result[key].sort((a,b)=>a.score-b.score)
  return result
 }
-if(typeof module!=='undefined')module.exports={adviserGuide,chemistrySummary}
+if(typeof module!=='undefined')module.exports={adviserGuide,chemistrySummary,chemistryItemScore}

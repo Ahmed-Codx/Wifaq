@@ -212,7 +212,9 @@ export async function pilot(request,env){
     now,email,caseId,c.assignment,caseId,c.assignment,email,now-60).run()
   }
   const publicCase={id:c.id,assignment:c.assignment,label:c.label,active:c.active,topic:c.topic,report:c.report,closed:c.closed,expires:c.expires,ready,roster:roster.map(r=>r.actor),members:members.map(m=>({id:m.id,name:m.name,gender:m.gender,submitted:!!m.submitted,consent:!!m.consent,guardian:!!m.guardian,...(staff&&m.submitted?{answers:JSON.parse(m.answers)}:{})}))}
-  publicCase.chemistry=staff?chemistrySummary(catalog,members.map(m=>({...m,answers:JSON.parse(m.answers)}))):c.chemistry_published?JSON.parse(c.chemistry):null
+  const publishedChemistry=c.chemistry_published?JSON.parse(c.chemistry):null
+  publicCase.chemistry=staff?chemistrySummary(catalog,members.map(m=>({...m,answers:JSON.parse(m.answers)}))):publishedChemistry
+  if(staff)publicCase.chemistryNeedsUpdate=!!publishedChemistry&&publishedChemistry.version!==publicCase.chemistry?.version
   publicCase.chemistryPublished=!!c.chemistry_published
   publicCase.chemistryTime=c.chemistry_published?c.chemistry_time:0
   publicCase.speechAllowed=speechAllowed

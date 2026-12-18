@@ -458,3 +458,30 @@ test('chemistry stays adviser-only until publication and shared summaries never 
  assert.ok(events.some(e=>e.kind==='chemistry_published'&&e.actor==='friend@example.test'))
  assert.ok(events.some(e=>e.kind==='chemistry_hidden'))
 })
+
+
+test('graded chemistry requires adviser republication before an earlier shared result changes',async t=>{
+ const {ok,env,create,join,submit}=setup(t)
+ const pair=await create('Previously published')
+ const a=await join(pair,0),b=await join(pair,1),route='/case?caseId='+pair.id
+ for(const who of [a,b])await submit(who,pair.id)
+ const earlier={version:1,overall:42,compared:10,agree:[],differ:[],clarify:[]}
+ await env.DB.prepare('UPDATE pilot_cases SET chemistry=?,chemistry_published=1,chemistry_time=123 WHERE id=?').bind(JSON.stringify(earlier),pair.id).run()
+ const adviser=(await ok(owner,route)).case
+ assert.equal(adviser.chemistry.version,2)
+ assert.equal(adviser.chemistryNeedsUpdate,true)
+ assert.equal(adviser.chemistry.overall,100)
+ for(const who of [a,b]){
+  const visible=(await ok(who,route)).case
+  assert.deepEqual(visible.chemistry,earlier)
+  assert.equal(visible.chemistryTime,123)
+ }
+ await ok(owner,'/chemistry',{caseId:pair.id,publish:true})
+ assert.equal((await ok(owner,route)).case.chemistryNeedsUpdate,false)
+ const nextA=(await ok(a,route)).case.chemistry,nextB=(await ok(b,route)).case.chemistry
+ assert.equal(nextA.version,2)
+ assert.equal(nextA.overall,100)
+ assert.deepEqual(nextA,nextB)
+ assert.ok(nextA.agree.every(r=>r.score===100))
+ assert.ok(!JSON.stringify(nextA).includes('Confidential answer'))
+})

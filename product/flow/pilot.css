@@ -158,3 +158,10 @@ body[data-theme=premium] .narrow{max-width:590px}
 .chemistryShare p,.chemistryShare label{font-size:14px}
 .chemistryShare small{display:block;margin-top:10px}
 @media(max-width:380px){.chemistryScore{gap:12px}.chemistryScore b{font-size:15px}}
+
+.guideBar .minor,.tag.minor{background:#edf3e5;color:#3d5b31}
+.guideBar{grid-template-columns:repeat(5,minmax(0,1fr))}
+.chemistryTopics li{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.itemMark{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;color:var(--brand);font-size:14px}
+.compare>.itemMark{margin-inline-start:12px}
+@media(max-width:700px){.guideBar{grid-template-columns:repeat(3,minmax(0,1fr))}}

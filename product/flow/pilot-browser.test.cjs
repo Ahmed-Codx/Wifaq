@@ -69,7 +69,7 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{re
  await adviser.locator('[data-action^="case:"]').filter({hasText:'Couple A'}).click();await adviser.getByRole('heading',{name:'Couple A',exact:true}).waitFor();
  const participants=[];
  for(let i=0;i<2;i++){const p=await page(false,i?320:390);await p.goto(links[i]);await p.locator('[name=name]').fill(i?'مشاركة تجريبية':'Trial person');await p.selectOption('[name=gender]',i?'F':'M');await p.check('[name=consent]');await p.locator('[data-form=join] button').click();await p.locator('[data-action=saved-code]').waitFor();const code=await p.locator('span.code').textContent();assert.equal(code.length,48);assert.equal(new URL(p.url()).hash,'');await p.click('[data-action=saved-code]');await p.click('[data-action=question]');await p.click('[data-action="answer:0"]');await p.waitForFunction(()=>document.querySelector('#questionTitle')?.textContent.includes('Highest education'));await p.locator('summary').click();await p.locator('[name=custom]').fill('My own answer');await p.locator('[data-form=custom] button').click();await p.waitForFunction(()=>document.querySelector('#questionTitle')?.textContent.includes('Work sector'));await fits(p);await p.click('[data-action=dashboard]');
- const rows=JSON.parse(readFileSync(resolve(__dirname,'questions.json'),'utf8')),answers=Object.fromEntries(rows.map(q=>[q.id,{value:0}]));answers.q24={value:i?2:0};answers.q19=i?{value:'custom',custom:'Put money aside first'}:{value:0};answers.q37={value:'custom',custom:'Must stay private'};const id=await p.evaluate(async()=> (await (await fetch('/api/pilot/me')).json()).member.caseId);assert.equal((await post(p,'/answers',{caseId:id,answers})).status,200);await p.reload();await p.click('[data-action=question]');await p.locator('[data-action=submit-answers]').waitFor();await p.click('[data-action="edit:0"]');await p.click('[data-action=dashboard]');
+ const rows=JSON.parse(readFileSync(resolve(__dirname,'questions.json'),'utf8')),answers=Object.fromEntries(rows.map(q=>[q.id,{value:0}]));answers.q24={value:i?2:0};answers.q34={value:i?1:0};answers.q25={value:i?1:0};answers.q19=i?{value:'custom',custom:'Put money aside first'}:{value:0};answers.q37={value:'custom',custom:'Must stay private'};const id=await p.evaluate(async()=> (await (await fetch('/api/pilot/me')).json()).member.caseId);assert.equal((await post(p,'/answers',{caseId:id,answers})).status,200);await p.reload();await p.click('[data-action=question]');await p.locator('[data-action=submit-answers]').waitFor();await p.click('[data-action="edit:0"]');await p.click('[data-action=dashboard]');
  assert.equal((await post(p,'/answers',{caseId:id,answers,submit:true})).status,200);await p.reload();await p.check('[data-form=consent] [name=consent]');await p.check('[data-form=consent] [name=guardian]');await p.locator('[data-form=consent] button').click();await p.waitForFunction(()=>document.querySelector('[name=consent]')?.checked===true);assert.ok(!await p.locator('body').textContent().then(s=>s.includes('Must stay private')));await fits(p);participants.push(p)}
 
  await adviser.reload()
@@ -78,10 +78,17 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{re
  await chemistry.getByRole('heading',{name:'Chemistry report',exact:true}).waitFor()
  await chemistry.getByText('Private',{exact:true}).waitFor()
  assert.match(await chemistry.locator('.chemistryScore strong').innerText(),/^\d+%$/)
+ await chemistry.getByText('Small differences',{exact:true}).click()
+ await chemistry.getByText('60/100',{exact:true}).waitFor()
+ await chemistry.getByText('66.7/100',{exact:true}).waitFor()
  for(const p of participants)assert.equal(await p.locator('.chemistry').count(),0)
  await chemistry.locator('#chemistryConfirm').check()
  await chemistry.locator('[data-action=publish-chemistry]').click()
  for(const p of participants)await p.locator('.chemistry').getByRole('heading',{name:'Chemistry report',exact:true}).waitFor()
+ for(const p of participants){
+  await p.locator('.chemistry').getByText('Small differences',{exact:true}).click()
+  await p.locator('.chemistry').getByText('60/100',{exact:true}).waitFor()
+ }
  const scores=await Promise.all([adviser,...participants].map(p=>p.locator('.chemistryScore strong').innerText()))
  assert.ok(scores.every(n=>n===scores[0]))
  for(const p of participants){
@@ -97,6 +104,9 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{re
  await adviser.click('[data-action=hide-chemistry]')
  for(const p of participants)await p.waitForFunction(()=>!document.querySelector('.chemistry'))
  console.log('Passed private chemistry report, explicit publish to both, Arabic shared summary and withdrawal.')
+ await adviser.click('[data-action="focus:minor"]')
+ await adviser.locator('#topicFilter').selectOption('q34')
+ await adviser.locator('.focusCard').getByText('60/100',{exact:true}).waitFor()
  await adviser.click('[data-action="focus:differ"]')
  assert.equal(await adviser.inputValue('#topicFilter'),'q24')
  await adviser.click('[data-action="focus:clarify"]')

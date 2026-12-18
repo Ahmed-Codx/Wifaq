@@ -106,6 +106,6 @@ function compareInterpretations(row, pair, model, questions, locale) {
   if(indices.includes(null))return {kind:'clarify',indices}
   // Reuse the guide's checks for noncommittal choices and overlapping options.
   const synthetic=indices.map(value=>({submitted:true,answers:{[row.id]:{value}}}))
-  const kind=adviserGuide(questions.filter(q=>q.id===row.id),synthetic,locale)[0]?.kind
-  return {kind:['agree','differ'].includes(kind)?kind:'clarify',indices}
+  const comparison=adviserGuide(questions.filter(q=>q.id===row.id),synthetic,locale)[0]
+  return {kind:['agree','minor','differ'].includes(comparison?.kind)?comparison.kind:'clarify',indices,score:comparison?.score??null}
 }

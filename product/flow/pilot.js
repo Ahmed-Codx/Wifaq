@@ -108,7 +108,7 @@ async function refreshCase(){
   if(rev!==revision||busy||caseId!==id||!['dashboard','compare'].includes(view))return
   const changedEpoch=result.case.active!==data.case.active
   if(changedEpoch)stopAudio()
-  const signature=c=>JSON.stringify([c.assignment,c.topic,c.active,c.closed,c.ready,c.report,c.chemistryPublished,c.chemistryTime,c.chemistry,c.speechAllowed,c.members.map(m=>[m.name,m.submitted,m.consent,m.guardian])])
+  const signature=c=>JSON.stringify([c.assignment,c.topic,c.active,c.closed,c.ready,c.report,c.chemistryPublished,c.chemistryNeedsUpdate,c.chemistryTime,c.chemistry,c.speechAllowed,c.members.map(m=>[m.name,m.submitted,m.consent,m.guardian])])
   const update=signature(result.case)!==signature(data.case)||result.self?.speechConsent!==data.self?.speechConsent
   data=result
   if(!data.case.speechAllowed)revokeSpeech()
