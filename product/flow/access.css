@@ -175,3 +175,5 @@
  .bar .demoLaunch svg{display:none}
  .bar .userMenu span{max-width:13vw}
 }
+
+.privateAdviser{font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}.privateEntry{margin-bottom:18px;padding:16px;border:1px solid currentColor;border-radius:14px}.privateEntry p{margin:8px 0}@media(max-width:480px){.bar{gap:6px}.bar .actions{gap:4px}.privateAdviser{font-size:13px}.bar .logo{font-size:21px}.bar .language{padding-inline:6px}}

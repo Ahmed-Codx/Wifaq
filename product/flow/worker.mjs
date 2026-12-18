@@ -1,6 +1,8 @@
-// Write-only feedback and aggregate demo counts. No case or questionnaire API.
+// Public demo plus isolated, server-authorized private trial.
+import {pilot} from './pilot-worker.mjs'
 const html = '__WIFAQ_PREVIEW__'
 const processMapHtml = '__WIFAQ_PROCESS_MAP__'
+const pilotHtml = '__WIFAQ_PILOT__'
 const cached = {
   'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, no-cache',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
@@ -117,6 +119,13 @@ async function survey(request,db,url){
 export default {
   async fetch(request,env){
     const url=new URL(request.url)
+    if(url.pathname.startsWith('/api/pilot/')) {
+      try{return await pilot(request,env)}catch{return respond(503)}
+    }
+    if(['/adviser','/join','/private'].includes(url.pathname)){
+      if(!['GET','HEAD'].includes(request.method))return respond(405)
+      return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(pilotHtml),c=>c.charCodeAt(0)),{headers:{...cached,'Cache-Control':'no-store','Permissions-Policy':'microphone=(self), camera=(), geolocation=()', 'Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"}})
+    }
     if(url.pathname==='/api/survey'){
       try{return await survey(request,env.DB,url)}catch{return respond(503)}
     }

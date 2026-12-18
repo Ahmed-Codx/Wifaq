@@ -55,7 +55,7 @@ function render(){
 }
 function header(){
  return `<div class="wrap bar"><button class="logo" data-act="home" aria-label="${t('وِفاق · الرئيسية','Wifaq · Home')}"><img alt="" width="44" height="39" src="${markFor(theme())}">${t('وِفــاق','Wifaq')}</button>
- <div class="actions">${model.account?btn('demoMenu',t('اختصار العرض','Demo shortcuts'),'list','link demoLaunch',`data-short="${t('عرض','Demo')}" aria-haspopup="dialog" title="${t('اختصارات العرض','Demo shortcuts')}" aria-label="${t('اختصارات العرض','Demo shortcuts')}"`):''}${model.screen==='start'?(model.returnTo?btn('resume',t('متابعة','Resume')):btn('slide:3',t('تسجيل الدخول','Sign in'))):accountBar()}
+ <div class="actions"><a class="privateAdviser" href="/adviser" aria-label="${t('دخول المستشار الأسري','Adviser sign-in')}">${t('المستشار','Adviser')}</a>${model.account?btn('demoMenu',t('اختصار العرض','Demo shortcuts'),'list','link demoLaunch',`data-short="${t('عرض','Demo')}" aria-haspopup="dialog" title="${t('اختصارات العرض','Demo shortcuts')}" aria-label="${t('اختصارات العرض','Demo shortcuts')}"`):''}${model.screen==='start'?(model.returnTo?btn('resume',t('متابعة','Resume')):btn('slide:3',t('تسجيل الدخول','Sign in'))):accountBar()}
  ${btn('lang',t('English','العربية'),'globe','link language',`lang="${t('en','ar')}"`)}</div></div>`
 }
 function show(keep=false){

@@ -955,6 +955,8 @@ body:has(dialog[open]) #feedback-open{visibility:hidden}
  .bar .userMenu span{max-width:13vw}
 }
 
+.privateAdviser{font-size:14px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}.privateEntry{margin-bottom:18px;padding:16px;border:1px solid currentColor;border-radius:14px}.privateEntry p{margin:8px 0}@media(max-width:480px){.bar{gap:6px}.bar .actions{gap:4px}.privateAdviser{font-size:13px}.bar .logo{font-size:21px}.bar .language{padding-inline:6px}}
+
 /* The two other directions from the Wifaq concept boards. Body text and form
    labels retain the shared DM / Readex stack at small sizes. */
 html[data-theme=heritage]{
@@ -3524,7 +3526,7 @@ function sampleSignin(){
  </form>`
 }
 function signin(){
- return `<form data-form="customSignin" class="signIn customSignIn" autocomplete="off">
+ return `<div class="notice privateEntry"><b>${t('التجربة الخاصة للأزواج','Private couples trial')}</b><p><a href="/private">${t('دخول المشارك برمزه الخاص','Participant sign-in with private code')}</a> · <a href="/adviser">${t('دخول المستشار الأسري','Adviser sign-in')}</a></p><small>${t('للحساب الجديد، اطلب دعوة من المستشار. النموذج أدناه للعرض التجريبي فقط.','For a new account, ask your adviser for an invitation. The form below is for the public demo only.')}</small></div><form data-form="customSignin" class="signIn customSignIn" autocomplete="off">
  <label class="field">${t('اسمك','Your name')}<input name="displayName" required maxlength="40" dir="auto" autocomplete="given-name" placeholder="${t('الاسم الأول أو اسم مستعار','First name or nickname')}"></label>
  <fieldset class="genderPicker"><legend>${t('الجنس','Gender')}</legend>
  ${['A','B'].map(id=>`<label><input type="radio" name="gender" value="${id}" required ${model.preview===id?'checked':''}><span>${id==='A'?t('ذكر','Male'):t('أنثى','Female')}</span></label>`).join('')}
@@ -4418,7 +4420,7 @@ function render(){
 }
 function header(){
  return `<div class="wrap bar"><button class="logo" data-act="home" aria-label="${t('وِفاق · الرئيسية','Wifaq · Home')}"><img alt="" width="44" height="39" src="${markFor(theme())}">${t('وِفــاق','Wifaq')}</button>
- <div class="actions">${model.account?btn('demoMenu',t('اختصار العرض','Demo shortcuts'),'list','link demoLaunch',`data-short="${t('عرض','Demo')}" aria-haspopup="dialog" title="${t('اختصارات العرض','Demo shortcuts')}" aria-label="${t('اختصارات العرض','Demo shortcuts')}"`):''}${model.screen==='start'?(model.returnTo?btn('resume',t('متابعة','Resume')):btn('slide:3',t('تسجيل الدخول','Sign in'))):accountBar()}
+ <div class="actions"><a class="privateAdviser" href="/adviser" aria-label="${t('دخول المستشار الأسري','Adviser sign-in')}">${t('المستشار','Adviser')}</a>${model.account?btn('demoMenu',t('اختصار العرض','Demo shortcuts'),'list','link demoLaunch',`data-short="${t('عرض','Demo')}" aria-haspopup="dialog" title="${t('اختصارات العرض','Demo shortcuts')}" aria-label="${t('اختصارات العرض','Demo shortcuts')}"`):''}${model.screen==='start'?(model.returnTo?btn('resume',t('متابعة','Resume')):btn('slide:3',t('تسجيل الدخول','Sign in'))):accountBar()}
  ${btn('lang',t('English','العربية'),'globe','link language',`lang="${t('en','ar')}"`)}</div></div>`
 }
 function show(keep=false){

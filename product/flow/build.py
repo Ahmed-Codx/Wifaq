@@ -63,6 +63,13 @@ def bundle():
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(html, encoding='utf8')
     print(OUT.name, OUT.stat().st_size, 'bytes')
+    pilot = read(HERE / 'pilot.html')
+    fonts = '\n'.join(block for block in css.split('}') if '@font-face' in block)
+    # Reuse bundled fonts without pulling private profile data into the demo.
+    import re
+    fonts = '\n'.join(re.findall(r'@font-face\s*\{[^}]+\}', css))
+    pilot = pilot.replace('__FONTS__', fonts).replace('__PILOT_JS__', read(HERE / 'pilot.js').replace('__QUESTIONS__', read(HERE / 'questions.json')))
+    (OUT.parent / 'Wifaq-Private-Pilot.html').write_text(pilot, encoding='utf8')
     map_js = read(HERE / 'process-map.js')
     map_page = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wifaq process map</title><style>'+css+'body{padding:28px 0 50px}main{max-width:960px!important}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.processMap{margin-top:24px}</style><main class="wrap"><header><h1>Wifaq · Process map</h1><button class="btn secondary" id="lang">العربية</button></header><div id="map"></div></main><script>'
     map_page += "const ui={lang:location.hash==='#ar'?'ar':'en'};const t=(ar,en)=>ui.lang==='ar'?ar:en;"+map_js+";function render(){document.documentElement.lang=ui.lang;document.documentElement.dir=t('rtl','ltr');document.getElementById('map').innerHTML=processMap();document.getElementById('lang').textContent=t('English','العربية')}document.getElementById('lang').onclick=()=>{ui.lang=t('en','ar');render()};render();</script>"

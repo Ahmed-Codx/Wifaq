@@ -1,14 +1,24 @@
 # Wifaq · وِفاق
 
-**Tatweer · Community track · v2.0.0-preview.6**
+**Tatweer · Community track · v2.0.0-preview.7**
 
 [Launch the English demo](https://wifaq-journey.recentmango64.chatgpt.site/#en) · [Launch in Arabic](https://wifaq-journey.recentmango64.chatgpt.site/#ar)
 
-Wifaq helps people preparing for marriage discuss what daily life together could look like. It turns one questionnaire into topics for an adviser to explore with both people. Either person can stop. Use fictional information only.
+Wifaq helps people preparing for marriage discuss what daily life together could look like. It turns one questionnaire into topics for an adviser to explore with both people. Either person can stop. The public walkthrough uses fictional information. A separate invite-only private trial is available for consenting adults. See [Private pilot](product/flow/PRIVATE-PILOT.md) for access and limits.
 
 Open [Wifaq-Journey.html](output/Wifaq-Journey.html) in a browser after downloading it. Everything is embedded. The page starts in Arabic and includes an English switch. It runs without a server or internet connection.
 
-## Try each sign-in
+## Private trial for two couples
+
+[Adviser sign-in](https://wifaq-journey.recentmango64.chatgpt.site/adviser) · [Participant return-code sign-in](https://wifaq-journey.recentmango64.chatgpt.site/private)
+
+The adviser signs in through the hosting platform. The server checks the configured site-owner account before allowing case management. Create one case per couple; each case supplies two single-use invitations. Participants enter a first name or nickname and gender, consent to the trial, and receive a secret return code. No email, phone number or national identity is collected from participants. This code is a credential and must stay private.
+
+Private questionnaires are stored server-side. Partners cannot fetch one another’s answers. The adviser sees submitted answers only. Both submissions, both participants’ consent and both self-reported parent approvals are required before a shared session starts. The adviser can compare responses, set a live topic, join optional browser audio, issue a shared report and collect two survey ratings. A participant can stop a session. This is independent of the public demo and its sample role switching.
+
+Audio was checked with three isolated Chrome profiles and synthetic microphones on a local test network. Physical phones and separate mobile networks still need testing. No TURN relay, recording, transcription or AI analysis is configured. The private comparison labels equal/different choices; these are not validated compatibility scores. Cases expire after 30 days and are purged on the next private API request, or sooner through adviser deletion. Parent approval is a participant declaration, not independent identity verification.
+
+## Try each public demo sign-in
 
 Scroll to the last slide or choose **Sign in**, then select **Looking for a partner** or **We have a partner**. Enter only a first name or nickname and select male or female. The name stays in this tab and is cleared by sign-out. It is not sent to the server. This is a visitor entry for a fictional prototype and does not authenticate an identity.
 
@@ -45,7 +55,7 @@ Adviser notes and questionnaire answers remain separate from shared recaps and t
 
 The default draft plan is **six sessions**, using the published extended PREP format as a planning reference. That format has six weekly sessions of 2–2.5 hours. Other studied programmes use different lengths, including four two-hour sessions. These sources do not establish a universal average or minimum for getting to know a partner, and Wifaq is not PREP or an evaluated reproduction of its curriculum.
 
-The demo enforces no speaking-hour minimum. It permits the adviser to review the plan, add sessions and document a closing opinion. Professional curriculum review and local evaluation are needed before adopting a completion requirement. See [Session-reference.md](Session-reference.md) for sources and limits. The source reference is also visible inside the engagement workspace and process map.
+The demo enforces no speaking-hour minimum. It permits the adviser to review the plan, add sessions and document a closing opinion. Professional curriculum review and local evaluation are needed before adopting a completion requirement. See [Session-reference.md](product/flow/Session-reference.md) for sources and limits. The source reference is also visible inside the engagement workspace and process map.
 
 ## What works
 

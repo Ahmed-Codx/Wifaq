@@ -25,7 +25,12 @@ def package(destination):
         shutil.copyfile(migration, destination / 'drizzle' / migration.name)
     worker=(HERE / 'worker.mjs').read_text()
     (destination / 'worker.mjs').write_text(worker)
-    (dist / 'server/index.js').write_text(worker.replace('__WIFAQ_PREVIEW__', base64.b64encode(OUT.read_bytes()).decode()).replace('__WIFAQ_PROCESS_MAP__', base64.b64encode((OUT.parent/'Wifaq-Process-Map.html').read_bytes()).decode()))
+    shutil.copyfile(HERE / 'pilot-worker.mjs', destination / 'pilot-worker.mjs')
+    shutil.copyfile(HERE / 'questions.json', destination / 'questions.json')
+    shutil.copyfile(HERE / 'pilot-worker.mjs', dist / 'server/pilot-worker.mjs')
+    shutil.copyfile(HERE / 'questions.json', dist / 'server/questions.json')
+    compiled = (HERE / 'pilot-worker.mjs').read_text().replace("import catalog from './questions.json' with {type:'json'}", 'const catalog='+ (HERE / 'questions.json').read_text()).replace('export async function pilot(', 'async function pilot(') + '\n' + worker.replace("import {pilot} from './pilot-worker.mjs'", '')
+    (dist / 'server/index.js').write_text(compiled.replace('__WIFAQ_PREVIEW__', base64.b64encode(OUT.read_bytes()).decode()).replace('__WIFAQ_PROCESS_MAP__', base64.b64encode((OUT.parent/'Wifaq-Process-Map.html').read_bytes()).decode()).replace('__WIFAQ_PILOT__', base64.b64encode((OUT.parent/'Wifaq-Private-Pilot.html').read_bytes()).decode()))
     print('Bundled', OUT.name, 'and feedback and count endpoints.')
 
 if __name__ == '__main__':

@@ -1,0 +1,6 @@
+CREATE TABLE pilot_cases(id TEXT PRIMARY KEY, owner TEXT NOT NULL, label TEXT NOT NULL, created INTEGER NOT NULL, expires INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 0, topic TEXT NOT NULL DEFAULT '', report TEXT NOT NULL DEFAULT '', closed INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE pilot_members(id TEXT PRIMARY KEY, case_id TEXT NOT NULL REFERENCES pilot_cases(id) ON DELETE CASCADE, slot INTEGER NOT NULL, invite_hash TEXT NOT NULL UNIQUE, name TEXT, gender TEXT, login_hash TEXT UNIQUE, answers TEXT NOT NULL DEFAULT '{}', submitted INTEGER NOT NULL DEFAULT 0, consent INTEGER NOT NULL DEFAULT 0, guardian INTEGER NOT NULL DEFAULT 0, rating INTEGER, community INTEGER, UNIQUE(case_id,slot));
+CREATE TABLE pilot_sessions(token_hash TEXT PRIMARY KEY, member_id TEXT NOT NULL REFERENCES pilot_members(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
+CREATE TABLE pilot_signals(id INTEGER PRIMARY KEY AUTOINCREMENT, case_id TEXT NOT NULL REFERENCES pilot_cases(id) ON DELETE CASCADE, epoch INTEGER NOT NULL, sender TEXT NOT NULL, recipient TEXT NOT NULL, payload TEXT NOT NULL, expires INTEGER NOT NULL);
+CREATE INDEX pilot_signals_lookup ON pilot_signals(case_id,epoch,recipient,id);
+CREATE TABLE pilot_presence(case_id TEXT NOT NULL REFERENCES pilot_cases(id) ON DELETE CASCADE, actor TEXT NOT NULL, seen INTEGER NOT NULL, PRIMARY KEY(case_id,actor));
