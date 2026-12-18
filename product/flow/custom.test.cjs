@@ -11,12 +11,16 @@ async function run(){
   const {default:worker}=await import('./worker.mjs')
   const html=readFileSync(resolve(__dirname,'../../output/Wifaq-Journey.html'))
   const db=new DatabaseSync(':memory:')
-  for(const file of ['0000_feedback.sql','0001_counts.sql','0002_surveys.sql','0003_private_pilot.sql']){
+  for(const file of ['0000_feedback.sql','0001_counts.sql','0002_surveys.sql','0003_private_pilot.sql','0007_final_step.sql']){
     db.exec(readFileSync(resolve(__dirname,'drizzle',file),'utf8'))
   }
   const addCase=db.prepare('INSERT INTO pilot_cases(id,owner,label,created,expires) VALUES(?,?,?,?,?)')
   const now=Math.floor(Date.now()/1000)
   for(let i=1;i<=3;i++)addCase.run('case-'+i,'owner','Private label '+i,now,now+3600)
+  db.exec("UPDATE pilot_cases SET closed=1 WHERE id IN ('case-1','case-2')")
+  const newMember=db.prepare('INSERT INTO pilot_members(id,case_id,slot,invite_hash,login_hash,name,final_seen,rating,community) VALUES (?,?,?,?,?,?,?,?,?)')
+  for(let i=0;i<5;i++)newMember.run('member'+i,'case-'+(1+Math.floor(i/2)),i%2,'i'+i,'token'+i,'Private person',+(i<4),i<3?7+i:null,i<3?8+i:null)
+  const invited={registered:5,completed:4,responses:3,enjoyment:8,community:9,overall:8.5}
   const env={DB:{
     prepare(sql){
       const stmt=db.prepare(sql)
@@ -77,11 +81,11 @@ async function run(){
   const totals=async(page,registered,completed,cases=3)=>{
     const response=await page.request.get(endpoint)
     assert.equal(response.status(),200)
-    assert.deepEqual(await response.json(),{registered,completed,cases})
+    assert.deepEqual(await response.json(),{registered,completed,cases,invited})
     await page.waitForFunction(expected=>{
       const values=Array.from(document.querySelectorAll('.impact .totals strong'),e=>e.textContent.trim())
       return values.length===3&&values.every((value,i)=>value===String(expected[i]))
-    },[cases,registered,completed])
+    },[cases,invited.registered,invited.completed])
   }
   const act=(page,key)=>page.locator('[data-act="'+key+'"]:visible').first().click()
   const submitStep=async(page,step,click)=>{
@@ -103,7 +107,16 @@ async function run(){
     await p.reload()
     assert.equal(await p.locator('html').getAttribute('lang'),lang)
     await totals(p,lang==='en'?0:1,0)
-    assert.doesNotMatch(await p.locator('.impact').innerText(),/Private label|NaN/)
+    assert.doesNotMatch(await p.locator('.impact').innerText(),/Private label|Private person|NaN/)
+    assert.match(await p.locator('.surveyHeadline strong').innerText(),/8[.]5/)
+    assert.equal(await p.locator('[data-counts=invited]').getAttribute('aria-pressed'),'true')
+    await p.locator('[data-counts=demo]').click()
+    assert.deepEqual(await p.locator('.totals strong').allTextContents(),[lang==='en'?'0':'1','0'])
+    assert.match(await p.locator('.surveyHeadline strong').innerText(),/—/)
+    await p.locator('[data-counts=invited]').click()
+    await p.locator('.surveyImpact summary').click()
+    assert.deepEqual(await p.locator('.ratingRow bdi').allTextContents(),['8 / 10','9 / 10'])
+    await p.locator('.surveyImpact summary').click()
     assert(await p.locator('.onlineTotals').evaluate(n=>n.scrollWidth<=n.clientWidth+1))
     await act(p,'slide:1')
     await p.waitForSelector('[aria-current="step"][data-act="slide:1"]')
@@ -130,7 +143,7 @@ async function run(){
     await act(p,'demoMenu');await act(p,'demoJump:report');await act(p,'eng-finish')
     await p.locator('[data-screen=finish]').waitFor()
     assert.equal(await p.locator('[data-form=survey] button[type=submit]').count(),0)
-    assert.deepEqual(await (await p.request.get(endpoint)).json(),{registered:lang==='en'?1:2,completed:0,cases:3})
+    assert.deepEqual(await (await p.request.get(endpoint)).json(),{registered:lang==='en'?1:2,completed:0,cases:3,invited})
     await p.locator('.demoStrip [data-act=demoExit]').click()
     await p.locator('[data-screen=intro]').waitFor()
     await act(p,'menu');await p.click('#sheet [data-act=signout]')

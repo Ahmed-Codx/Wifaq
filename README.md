@@ -79,13 +79,18 @@ The person receiving an introduction sees an abbreviated profile and shared them
 
 ## Live homepage counters
 
-**Private cases** counts each case on file across all advisers once, starting when the case is created. This includes pending invitations and finished cases until deletion or expiry. The public count contains no names, answers, chemistry scores or case identifiers. The offline file omits this count.
+The hosted homepage opens on **Private invitations**. These totals cover unexpired cases across all advisers. Deleting a case or reaching the 30-day expiry removes its contribution. The offline file only shows local demo activity.
 
-The hosted homepage shows how many browsers signed up for the demo and how many reached the final screen. The first participant sign-in counts as a registration. Opening the adviser workspace does not add a registration. A completion counts after selecting **Finish journey and rate Wifaq** on the engagement report. Stopping or withdrawing does not count as completion. The homepage refreshes every 15 seconds while visible and on return.
+- **Private cases** counts each case once from creation, including pending invitations.
+- **Registered** counts each account created through an invitation once. Unused invitations and repeat sign-ins add nothing.
+- **Reached final step** counts participants who opened the final adviser report and optional survey. Issuing a report or sharing chemistry alone does not count. Previous survey responses also confirm a visit. Earlier views without a survey cannot be reconstructed.
+- **Participant rating** shows the response count and, from three responses, the overall score out of ten. **Rating breakdown** shows how much people liked Wifaq and whether they thought it would work in their community. Both questions count equally and each account contributes only its latest answers. The public API omits names, identifiers, individual ratings, chemistry scores and questionnaire answers.
+
+Select **Demo** to see browser sign-ups, finishes and ratings separately. The first participant sign-in counts as a registration. Opening the adviser workspace does not add a registration. A completion counts after selecting **Finish journey and rate Wifaq** on the engagement report. Stopping or withdrawing does not count as completion. The homepage refreshes every 15 seconds while visible and on return.
 
 A random ID and milestone flags stay in browser storage across resets. The website receives only that ID and the milestone for each count. The database stores hashes for duplicate detection. Reloading, repeating a demo or retrying a request with the same ID counts once. Separate devices, cleared storage and shared browsers can affect the totals. The sign-up and finish totals measure demo use and cannot verify people, marriages or external testers. The offline file shows local activity only.
 
-## Visitor ratings
+## Demo ratings
 
 After reviewing the engagement report and finishing the journey, visitors can optionally rate their liking of Wifaq and its fit in their community from 1 to 10. The homepage publishes the two averages, an equally weighted overall average and the response count. No ratings is shown as a dash rather than zero. Scores are opinions and do not demonstrate marriage outcomes or tester eligibility.
 
@@ -110,6 +115,7 @@ node product/flow/full.test.cjs
 node product/flow/check.cjs
 node product/flow/feedback.test.mjs --browser
 node product/flow/counts.test.mjs
+node product/flow/invited.test.mjs
 node product/flow/survey.test.mjs
 node product/flow/custom.test.cjs
 node product/flow/phase-two.test.cjs

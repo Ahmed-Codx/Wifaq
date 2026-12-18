@@ -11,7 +11,7 @@ async function run(){
   const {default:worker}=await import('./worker.mjs')
   const html=readFileSync(resolve(__dirname,'../../output/Wifaq-Journey.html'))
   const db=new DatabaseSync(':memory:')
-  for(const file of ['0000_feedback.sql','0001_counts.sql','0002_surveys.sql','0003_private_pilot.sql']){
+  for(const file of ['0000_feedback.sql','0001_counts.sql','0002_surveys.sql','0003_private_pilot.sql','0007_final_step.sql']){
     db.exec(readFileSync(resolve(__dirname,'drizzle',file),'utf8'))
   }
   const env={DB:{
@@ -130,7 +130,7 @@ async function run(){
     await act(p,'demoMenu');await act(p,'demoJump:report');await act(p,'eng-finish')
     await p.locator('[data-screen=finish]').waitFor()
     const counts=await (await p.request.get(endpoint)).json()
-    assert.deepEqual(counts,{registered:lang==='en'?1:2,completed:0,cases:0})
+    assert.deepEqual(counts,{registered:lang==='en'?1:2,completed:0,cases:0,invited:{registered:0,completed:0,responses:0,enjoyment:null,community:null,overall:null}})
     assert.deepEqual(await (await p.request.get(origin+'/api/survey')).json(),{responses:0,enjoyment:null,community:null,overall:null})
     await act(p,'demoExit')
     for(const raw of posts){const body=JSON.parse(raw);assert.equal(body.step,'register')}

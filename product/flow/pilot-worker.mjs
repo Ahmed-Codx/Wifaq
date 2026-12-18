@@ -188,6 +188,12 @@ export async function pilot(request,env){
   return result?reply({ok:true}):fail('locked',409)
  }
  if(staff&&c.adviser_id!==assignee)return fail('permission',403)
+ if(route==='/final-step'&&post){
+  if(staff)return fail('permission',403)
+  if(!c.closed)return fail('locked',409)
+  if(!member.final_seen)await stmt('UPDATE pilot_members SET final_seen=1 WHERE id=? AND case_id=? AND final_seen=0',member.id,caseId).run()
+  return reply({ok:true})
+ }
  const actor=staff?'adviser':member.id
  const members=await all('SELECT * FROM pilot_members WHERE case_id=? ORDER BY slot',caseId)
  const ready=members.length===2&&members.every(m=>m.submitted&&m.consent&&m.guardian)
@@ -234,7 +240,7 @@ export async function pilot(request,env){
   publicCase.chemistryPublished=!!c.chemistry_published
   publicCase.chemistryTime=c.chemistry_published?c.chemistry_time:0
   publicCase.speechAllowed=speechAllowed
-  return reply({case:publicCase,...(!staff?{self:{answers:JSON.parse(member.answers),submitted:!!member.submitted,consent:!!member.consent,guardian:!!member.guardian,speechConsent:Boolean(c.active&&member.speech_epoch===c.active),rating:member.rating,community:member.community}}:{})})
+  return reply({case:publicCase,...(!staff?{self:{answers:JSON.parse(member.answers),submitted:!!member.submitted,consent:!!member.consent,guardian:!!member.guardian,speechConsent:Boolean(c.active&&member.speech_epoch===c.active),finalSeen:!!member.final_seen,rating:member.rating,community:member.community}}:{})})
  }
  if(request.method!=='POST'&&route!=='/signals')return fail('method',405)
  if(route==='/answers'){
@@ -317,7 +323,7 @@ export async function pilot(request,env){
  }
  if(route==='/survey'){
   if(staff||!c.closed||![body.rating,body.community].every(n=>Number.isInteger(n)&&n>=1&&n<=10))return fail('input',400)
-  await stmt('UPDATE pilot_members SET rating=?,community=? WHERE id=?',body.rating,body.community,member.id).run()
+  await stmt('UPDATE pilot_members SET rating=?,community=?,final_seen=1 WHERE id=?',body.rating,body.community,member.id).run()
   if(member.rating===null)await stmt(`INSERT INTO pilot_events(case_id,assignment,kind,created)
    SELECT id,assignment,CASE WHEN (SELECT count(rating) FROM pilot_members WHERE case_id=?)=2 THEN 'complete' ELSE 'feedback' END,? FROM pilot_cases WHERE id=?`,caseId,now,caseId).run()
   return reply({ok:true})

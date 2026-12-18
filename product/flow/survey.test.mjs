@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import worker from './worker.mjs'
 const db=new DatabaseSync(':memory:')
-for(const file of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot'])db.exec(readFileSync(new URL('./drizzle/'+file+'.sql',import.meta.url),'utf8'))
+for(const file of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0007_final_step'])db.exec(readFileSync(new URL('./drizzle/'+file+'.sql',import.meta.url),'utf8'))
 const env={DB:{prepare(sql){const s=db.prepare(sql);const bind=(...args)=>({first:()=>s.get(...args),run:()=>s.run(...args)});return {...bind(),bind}},batch:items=>items.map(s=>s.run())}}
 const origin='https://wifaq.test'
 const post=(path,body,extra={})=>worker.fetch(new Request(origin+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...extra},body:JSON.stringify(body)}),env)

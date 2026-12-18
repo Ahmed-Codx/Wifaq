@@ -26,6 +26,11 @@ body.onHome{height:100vh;height:100dvh;display:flex;flex-direction:column;overfl
 .impact{margin-block:6px;border-block-start:1px solid var(--line);padding-block-start:clamp(10px,2svh,22px);max-width:490px}
 .impact small{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:520;color:var(--muted)}
 .impact small.isLive{color:var(--pine)}
+.impactBar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.countGroups{display:flex;gap:2px;padding:3px;background:var(--hint);border-radius:24px}
+.countGroups button{color:var(--muted);font-size:.88rem;line-height:1.3;font-weight:550;min-height:34px;border-radius:20px;padding:6px 14px}
+.countGroups button[aria-pressed=true]{background:var(--plum);color:#fff}
+.countGroups button:focus-visible{outline-offset:2px}
 .isLive::before{content:"";width:7px;height:7px;background:#387566;box-shadow:0 0 0 4px var(--sage);margin-inline:4px;border-radius:100%}
 .totals{display:grid;grid-template-columns:45% 55%;margin-top:10px}
 .onlineTotals{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
@@ -80,6 +85,7 @@ body.onHome{height:100vh;height:100dvh;display:flex;flex-direction:column;overfl
  .deckDots button{padding:0 6px}
 }
 @media(max-width:720px){
+ .countGroups button{padding:5px 10px;font-size:.84rem}
  .onHome #top .primary{padding-inline:17px;min-height:38px}
  .scene{padding:23px 0 18px}
  .sceneGrid{display:flex;flex-direction:column-reverse;gap:clamp(18px,3.25svh,32px);width:min(87%,460px)!important}
@@ -130,6 +136,7 @@ body.onHome{height:100vh;height:100dvh;display:flex;flex-direction:column;overfl
  .totals{margin-top:6px}
 }
 @media(max-width:370px){
+ .countGroups button{padding-inline:8px}
  .onlineTotals svg{display:none}
  .onlineTotals strong{grid-column:1/-1}
  .deckDots button{padding-inline:4px}

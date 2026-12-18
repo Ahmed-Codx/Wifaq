@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{readFileSync}=require('node:fs'),{resolve}=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
  const {default:worker}=await import('./worker.mjs');const db=new DatabaseSync(':memory:');
- for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0004_pilot_speech','0005_assignments','0006_chemistry'])db.exec(readFileSync(resolve(__dirname,'drizzle/'+f+'.sql'),'utf8'));
+ for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0004_pilot_speech','0005_assignments','0006_chemistry','0007_final_step'])db.exec(readFileSync(resolve(__dirname,'drizzle/'+f+'.sql'),'utf8'));
  const env={WIFAQ_ADVISER_EMAIL:'qa@local.test',DB:{prepare(sql){const s=db.prepare(sql),bind=(...a)=>({first:()=>s.get(...a),all:()=>({results:s.all(...a)}),run:()=>s.run(...a)});return {...bind(),bind}},batch:ss=>ss.map(s=>s.run())}};
  const http=require('node:http')
  // Browser AudioWorklet loads bypass Playwright route interception.
@@ -187,6 +187,15 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{re
  await adviser.setViewportSize({width:1440,height:900})
  await adviser.click('#language')
  await adviser.locator('[name=topic]').fill('Shared plans');await adviser.locator('[data-form=session] button').first().click();for(const p of participants)await p.getByRole('heading',{name:'Shared plans',exact:true}).waitFor();
- await adviser.click('[data-action=end-session]');await adviser.locator('[name=report]').fill('We discussed family expectations. This is an adviser opinion; the decision remains yours.');await adviser.locator('[data-form=report] input[type=checkbox]').check();await adviser.locator('[data-form=report] button').click();await participants[0].getByRole('heading',{name:'Shared adviser report'}).waitFor();await participants[0].selectOption('[name=rating]','8');await participants[0].selectOption('[name=community]','9');await participants[0].locator('[data-form=survey] button').click();await participants[0].getByText('Feedback saved. Thank you.',{exact:true}).waitFor();await participants[1].click('#language');await participants[1].getByRole('heading',{name:'تقرير المستشار المشترك'}).waitFor();await fits(participants[1]);assert.deepEqual(errors,[]);console.log('Passed real private UI: adviser entry, two cases, independent phone registrations, saved secret codes, automatic/custom questionnaire, private comparison, both consents, three-browser audio mesh, live topics, shared report and survey; Arabic at 320px. Only synthetic data and fake microphones.');
+ await adviser.click('[data-action=end-session]');await adviser.locator('[name=report]').fill('We discussed family expectations. This is an adviser opinion; the decision remains yours.');await adviser.locator('[data-form=report] input[type=checkbox]').check();await adviser.locator('[data-form=report] button').click();await participants[0].getByRole('heading',{name:'Shared adviser report'}).waitFor();
+ await participants[0].bringToFront()
+ await participants[0].waitForFunction(()=>data.self.finalSeen)
+ assert.ok(db.prepare('SELECT sum(final_seen) AS n FROM pilot_members').get().n>=1)
+ await participants[0].selectOption('[name=rating]','8');await participants[0].selectOption('[name=community]','9');await participants[0].locator('[data-form=survey] button').click();await participants[0].getByText('Feedback saved. Thank you.',{exact:true}).waitFor();await participants[1].click('#language');await participants[1].getByRole('heading',{name:'تقرير المستشار المشترك'}).waitFor();await fits(participants[1])
+ await participants[1].bringToFront()
+ await participants[1].waitForFunction(()=>data.self.finalSeen)
+ const aggregates=await participants[1].evaluate(async()=> (await (await fetch('/api/counts')).json()).invited)
+ assert.deepEqual(aggregates,{registered:2,completed:2,responses:1,enjoyment:null,community:null,overall:null})
+ assert.deepEqual(errors,[]);console.log('Passed real private UI: adviser entry, two cases, independent phone registrations, saved secret codes, automatic/custom questionnaire, private comparison, both consents, three-browser audio mesh, live topics, shared report and survey; Arabic at 320px. Only synthetic data and fake microphones.');
  }catch(err){for(const p of b.contexts().flatMap(c=>c.pages()))console.error('QA page',new URL(p.url()).pathname,await p.locator('#error').textContent().catch(()=>''));console.error('QA adapter errors',errors);throw err}finally{await b.close();server.close();db.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

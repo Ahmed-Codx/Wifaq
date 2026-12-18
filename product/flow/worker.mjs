@@ -90,14 +90,31 @@ async function counts(request,db,url) {
       db.prepare(write).bind(hash)
     ])
   }
-  // The public figure is a site-wide count of cases on file, independent
-  // of demo browsers. Exclude expired records even before pilot cleanup runs.
-  const totals=await db.prepare(`SELECT
-    (SELECT count(*) FROM demo_registrations) AS registered,
-    (SELECT count(*) FROM demo_completions) AS completed,
-    (SELECT count(*) FROM pilot_cases WHERE expires > ?) AS cases`
-  ).bind(Math.floor(Date.now()/1000)).first()
-  return Response.json(totals,{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
+  // One row per claimed invitation. Earlier surveys also prove the person
+  // reached the last screen, even if the visit predates final_seen.
+  const {registered,completed,cases,joined,reached,responses,enjoyment,community,overall}=await db.prepare(`
+    WITH current_cases AS (SELECT id,closed FROM pilot_cases WHERE expires > ?),
+    participants AS (
+      SELECT m.final_seen,c.closed,m.rating,m.community,
+        (c.closed=1 AND m.rating BETWEEN 1 AND 10 AND m.community BETWEEN 1 AND 10) AS rated
+      FROM current_cases c JOIN pilot_members m ON m.case_id=c.id
+      WHERE m.login_hash IS NOT NULL
+    )
+    SELECT
+      (SELECT count(*) FROM demo_registrations) AS registered,
+      (SELECT count(*) FROM demo_completions) AS completed,
+      (SELECT count(*) FROM current_cases) AS cases,
+      count(*) AS joined,
+      count(*) FILTER (WHERE closed=1 AND (final_seen=1 OR rated)) AS reached,
+      count(*) FILTER (WHERE rated) AS responses,
+      round(avg(rating) FILTER (WHERE rated),1) AS enjoyment,
+      round(avg(community) FILTER (WHERE rated),1) AS community,
+      round(avg((rating+community)/2.0) FILTER (WHERE rated),1) AS overall
+    FROM participants`).bind(Math.floor(Date.now()/1000)).first()
+  // Each case has just two slots. Never return an average for a single couple.
+  const invited={registered:joined,completed:reached,responses,...(responses>=3
+    ?{enjoyment,community,overall}:{enjoyment:null,community:null,overall:null})}
+  return Response.json({registered,completed,cases,invited},{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
 }
 
 async function survey(request,db,url){

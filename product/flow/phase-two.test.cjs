@@ -11,7 +11,7 @@ async function run(){
   const {default:worker}=await import('./worker.mjs')
   const html=readFileSync(resolve(__dirname,'../../output/Wifaq-Journey.html'))
   const db=new DatabaseSync(':memory:')
-  for(const file of ['0000_feedback.sql','0001_counts.sql','0002_surveys.sql','0003_private_pilot.sql']){
+  for(const file of ['0000_feedback.sql','0001_counts.sql','0002_surveys.sql','0003_private_pilot.sql','0007_final_step.sql']){
     db.exec(readFileSync(resolve(__dirname,'drizzle',file),'utf8'))
   }
   const env={DB:{

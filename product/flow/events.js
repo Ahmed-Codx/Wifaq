@@ -212,7 +212,7 @@ function run(action,data={}){
  case 'privacy':
   return popup(t('الخصوصية','Privacy'),`<p>${privacy()}</p>
   <p>${t('إجاباتك في هذا التبويب فقط. الهويّة والأدوار والموافقات والمكالمات والتقارير تجريبية.','Answers stay in this tab. Identity, roles, approvals, calls and reports are simulated.')}</p>
-  ${note(t('يُعرض عدد الحالات الخاصة فقط، دون أي تفاصيل. يُحسب التسجيل وإتمام التجربة بمعرّف عشوائي للمتصفّح. عند إرسال ملاحظة نتلقّى نصّها واسم الصفحة واللغة.','The homepage shows the total number of private cases without case details. A random browser ID counts demo sign-ups and finishes. Sending feedback shares the note, screen name and language.'),'shield-check','sage')}`)
+  ${note(t('نعدّ الحالات الخاصة والمسجّلين ومن فتحوا التقرير النهائي والتقييمات. تظهر المتوسطات بعد ثلاثة تقييمات خاصة. وتُحتسب التجربة العامة بشكل منفصل بمعرّف متصفّح عشوائي. عند إرسال ملاحظة نتلقّى نصّها واسم الصفحة واللغة.','The homepage counts private cases, registrations, final report views and survey responses. Only average ratings are shown after three private responses. A random browser ID counts demo activity separately. Sending feedback shares the note, screen name and language.'),'shield-check','sage')}`)
  case 'menu':{
   const id=staff()?'advisor':model.account
   return popup(accountName(id),`<p>${accountRole(id)} · ${sample()}</p>

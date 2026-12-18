@@ -1,7 +1,8 @@
 // Home is a four-scene presentation. Starting or resuming the demo is always one tap away.
 const pageLabels=()=>[t('وِفاق','Wifaq'),t('الاختيار والتوافق','Selecting & matching'),t('الخِطبة','Engagement'),t('جرّب وِفاق','Try Wifaq')]
-// Count a browser once across reloads and repeat demos. No case or profile IDs are used.
+// Keep invited accounts separate from browsers that try the public demo.
 const onlineDemo=/^https?:$/.test(location.protocol)
+let showingInvited=onlineDemo
 const progressKey='wifaq-demo-milestones-v1'
 let milestone={}, totals=null, tallyBusy=false, countingFailed=false
 try{milestone=JSON.parse(localStorage.getItem(progressKey))||{}}catch{}
@@ -10,18 +11,31 @@ function saveMilestone(){
 }
 function impact(){
  const localTotals={registered:+!!milestone.register,completed:+!!milestone.complete}
- const figures=onlineDemo?totals:localTotals
- const display=key=>Number.isSafeInteger(figures?.[key])?new Intl.NumberFormat(t('ar-AE','en')).format(figures[key]):'—'
+ const figures=showingInvited?totals?.invited:onlineDemo?totals:localTotals
+ const display=value=>Number.isSafeInteger(value)?new Intl.NumberFormat(t('ar-AE','en')).format(value):'—'
  const caption=!onlineDemo?t('تجربة محلية · هذا المتصفّح فقط','Offline demo · This browser only'):
- countingFailed?t('تعذّر تحديث الأعداد','Update unavailable'):!figures?t('جارٍ تحديث الأعداد','Updating totals'):t('مباشر · وِفاق بالأرقام','Live · Wifaq in numbers')
+ countingFailed?t('تعذّر التحديث','Unavailable'):!figures?t('تحديث…','Updating…'):t('مباشر','Live')
  return `<section class="impact" aria-label="${t('وِفاق بالأرقام','Wifaq in numbers')}">
+ <div class="impactBar">
  <small class="${figures&&onlineDemo&&!countingFailed?'isLive':''}">${caption}</small>
- <div class="totals${onlineDemo?' onlineTotals':''}">
- ${onlineDemo?`<div>${icon('clipboard-list',22)}<strong data-total="cases">${display('cases')}</strong><span>${t('الحالات الخاصة','Private cases')}</span></div>`:''}
- <div>${icon('users-round',22)}<strong data-total="registered">${display('registered')}</strong><span>${t('سجّلوا للتجربة','Demo sign-ups')}</span></div>
- <div>${icon('badge-check',22)}<strong data-total="completed">${display('completed')}</strong><span>${t('أكملوا التجربة','Demo finishes')}</span></div>
- </div>${surveyImpact()}</section>`
+ ${onlineDemo?`<div class="countGroups" role="group" aria-label="${t('مصدر الإحصاءات','Statistics source')}">
+ <button type="button" data-counts="invited" aria-pressed="${showingInvited}">${t('الدعوات الخاصة','Private invitations')}</button>
+ <button type="button" data-counts="demo" aria-pressed="${!showingInvited}">${t('التجربة','Demo')}</button></div>`:''}
+ </div>
+ <div class="totals${showingInvited?' onlineTotals':''}">
+ ${showingInvited?`<div>${icon('clipboard-list',22)}<strong data-total="cases">${display(totals?.cases)}</strong><span>${t('الحالات الخاصة','Private cases')}</span></div>`:''}
+ <div>${icon('users-round',22)}<strong data-total="registered">${display(figures?.registered)}</strong><span>${showingInvited?t('المسجّلون','Registered'):t('سجّلوا للتجربة','Demo sign-ups')}</span></div>
+ <div>${icon('badge-check',22)}<strong data-total="completed">${display(figures?.completed)}</strong><span>${showingInvited?t('بلغوا الخطوة الأخيرة','Reached final step'):t('أكملوا التجربة','Demo finishes')}</span></div>
+ </div>${surveyImpact(showingInvited)}</section>`
 }
+document.addEventListener('click',event=>{
+ const tab=event.target.closest('.countGroups [data-counts]')
+ if(!tab||!onlineDemo)return
+ showingInvited=tab.dataset.counts==='invited'
+ for(const option of tab.parentElement.children)option.setAttribute('aria-pressed',String(option===tab))
+ paintTotals()
+ syncCounts()
+})
 async function countsRequest(step){
  const controller=new AbortController()
  const opts={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal}
@@ -33,7 +47,10 @@ async function countsRequest(step){
   if(!response.ok)throw Error('Unavailable')
   data=await response.json()
  }finally{clearTimeout(timeout)}
- if(![data.cases,data.registered,data.completed].every(n=>Number.isSafeInteger(n)&&n>=0)||data.completed>data.registered)throw Error('Invalid response')
+ const group=data.invited
+ if(![data.cases,data.registered,data.completed,group?.registered,group?.completed].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    data.completed>data.registered||group.completed>group.registered||group.registered>2*data.cases||
+    !validSurvey(group,true)||group.responses>group.completed)throw Error('Invalid response')
  totals=data
 }
 function paintTotals(){
@@ -43,7 +60,7 @@ function paintTotals(){
  next.innerHTML=impact()
  const replacement=next.content.firstElementChild
  // A live update should not close the rating breakdown or move keyboard focus.
- for(const selector of [':scope > small','.totals','.surveyImpact']){
+ for(const selector of ['.impactBar small','.totals','.surveyImpact']){
   const before=el.querySelector(selector),after=replacement.querySelector(selector)
   if(selector==='.surveyImpact'&&before.querySelector('details').open)after.querySelector('details').open=true
   if(before.isEqualNode(after))continue

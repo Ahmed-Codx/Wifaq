@@ -598,6 +598,11 @@ body.onHome{height:100vh;height:100dvh;display:flex;flex-direction:column;overfl
 .impact{margin-block:6px;border-block-start:1px solid var(--line);padding-block-start:clamp(10px,2svh,22px);max-width:490px}
 .impact small{display:flex;align-items:center;gap:8px;font-size:.86rem;font-weight:520;color:var(--muted)}
 .impact small.isLive{color:var(--pine)}
+.impactBar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.countGroups{display:flex;gap:2px;padding:3px;background:var(--hint);border-radius:24px}
+.countGroups button{color:var(--muted);font-size:.88rem;line-height:1.3;font-weight:550;min-height:34px;border-radius:20px;padding:6px 14px}
+.countGroups button[aria-pressed=true]{background:var(--plum);color:#fff}
+.countGroups button:focus-visible{outline-offset:2px}
 .isLive::before{content:"";width:7px;height:7px;background:#387566;box-shadow:0 0 0 4px var(--sage);margin-inline:4px;border-radius:100%}
 .totals{display:grid;grid-template-columns:45% 55%;margin-top:10px}
 .onlineTotals{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
@@ -652,6 +657,7 @@ body.onHome{height:100vh;height:100dvh;display:flex;flex-direction:column;overfl
  .deckDots button{padding:0 6px}
 }
 @media(max-width:720px){
+ .countGroups button{padding:5px 10px;font-size:.84rem}
  .onHome #top .primary{padding-inline:17px;min-height:38px}
  .scene{padding:23px 0 18px}
  .sceneGrid{display:flex;flex-direction:column-reverse;gap:clamp(18px,3.25svh,32px);width:min(87%,460px)!important}
@@ -702,6 +708,7 @@ body.onHome{height:100vh;height:100dvh;display:flex;flex-direction:column;overfl
  .totals{margin-top:6px}
 }
 @media(max-width:370px){
+ .countGroups button{padding-inline:8px}
  .onlineTotals svg{display:none}
  .onlineTotals strong{grid-column:1/-1}
  .deckDots button{padding-inline:4px}
@@ -3724,8 +3731,9 @@ function staffCase(){
 ;
 // Home is a four-scene presentation. Starting or resuming the demo is always one tap away.
 const pageLabels=()=>[t('وِفاق','Wifaq'),t('الاختيار والتوافق','Selecting & matching'),t('الخِطبة','Engagement'),t('جرّب وِفاق','Try Wifaq')]
-// Count a browser once across reloads and repeat demos. No case or profile IDs are used.
+// Keep invited accounts separate from browsers that try the public demo.
 const onlineDemo=/^https?:$/.test(location.protocol)
+let showingInvited=onlineDemo
 const progressKey='wifaq-demo-milestones-v1'
 let milestone={}, totals=null, tallyBusy=false, countingFailed=false
 try{milestone=JSON.parse(localStorage.getItem(progressKey))||{}}catch{}
@@ -3734,18 +3742,31 @@ function saveMilestone(){
 }
 function impact(){
  const localTotals={registered:+!!milestone.register,completed:+!!milestone.complete}
- const figures=onlineDemo?totals:localTotals
- const display=key=>Number.isSafeInteger(figures?.[key])?new Intl.NumberFormat(t('ar-AE','en')).format(figures[key]):'—'
+ const figures=showingInvited?totals?.invited:onlineDemo?totals:localTotals
+ const display=value=>Number.isSafeInteger(value)?new Intl.NumberFormat(t('ar-AE','en')).format(value):'—'
  const caption=!onlineDemo?t('تجربة محلية · هذا المتصفّح فقط','Offline demo · This browser only'):
- countingFailed?t('تعذّر تحديث الأعداد','Update unavailable'):!figures?t('جارٍ تحديث الأعداد','Updating totals'):t('مباشر · وِفاق بالأرقام','Live · Wifaq in numbers')
+ countingFailed?t('تعذّر التحديث','Unavailable'):!figures?t('تحديث…','Updating…'):t('مباشر','Live')
  return `<section class="impact" aria-label="${t('وِفاق بالأرقام','Wifaq in numbers')}">
+ <div class="impactBar">
  <small class="${figures&&onlineDemo&&!countingFailed?'isLive':''}">${caption}</small>
- <div class="totals${onlineDemo?' onlineTotals':''}">
- ${onlineDemo?`<div>${icon('clipboard-list',22)}<strong data-total="cases">${display('cases')}</strong><span>${t('الحالات الخاصة','Private cases')}</span></div>`:''}
- <div>${icon('users-round',22)}<strong data-total="registered">${display('registered')}</strong><span>${t('سجّلوا للتجربة','Demo sign-ups')}</span></div>
- <div>${icon('badge-check',22)}<strong data-total="completed">${display('completed')}</strong><span>${t('أكملوا التجربة','Demo finishes')}</span></div>
- </div>${surveyImpact()}</section>`
+ ${onlineDemo?`<div class="countGroups" role="group" aria-label="${t('مصدر الإحصاءات','Statistics source')}">
+ <button type="button" data-counts="invited" aria-pressed="${showingInvited}">${t('الدعوات الخاصة','Private invitations')}</button>
+ <button type="button" data-counts="demo" aria-pressed="${!showingInvited}">${t('التجربة','Demo')}</button></div>`:''}
+ </div>
+ <div class="totals${showingInvited?' onlineTotals':''}">
+ ${showingInvited?`<div>${icon('clipboard-list',22)}<strong data-total="cases">${display(totals?.cases)}</strong><span>${t('الحالات الخاصة','Private cases')}</span></div>`:''}
+ <div>${icon('users-round',22)}<strong data-total="registered">${display(figures?.registered)}</strong><span>${showingInvited?t('المسجّلون','Registered'):t('سجّلوا للتجربة','Demo sign-ups')}</span></div>
+ <div>${icon('badge-check',22)}<strong data-total="completed">${display(figures?.completed)}</strong><span>${showingInvited?t('بلغوا الخطوة الأخيرة','Reached final step'):t('أكملوا التجربة','Demo finishes')}</span></div>
+ </div>${surveyImpact(showingInvited)}</section>`
 }
+document.addEventListener('click',event=>{
+ const tab=event.target.closest('.countGroups [data-counts]')
+ if(!tab||!onlineDemo)return
+ showingInvited=tab.dataset.counts==='invited'
+ for(const option of tab.parentElement.children)option.setAttribute('aria-pressed',String(option===tab))
+ paintTotals()
+ syncCounts()
+})
 async function countsRequest(step){
  const controller=new AbortController()
  const opts={cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal}
@@ -3757,7 +3778,10 @@ async function countsRequest(step){
   if(!response.ok)throw Error('Unavailable')
   data=await response.json()
  }finally{clearTimeout(timeout)}
- if(![data.cases,data.registered,data.completed].every(n=>Number.isSafeInteger(n)&&n>=0)||data.completed>data.registered)throw Error('Invalid response')
+ const group=data.invited
+ if(![data.cases,data.registered,data.completed,group?.registered,group?.completed].every(n=>Number.isSafeInteger(n)&&n>=0)||
+    data.completed>data.registered||group.completed>group.registered||group.registered>2*data.cases||
+    !validSurvey(group,true)||group.responses>group.completed)throw Error('Invalid response')
  totals=data
 }
 function paintTotals(){
@@ -3767,7 +3791,7 @@ function paintTotals(){
  next.innerHTML=impact()
  const replacement=next.content.firstElementChild
  // A live update should not close the rating breakdown or move keyboard focus.
- for(const selector of [':scope > small','.totals','.surveyImpact']){
+ for(const selector of ['.impactBar small','.totals','.surveyImpact']){
   const before=el.querySelector(selector),after=replacement.querySelector(selector)
   if(selector==='.surveyImpact'&&before.querySelector('details').open)after.querySelector('details').open=true
   if(before.isEqualNode(after))continue
@@ -3951,8 +3975,8 @@ document.addEventListener('keydown',e=>{
 ;
 // Anonymous aggregate opinion survey, separate from the private questionnaire.
 let surveyTotals=null,surveyFailed=false,surveyBusy=false
-function validSurvey(s){
- return s&&Number.isSafeInteger(s.responses)&&s.responses>=0&&['enjoyment','community','overall'].every(k=>s.responses===0?s[k]===null:Number.isFinite(s[k])&&s[k]>=1&&s[k]<=10)
+function validSurvey(s,invited=false){
+ return s&&Number.isSafeInteger(s.responses)&&s.responses>=0&&['enjoyment','community','overall'].every(k=>s.responses<(invited?3:1)?s[k]===null:Number.isFinite(s[k])&&s[k]>=1&&s[k]<=10)
 }
 async function surveyRequest(payload){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000)
@@ -3967,18 +3991,22 @@ async function surveyRequest(payload){
   surveyFailed=false
  }finally{clearTimeout(timeout)}
 }
-function surveyImpact(){
+function surveyImpact(invited=false){
  const saved=milestone.survey
- const data=onlineDemo?surveyTotals:saved?{responses:1,enjoyment:saved.enjoyment,community:saved.community,overall:(saved.enjoyment+saved.community)/2}:{responses:0,enjoyment:null,community:null,overall:null}
+ const data=invited?totals?.invited:onlineDemo?surveyTotals:saved?{responses:1,enjoyment:saved.enjoyment,community:saved.community,overall:(saved.enjoyment+saved.community)/2}:{responses:0,enjoyment:null,community:null,overall:null}
  const number=n=>new Intl.NumberFormat(t('ar-AE','en'),{maximumFractionDigits:1}).format(n)
- const score=k=>data?.responses?number(data[k]):'—'
+ const score=k=>Number.isFinite(data?.[k])?number(data[k]):'—'
+ const status=(invited?countingFailed:surveyFailed)?t('تعذّر تحديث الاستبيان','Survey update unavailable'):
+  !data?t('جارٍ تحديث الآراء','Updating ratings'):
+  data.responses?t('عدد التقييمات '+number(data.responses),number(data.responses)+(data.responses===1?' response':' responses')):
+  t('لم تصل تقييمات بعد','No ratings yet')
  return `<div class="surveyImpact">
- <div class="surveyHeadline"><span>${icon('message-circle',20)}<b>${t('رأي الزوّار','Visitor rating')}</b></span><strong><bdi>${score('overall')} <small>/ 10</small></bdi></strong></div>
- <small>${surveyFailed?t('تعذّر تحديث الاستبيان','Survey update unavailable'):!data?t('جارٍ تحديث الآراء','Updating ratings'):data.responses?number(data.responses)+' '+t('استجابة',data.responses===1?'response':'responses'):t('لم تصل تقييمات بعد','No ratings yet')}</small>
+ <div class="surveyHeadline"><span>${icon('message-circle',20)}<b>${invited?t('تقييم المشاركين','Participant rating'):t('تقييم التجربة','Demo rating')}</b></span><strong><bdi>${score('overall')} <small>/ 10</small></bdi></strong></div>
+ <small>${status}${invited&&data?.responses<3?t(' · يظهر المتوسط بعد ٣ تقييمات',' · Average after 3 responses'):''}</small>
  <details><summary>${t('تفاصيل التقييم','Rating breakdown')}</summary>
  <div class="ratingRow"><span>${t('الإعجاب بالمنصة','Liked the platform')}</span><bdi>${score('enjoyment')} / 10</bdi></div>
  <div class="ratingRow"><span>${t('ملاءمتها لمجتمعنا','Fit for our community')}</span><bdi>${score('community')} / 10</bdi></div>
- <small>${t('متوسط السؤالين بالتساوي. آراء متصفّحين أتمّوا الرحلة، وليست دليلًا على نتائج الزواج.','Equal average of both questions. Opinions from browsers that finished the journey, not marriage outcome evidence.')}</small>
+ <small>${invited?t('نحتسب من فتح التقرير النهائي، حتى إن لم يقيّم التجربة. يُحسب آخر تقييم لكل مشارك، بوزن متساوٍ للسؤالين.','The final step counts people who opened their final report, even if they skipped the survey. Each person’s latest rating counts once. Both questions carry equal weight.'):t('متوسط السؤالين بالتساوي. رأي واحد لكل متصفّح أتمّ التجربة.','Both questions carry equal weight. Each browser that finished the demo can rate it once.')}</small>
  </details></div>`
 }
 function ratingQuestion(key,label){
@@ -4711,7 +4739,7 @@ function run(action,data={}){
  case 'privacy':
   return popup(t('الخصوصية','Privacy'),`<p>${privacy()}</p>
   <p>${t('إجاباتك في هذا التبويب فقط. الهويّة والأدوار والموافقات والمكالمات والتقارير تجريبية.','Answers stay in this tab. Identity, roles, approvals, calls and reports are simulated.')}</p>
-  ${note(t('يُعرض عدد الحالات الخاصة فقط، دون أي تفاصيل. يُحسب التسجيل وإتمام التجربة بمعرّف عشوائي للمتصفّح. عند إرسال ملاحظة نتلقّى نصّها واسم الصفحة واللغة.','The homepage shows the total number of private cases without case details. A random browser ID counts demo sign-ups and finishes. Sending feedback shares the note, screen name and language.'),'shield-check','sage')}`)
+  ${note(t('نعدّ الحالات الخاصة والمسجّلين ومن فتحوا التقرير النهائي والتقييمات. تظهر المتوسطات بعد ثلاثة تقييمات خاصة. وتُحتسب التجربة العامة بشكل منفصل بمعرّف متصفّح عشوائي. عند إرسال ملاحظة نتلقّى نصّها واسم الصفحة واللغة.','The homepage counts private cases, registrations, final report views and survey responses. Only average ratings are shown after three private responses. A random browser ID counts demo activity separately. Sending feedback shares the note, screen name and language.'),'shield-check','sage')}`)
  case 'menu':{
   const id=staff()?'advisor':model.account
   return popup(accountName(id),`<p>${accountRole(id)} · ${sample()}</p>

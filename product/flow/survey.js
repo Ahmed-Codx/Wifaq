@@ -1,7 +1,7 @@
 // Anonymous aggregate opinion survey, separate from the private questionnaire.
 let surveyTotals=null,surveyFailed=false,surveyBusy=false
-function validSurvey(s){
- return s&&Number.isSafeInteger(s.responses)&&s.responses>=0&&['enjoyment','community','overall'].every(k=>s.responses===0?s[k]===null:Number.isFinite(s[k])&&s[k]>=1&&s[k]<=10)
+function validSurvey(s,invited=false){
+ return s&&Number.isSafeInteger(s.responses)&&s.responses>=0&&['enjoyment','community','overall'].every(k=>s.responses<(invited?3:1)?s[k]===null:Number.isFinite(s[k])&&s[k]>=1&&s[k]<=10)
 }
 async function surveyRequest(payload){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000)
@@ -16,18 +16,22 @@ async function surveyRequest(payload){
   surveyFailed=false
  }finally{clearTimeout(timeout)}
 }
-function surveyImpact(){
+function surveyImpact(invited=false){
  const saved=milestone.survey
- const data=onlineDemo?surveyTotals:saved?{responses:1,enjoyment:saved.enjoyment,community:saved.community,overall:(saved.enjoyment+saved.community)/2}:{responses:0,enjoyment:null,community:null,overall:null}
+ const data=invited?totals?.invited:onlineDemo?surveyTotals:saved?{responses:1,enjoyment:saved.enjoyment,community:saved.community,overall:(saved.enjoyment+saved.community)/2}:{responses:0,enjoyment:null,community:null,overall:null}
  const number=n=>new Intl.NumberFormat(t('ar-AE','en'),{maximumFractionDigits:1}).format(n)
- const score=k=>data?.responses?number(data[k]):'—'
+ const score=k=>Number.isFinite(data?.[k])?number(data[k]):'—'
+ const status=(invited?countingFailed:surveyFailed)?t('تعذّر تحديث الاستبيان','Survey update unavailable'):
+  !data?t('جارٍ تحديث الآراء','Updating ratings'):
+  data.responses?t('عدد التقييمات '+number(data.responses),number(data.responses)+(data.responses===1?' response':' responses')):
+  t('لم تصل تقييمات بعد','No ratings yet')
  return `<div class="surveyImpact">
- <div class="surveyHeadline"><span>${icon('message-circle',20)}<b>${t('رأي الزوّار','Visitor rating')}</b></span><strong><bdi>${score('overall')} <small>/ 10</small></bdi></strong></div>
- <small>${surveyFailed?t('تعذّر تحديث الاستبيان','Survey update unavailable'):!data?t('جارٍ تحديث الآراء','Updating ratings'):data.responses?number(data.responses)+' '+t('استجابة',data.responses===1?'response':'responses'):t('لم تصل تقييمات بعد','No ratings yet')}</small>
+ <div class="surveyHeadline"><span>${icon('message-circle',20)}<b>${invited?t('تقييم المشاركين','Participant rating'):t('تقييم التجربة','Demo rating')}</b></span><strong><bdi>${score('overall')} <small>/ 10</small></bdi></strong></div>
+ <small>${status}${invited&&data?.responses<3?t(' · يظهر المتوسط بعد ٣ تقييمات',' · Average after 3 responses'):''}</small>
  <details><summary>${t('تفاصيل التقييم','Rating breakdown')}</summary>
  <div class="ratingRow"><span>${t('الإعجاب بالمنصة','Liked the platform')}</span><bdi>${score('enjoyment')} / 10</bdi></div>
  <div class="ratingRow"><span>${t('ملاءمتها لمجتمعنا','Fit for our community')}</span><bdi>${score('community')} / 10</bdi></div>
- <small>${t('متوسط السؤالين بالتساوي. آراء متصفّحين أتمّوا الرحلة، وليست دليلًا على نتائج الزواج.','Equal average of both questions. Opinions from browsers that finished the journey, not marriage outcome evidence.')}</small>
+ <small>${invited?t('نحتسب من فتح التقرير النهائي، حتى إن لم يقيّم التجربة. يُحسب آخر تقييم لكل مشارك، بوزن متساوٍ للسؤالين.','The final step counts people who opened their final report, even if they skipped the survey. Each person’s latest rating counts once. Both questions carry equal weight.'):t('متوسط السؤالين بالتساوي. رأي واحد لكل متصفّح أتمّ التجربة.','Both questions carry equal weight. Each browser that finished the demo can rate it once.')}</small>
  </details></div>`
 }
 function ratingQuestion(key,label){

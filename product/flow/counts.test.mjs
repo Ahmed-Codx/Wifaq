@@ -10,6 +10,7 @@ db.exec("INSERT INTO feedback(screen,lang,message) VALUES('intro','en','Existing
 migrate('0001_counts')
 migrate('0002_surveys')
 migrate('0003_private_pilot')
+migrate('0007_final_step')
 const env={DB:{
   prepare(sql){
     const stmt=db.prepare(sql)
@@ -34,11 +35,11 @@ const origin='https://example.test', api=origin+'/api/counts'
 const headers={Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'}
 const post=(data,extra={})=>worker.fetch(new Request(api,{method:'POST',headers,body:JSON.stringify(data),...extra}),env)
 const get=(options={})=>worker.fetch(new Request(api,options),env)
-async function totals(fetching,registered,completed,cases=0) {
+async function totals(fetching,registered,completed,cases=0,joined=0) {
   const response=await fetching
   assert.equal(response.status,200)
   assert.equal(response.headers.get('Cache-Control'),'no-store')
-  assert.deepEqual(await response.json(),{registered,completed,cases})
+  assert.deepEqual(await response.json(),{registered,completed,cases,invited:{registered:joined,completed:0,responses:0,enjoyment:null,community:null,overall:null}})
 }
 
 const id=crypto.randomUUID(), other=crypto.randomUUID()
@@ -72,13 +73,13 @@ const stamp=Math.floor(Date.now()/1000)
 const insert=db.prepare('INSERT INTO pilot_cases(id,owner,label,created,expires,closed) VALUES(?,?,?,?,?,?)')
 for(const [key,closed,ttl] of [['new',0,3600],['joined',0,3600],['done',1,3600],['expired',0,0]]){
   insert.run(key,'Owner','Private label',stamp-86400,stamp+ttl,closed)
-  for(const slot of [0,1])db.prepare('INSERT INTO pilot_members(id,case_id,slot,invite_hash,name,answers) VALUES(?,?,?,?,?,?)')
-    .run(key+slot,key,slot,'invite-'+key+slot,key==='new'?null:'Private name','{"q1":{"value":0}}')
+  for(const slot of [0,1])db.prepare('INSERT INTO pilot_members(id,case_id,slot,invite_hash,name,login_hash,answers) VALUES(?,?,?,?,?,?,?)')
+    .run(key+slot,key,slot,'invite-'+key+slot,key==='new'?null:'Private name',key==='new'?null:'login-'+key+slot,'{"q1":{"value":0}}')
 }
-await totals(get(),2,1,3)
-await totals(post(register),2,1,3)
+await totals(get(),2,1,3,4)
+await totals(post(register),2,1,3,4)
 db.exec("DELETE FROM pilot_cases WHERE id='joined'")
-await totals(get(),2,1,2)
+await totals(get(),2,1,2,2)
 db.exec("DELETE FROM pilot_cases")
 await totals(get(),2,1)
 
