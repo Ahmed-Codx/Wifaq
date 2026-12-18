@@ -35,7 +35,7 @@ function ratingQuestion(key,label){
  return `<fieldset class="ratingQuestion"><legend>${label}</legend><div class="ratingScale">${Array.from({length:10},(_,i)=>`<label><input type="radio" name="${key}" value="${i+1}" required ${Number(value)===i+1?'checked':''}><span>${i+1}</span></label>`).join('')}</div><small class="scaleEnds"><span>${t('1 · إطلاقًا','1 · Not at all')}</span><span>${t('10 · كثيرًا','10 · Very much')}</span></small></fieldset>`
 }
 function finishScreen(){
- const thanks=milestone.survey&&!model.editSurvey
+ const thanks=!model.presenting&&milestone.survey&&!model.editSurvey
  return `${chip(t('اكتملت التجربة','Journey complete'),'circle-check','sage')}
  ${heading(t('شكرًا لتجربة وِفاق','Thank you for trying Wifaq'))}
  ${model.after?.closed?'':thanks?note(t('شكرًا. حُفظ تقييمك.','Thank you. Your rating is saved.'),'check','sage'):
@@ -43,14 +43,14 @@ function finishScreen(){
  ${ratingQuestion('enjoyment',t('كم أعجبتك منصة وِفاق؟','How much did you like Wifaq?'))}
  ${ratingQuestion('community',t('إلى أي مدى تعتقد أنها تناسب مجتمعنا؟','How well do you think it would work in our community?'))}
  <small>${t('اختياري · ننشر المتوسط فقط، دون اسمك أو إجابات الاستبيان الخاص.','Optional · Only averages are public. Your name and private questionnaire answers are excluded.')}</small>
- ${submit(t('إرسال التقييم','Send rating'),'check')}
+ ${model.presenting?'<small>'+t('معاينة فقط · عد إلى رحلتك لإرسال تقييم حقيقي.','Preview only · Return to your journey to send a rating.')+'</small>':submit(t('إرسال التقييم','Send rating'),'check')}
  <p id="surveyError" role="status">${model.surveyError?escape(model.surveyError):''}</p>
  </form>`}
  ${btn('home',t('العودة للرئيسية','Back to home'),'home',thanks?'primary':'secondary')}
  ${!model.after?.closed?goBack('after',t('العودة لخطّتي','Back to my plan')):''}`
 }
 async function submitSurvey(data){
- if(surveyBusy||model.screen!=='finish'||!milestone.complete||model.after?.closed)return
+ if(model.presenting||surveyBusy||model.screen!=='finish'||!milestone.complete||model.after?.closed)return
  const enjoyment=Number(data.enjoyment),community=Number(data.community)
  if(![enjoyment,community].every(n=>Number.isInteger(n)&&n>=1&&n<=10))return
  model.surveyDraft={enjoyment,community};model.surveyError=''

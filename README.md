@@ -1,6 +1,6 @@
 # Wifaq · وِفاق
 
-**Tatweer · Community track · v2.0.0-preview.4**
+**Tatweer · Community track · v2.0.0-preview.5**
 
 [Launch the English demo](https://wifaq-journey.recentmango64.chatgpt.site/#en) · [Launch in Arabic](https://wifaq-journey.recentmango64.chatgpt.site/#ar)
 
@@ -21,6 +21,10 @@ Open **Demo accounts and adviser** to pick one of three fictional accounts. The 
 | Noura | Premium & Minimal, with bronze and ink | Open an assigned sample case |
 
 Noura’s standalone workspace has two sample submissions to compare. The participant journey also includes a private adviser preview using the current fictional case. Returning to the participant restores their design. To try another sign-in, select the name in the header and **Switch demo account**. Changing accounts or signing out clears this tab’s current journey.
+
+## Presentation shortcuts
+
+After signing in, choose **Demo shortcuts** in the header (**Demo** on phones). Jump to the questionnaire, priorities, matches, conversation approvals, simulated call, adviser workspace, engagement plan, report or final survey. Presentation mode uses a separate sample journey and labels simulated steps. **Return to my journey** restores the previous screen, saved answers and name, including after a reload. An interrupted call resumes paused. Presentation jumps and finishes do not add completion or survey records to the public totals. The original sign-in still counts once per browser.
 
 ## Participant walkthrough
 
@@ -78,6 +82,7 @@ node product/flow/counts.test.mjs
 node product/flow/live.test.cjs
 node product/flow/survey.test.mjs
 node product/flow/custom.test.cjs
+node product/flow/shortcuts.test.cjs
 ```
 
 To package the hosted version, run `python3 product/flow/package.py /path/to/sites-checkout` with a dedicated Sites checkout and its own project manifest. It embeds the built HTML in the Worker and includes the schema in `product/flow/drizzle`. The database binding is `DB`. The offline file works independently.

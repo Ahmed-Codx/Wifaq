@@ -44,7 +44,7 @@ function render(){
 }
 function header(){
  return `<div class="wrap bar"><button class="logo" data-act="home" aria-label="${t('وِفاق · الرئيسية','Wifaq · Home')}"><img alt="" width="44" height="39" src="${markFor(theme())}">${t('وِفــاق','Wifaq')}</button>
- <div class="actions">${model.screen==='start'?(model.returnTo?btn('resume',t('متابعة','Resume')):btn('slide:3',t('تسجيل الدخول','Sign in'))):accountBar()}
+ <div class="actions">${model.account?btn('demoMenu',t('اختصار العرض','Demo shortcuts'),'list','link demoLaunch',`data-short="${t('عرض','Demo')}" aria-haspopup="dialog" title="${t('اختصارات العرض','Demo shortcuts')}" aria-label="${t('اختصارات العرض','Demo shortcuts')}"`):''}${model.screen==='start'?(model.returnTo?btn('resume',t('متابعة','Resume')):btn('slide:3',t('تسجيل الدخول','Sign in'))):accountBar()}
  ${btn('lang',t('English','العربية'),'globe','link language',`lang="${t('en','ar')}"`)}</div></div>`
 }
 function show(keep=false){
@@ -58,6 +58,7 @@ function show(keep=false){
  document.body.classList.toggle('onHome',model.screen==='start')
  const main=$('#main')
  main.innerHTML=model.screen==='start'?start():`<div class="wrap workspace"><div class="layout ${staff()?'staffLayout':''}">${rail()}<section class="panel" data-screen="${model.screen}">${render()}</section>${side()}</div></div>`
+ if(model.presenting)main.insertAdjacentHTML('afterbegin',demoBanner())
  if(model.screen==='start'){prepareSlides(keep?sceneIndex:0);refreshCounts()}
  else mountFeedback()
  storeState()
@@ -119,7 +120,7 @@ function baseline(){
 }
 function run(action,data={}){
  if(action==='close')return sheet.close()
- if(adviserAccount()&&!['menu','signout','reset','home','restart','resume','up','down','slide','lang','how','privacy','cases','advisor','adv-summary','adv-recommend'].includes(action.split(':')[0]))return
+ if(adviserAccount()&&!['menu','signout','reset','home','restart','resume','up','down','slide','lang','how','privacy','cases','advisor','adv-summary','adv-recommend','demoMenu','demoJump','demoExit'].includes(action.split(':')[0]))return
  if(action==='lang'){
   const inputs=[...document.querySelectorAll('main input,main textarea,main select')].map(e=>[e.value,e.checked])
   const expanded=[...document.querySelectorAll('main details')].map(e=>e.open)
@@ -166,6 +167,9 @@ function run(action,data={}){
  const p=me(),c=current(),db=model.db
  if(sheet.open)sheet.close()
  switch(key){
+ case 'demoMenu':return demoMenu()
+ case 'demoJump':return demoJump(arg)
+ case 'demoExit':return demoExit()
  case 'home':
   if(model.screen==='start')return goSlide(0)
   if(model.after?.inCall)model.after.booking.paused=true

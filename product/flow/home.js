@@ -58,6 +58,7 @@ async function refreshCounts(){
  }
 }
 function countStep(step){
+ if(model.presenting)return
  try{
   const stored=JSON.parse(localStorage.getItem(progressKey))
   if(stored?.id)milestone=stored
