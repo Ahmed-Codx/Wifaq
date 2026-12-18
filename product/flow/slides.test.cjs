@@ -39,13 +39,13 @@ const url=pathToFileURL(resolve(__dirname,'../../output/Wifaq-Journey.html')).hr
    await goto(0)
    await page.click('.bar [data-act="slide:3"]')
    await goto(3)
+   await page.click('[data-act="choose:matching"]')
    await page.locator('.sampleAccounts > summary').click()
    const account=width>720?'A':'B'
    const expectedTheme=account==='A'?'heritage':'contemporary'
    await page.click('form[data-form=signin] [data-act="account:'+account+'"]')
    await page.click('form[data-form=signin] button[type=submit]')
    assert.equal(await page.locator('html').getAttribute('data-theme'),expectedTheme)
-   await page.click('[data-act="route:find"]')
    await page.locator('[data-act=sample]').waitFor()
    await page.click('.logo')
    await goto(0)
@@ -55,7 +55,7 @@ const url=pathToFileURL(resolve(__dirname,'../../output/Wifaq-Journey.html')).hr
    await page.click('[data-act=menu]')
    await page.click('[data-act=signout]')
    await goto(3)
-   await page.locator('form[data-form=customSignin]').waitFor()
+   await page.locator('[data-act="choose:engagement"]').waitFor()
    assert.equal(await page.locator('.bar [data-act=resume]').count(),0)
    assert.deepEqual(errors,[])
    console.log('Passed presentation, language switch and resume',width,height)

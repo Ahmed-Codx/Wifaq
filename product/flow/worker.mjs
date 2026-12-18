@@ -1,5 +1,6 @@
 // Write-only feedback and aggregate demo counts. No case or questionnaire API.
 const html = '__WIFAQ_PREVIEW__'
+const processMapHtml = '__WIFAQ_PROCESS_MAP__'
 const cached = {
   'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, no-cache',
   'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer',
@@ -125,8 +126,8 @@ export default {
     if (url.pathname==='/api/feedback') {
       try {return await submitNote(request,env.DB,url)} catch {return respond(503)}
     }
-    if(!['/','/index.html'].includes(url.pathname)) return respond(404)
+    if(!['/','/index.html','/process-map'].includes(url.pathname)) return respond(404)
     if(!['GET','HEAD'].includes(request.method)) return respond(405)
-    return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(html),c=>c.charCodeAt(0)),{headers:cached})
+    return new Response(request.method==='HEAD'?null:Uint8Array.from(atob(url.pathname==='/process-map'?processMapHtml:html),c=>c.charCodeAt(0)),{headers:cached})
   }
 }

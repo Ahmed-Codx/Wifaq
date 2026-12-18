@@ -2,7 +2,7 @@
 const accountIds=['B','A','advisor']
 const adviserAccount=()=>model.account==='advisor'
 const themeFor=id=>id==='advisor'?'premium':id==='A'?'heritage':'contemporary'
-const inStaffView=()=>['cases','advisor'].includes(model.returnTo||model.screen)
+const inStaffView=()=>['cases','advisor','engagement-advisor'].includes(model.returnTo||model.screen)
 const theme=()=>themeFor(inStaffView()?'advisor':model.account||model.preview)
 const accountName=id=>id==='advisor'?t('نورة','Noura'):local(demoName(person(id)))
 const accountRole=id=>id==='advisor'?t('المستشارة الأسرية','Family adviser'):id==='A'?t('مشارك','Male participant'):t('مشاركة','Female participant')
@@ -56,7 +56,7 @@ function pickAccount(id){
 }
 function signIn(displayName){
  if(model.account||!accountIds.includes(model.preview))return
- const id=model.preview
+ const id=model.preview,entry=model.entry
  model=fresh()
  model.account=model.preview=id
  if(adviserAccount()){
@@ -71,12 +71,14 @@ function signIn(displayName){
  model.id=id
  if(typeof displayName==='string'){model.displayName=displayName;model.customIdentity=true}
  countStep('register')
+ if(entry==='engagement'){model.process='engagement';model.route='engagement';return navigate('register')}
+ if(entry==='matching'){model.process='matching';model.route='find';return navigate('intro')}
  navigate('paths')
 }
 function pathScreen(){
  return `<img class="inset choiceImage" src="${art[theme()]}" alt="">
  <div class="eyebrow">${t('أهلًا، ','Welcome, ')}${accountName(model.account)}</div>
- ${heading(t('هل في بالك شخص للزواج؟','Do you have someone in mind?'))}
+ ${heading(t('أي رحلة تناسبك؟','Which journey is right for you?'))}
  ${pathChoices()}`
 }
 function accountVisual(){
@@ -87,6 +89,8 @@ function accountBar(){
  return btn('menu',label,staff()?'headset':'user-round','link userMenu',`aria-haspopup="dialog" aria-label="${label} · ${t('قائمة الحساب','Account menu')}"`)
 }
 function staffRail(){
+ if(current()?.engagement)return `<aside class="rail staffRail"><div class="staffIdentity"><b>${accountName('advisor')}</b><small>${accountRole('advisor')}</small></div><nav>${link('eng-adviser',t('حالة الخِطبة','Engagement case'),'clipboard-list')}${link('eng-participant',t('عرض المشارك','Participant view'),'user-round')}</nav></aside>`
+
  return `<aside class="rail staffRail">
  <div class="staffIdentity"><b>${accountName('advisor')}</b><small>${accountRole('advisor')}</small></div>
  <nav aria-label="${t('مساحة المستشارة','Adviser workspace')}">
@@ -105,9 +109,11 @@ function desk(){
  <button class="caseRow" data-act="advisor"><span class="caseNo"><bdi>${escape(c.id)}</bdi></span>
  <span><b>${c.recommendations[1]?t('حُفظت التوصية','Recommendation saved'):t('مراجعة الاستبيان','Questionnaire review')}</b>
  <small>${t('أرسل الطرفان إجاباتهما','Both participants submitted')} · ${t('للمراجعة بحلول ','Review by ')}${date(c.due)}</small></span>${chevron()}</button>
+ ${btn('demoJump:engagementAdviser',t('عرض حالة خِطبة تجريبية','Open sample engagement case'),'headset','secondary')}
  <div class="quiet">${icon('lock-keyhole',16)}${t('بيانات تجريبية · للمستشارة فقط','Fictional case · Adviser only')}</div>`
 }
 function staffCase(){
  const c=current()
+ if(c.engagement)return engagementAdviser()
  return Advisor.render(c,envFor(c))+(adviserAccount()?goBack('cases',t('حالاتي','My cases')):goBack('tracker',t('العودة إلى المشارك','Back to participant')))
 }

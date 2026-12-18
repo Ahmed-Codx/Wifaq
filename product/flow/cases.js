@@ -136,7 +136,9 @@ function record(c){
  // A reload restores these as distinct objects.
  a.me.name=a.person.name
  a.participants=[a.person,a.partner]
- model.screen='after'
+ model.process='engagement'
+ initializeEngagement(c,'matching')
+ model.screen='engagement'
 }
 function resolution(){
  const cooling=me().state==='cooling', stopped=model.screen==='cooling'

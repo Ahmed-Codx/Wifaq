@@ -1,6 +1,6 @@
 # Wifaq · وِفاق
 
-**Tatweer · Community track · v2.0.0-preview.5**
+**Tatweer · Community track · v2.0.0-preview.6**
 
 [Launch the English demo](https://wifaq-journey.recentmango64.chatgpt.site/#en) · [Launch in Arabic](https://wifaq-journey.recentmango64.chatgpt.site/#ar)
 
@@ -10,7 +10,7 @@ Open [Wifaq-Journey.html](../../output/Wifaq-Journey.html) in a browser after do
 
 ## Try each sign-in
 
-Scroll to the last slide or choose **Sign in**. Enter only a first name or nickname and select male or female. The name stays in this tab and is cleared by sign-out. It is not sent to the server. This is a visitor entry for a fictional prototype and does not authenticate an identity.
+Scroll to the last slide or choose **Sign in**, then select **Looking for a partner** or **We have a partner**. Enter only a first name or nickname and select male or female. The name stays in this tab and is cleared by sign-out. It is not sent to the server. This is a visitor entry for a fictional prototype and does not authenticate an identity.
 
 Open **Demo accounts and adviser** to pick one of three fictional accounts. The design changes as soon as you select a role. Use the simulated UAE PASS button to continue. No password, ID or verification code is requested.
 
@@ -24,17 +24,28 @@ Noura’s standalone workspace has two sample submissions to compare. The partic
 
 ## Presentation shortcuts
 
-After signing in, choose **Demo shortcuts** in the header (**Demo** on phones). Jump to the questionnaire, priorities, matches, conversation approvals, simulated call, adviser workspace, engagement plan, report or final survey. Presentation mode uses a separate sample journey and labels simulated steps. **Return to my journey** restores the previous screen, saved answers and name, including after a reload. An interrupted call resumes paused. Presentation jumps and finishes do not add completion or survey records to the public totals. The original sign-in still counts once per browser.
+After signing in, choose **Demo shortcuts** in the header (**Demo** on phones). Jump to the questionnaire, priorities, matches, conversation approvals, simulated call, adviser workspace, engagement plan, engagement adviser, engagement call, report or final survey. Presentation mode uses a separate sample journey and labels simulated steps. **Return to my journey** restores the previous screen, saved answers and name, including after a reload. An interrupted call resumes paused. Presentation jumps and finishes do not add completion or survey records to the public totals. The original sign-in still counts once per browser.
 
-## Participant walkthrough
+## Two processes
 
-1. Sign in as Maryam or Khalid. Choose **I have someone in mind** to enter a fictional first name or **Help me find someone** to see anonymous matches.
-2. Answer one questionnaire or use sample answers. **Edit priorities** lets you choose up to three essentials. Tap any question mark for a definition. Review, edit and confirm the answers.
-3. Select a match or send a simulated request to the person you named. Choose **Reply as the other person** and accept or decline.
-4. After mutual selection, try one optional conversation before engagement. The example requires both participants’ consent and one parent or guardian’s approval per family. You can also choose **Continue without a session**.
-5. Open **Private adviser view** for a comparison of submitted answers, optional notes, a sample summary and a recommendation. The participants decide independently whether to meet.
-6. After both agree, confirm the family meeting. Record the engagement as the adviser. Choose an exercise using topics from the same questionnaire. A sample report is available if you completed the conversation.
-7. Select **Finish demo**. Tap the Wifaq logo to go home and **Resume** to return to your place.
+[Open the process map](https://wifaq-journey.recentmango64.chatgpt.site/process-map). The build also writes a standalone bilingual map to `output/Wifaq-Process-Map.html`.
+
+Select a journey on the landing page before entering a name and gender.
+
+- **Selecting & matching.** Answer the questionnaire, set priorities, review and submit. Select a fictional match, simulate their acceptance, then try or skip one optional conversation before engagement. This conversation needs both participants’ and both guardians’ approval. Each person decides whether to meet. Record the family meeting and engagement as the adviser.
+- **Engagement directly.** Enter a fictional partner’s first name, complete and submit your questionnaire, then choose **Simulate partner sign-in**. The other example participant reviews and submits their answers separately. There is no matchmaking step. Role switching is a visible simulation in one tab.
+
+Both routes enter the same engagement workspace. Matching participants reuse both submissions without answering again. Direct entrants submit both before the adviser can compare them. A new programme consent covers engagement sessions.
+
+Open the demo adviser view to compare private submissions, topic percentages, agreements and gaps. The adviser sets session topics and a demo appointment. The participant call screen shows both participants, Noura and the active topic. End the session, write a shared recap and add the next session. The plan supports repeated sessions without repeating the questionnaire.
+
+Adviser notes and questionnaire answers remain separate from shared recaps and the final report. The adviser issues a sample opinion, shared reasons and next steps after reviewing completed sessions. Participants can download the shared report and finish the journey to answer the optional visitor survey. Either person can request private support or withdraw.
+
+## Session-count reference
+
+The default draft plan is **six sessions**, using the published extended PREP format as a planning reference. That format has six weekly sessions of 2–2.5 hours. Other studied programmes use different lengths, including four two-hour sessions. These sources do not establish a universal average or minimum for getting to know a partner, and Wifaq is not PREP or an evaluated reproduction of its curriculum.
+
+The demo enforces no speaking-hour minimum. It permits the adviser to review the plan, add sessions and document a closing opinion. Professional curriculum review and local evaluation are needed before adopting a completion requirement. See [Session-reference.md](Session-reference.md) for sources and limits. The source reference is also visible inside the engagement workspace and process map.
 
 ## What works
 
@@ -46,17 +57,17 @@ The two named example participants and 40 more fictional profiles form the initi
 
 Use fictional data only. Identity, approval, invitations, audio, AI notes, role changes and professional opinions are simulations. The demo runs without an account. The standalone download works offline. Role separation here is for demonstration. Anyone using the same tab can switch roles. Session storage, when available, keeps the demo through reloads. A reset clears the journey in this tab. Reports you explicitly download remain on your device.
 
-The person receiving an introduction sees an abbreviated profile and shared themes. Private answers, free text, notes and health information stay out of participant profiles and printable reports. The simulated adviser view compares private submissions. The conversation is optional. Booking and calling are unavailable after a skip or a completed call. The engagement plan uses topic titles only.
+The person receiving an introduction sees an abbreviated profile and shared themes. Private answers, free text, notes and health information stay out of participant profiles and printable reports. The simulated adviser view compares private submissions. The conversation is optional. The optional pre-engagement call can be completed only once. Engagement sessions are a separate, repeatable programme. The shared report contains the selected discussion topics, shared recaps and the opinion written in the demo adviser view. Private questionnaire answers and adviser notes are excluded from its download.
 
 ## Live demo counters
 
-The hosted homepage shows how many browsers signed up for the demo and how many reached the final screen. The first participant sign-in counts as a registration. Opening the adviser workspace does not add a registration. A completion counts after selecting **Finish demo** on the engagement plan. Stopping or withdrawing does not count as completion. The homepage refreshes every 15 seconds while visible and on return.
+The hosted homepage shows how many browsers signed up for the demo and how many reached the final screen. The first participant sign-in counts as a registration. Opening the adviser workspace does not add a registration. A completion counts after selecting **Finish journey and rate Wifaq** on the engagement report. Stopping or withdrawing does not count as completion. The homepage refreshes every 15 seconds while visible and on return.
 
 A random ID and milestone flags stay in browser storage across resets. The website receives only that ID and the milestone for each count. The database stores hashes for duplicate detection. Reloading, repeating a demo or retrying a request with the same ID counts once. Separate devices, cleared storage and shared browsers can affect the totals. The totals measure demo use and cannot verify people, marriages or external testers. The offline file shows local activity only.
 
 ## Visitor ratings
 
-After finishing the engagement plan, visitors can optionally rate their liking of Wifaq and its fit in their community from 1 to 10. The homepage publishes the two averages, an equally weighted overall average and the response count. No ratings is shown as a dash rather than zero. Scores are opinions and do not demonstrate marriage outcomes or tester eligibility.
+After reviewing the engagement report and finishing the journey, visitors can optionally rate their liking of Wifaq and its fit in their community from 1 to 10. The homepage publishes the two averages, an equally weighted overall average and the response count. No ratings is shown as a dash rather than zero. Scores are opinions and do not demonstrate marriage outcomes or tester eligibility.
 
 The survey request contains only the anonymous browser ID and two integer scores. The private database stores a hash and those scores, and the public API returns aggregates. Only browsers with a completion can submit. Repeating a request updates the existing response. Separate devices, shared browsers or cleared storage can affect uniqueness. Questionnaire answers, names and gender are excluded from count and survey payloads. The offline build uses local figures. Browser choice and population are not independently verified.
 
@@ -79,9 +90,9 @@ node product/flow/full.test.cjs
 node product/flow/check.cjs
 node product/flow/feedback.test.mjs --browser
 node product/flow/counts.test.mjs
-node product/flow/live.test.cjs
 node product/flow/survey.test.mjs
 node product/flow/custom.test.cjs
+node product/flow/phase-two.test.cjs
 node product/flow/shortcuts.test.cjs
 ```
 

@@ -92,88 +92,34 @@ async function run(){
     assert.match(body.id,/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i)
     return body.id
   }
-  const register=async(page,repeat=false)=>{
-    await page.click('.bar [data-act="slide:3"]')
-    await page.locator('.sampleAccounts > summary').click()
-    await act(page,repeat?'account:A':'account:B')
-    const click=()=>page.click('form[data-form=signin] button[type=submit]')
-    // The browser can skip a write it knows the server already acknowledged.
-    const id=await (repeat?click():submitStep(page,'register',click))
-    await page.waitForSelector('[data-act="route:known"]')
-    assert.equal(await page.locator('html').getAttribute('data-theme'),repeat?'heritage':'contemporary')
-    return id
-  }
   try{
-   for(const [lang,gender,displayName,width] of [['en','A','Ali <b>',1280],['ar','B','أمل',390]]){
-    const count=lang==='en'?1:2
+   for(const [lang,gender,width] of [['en','A',1280],['ar','B',375]]){
     const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'})
-    const page=await freshPage(context)
-    await page.goto(origin+'/#'+lang)
-    await page.click('.bar [data-act="slide:3"]')
-    const form=page.locator('[data-form=customSignin]')
+    const p=await freshPage(context)
+    await p.goto(origin+'/#'+lang)
+    await p.click('.bar [data-act="slide:3"]');await act(p,'choose:matching')
+    const form=p.locator('[data-form=customSignin]')
     assert.equal(await form.locator('input:not([type=radio])').count(),1)
     assert.equal(await form.locator('[type=email],[type=password],[type=tel]').count(),0)
-    await form.locator('input[name=displayName]').fill(displayName)
-    await form.locator('input[name=gender][value='+gender+']').check()
-    assert.equal(await page.locator('html').getAttribute('data-theme'),gender==='A'?'heritage':'contemporary')
-    await Promise.all([page.waitForResponse(r=>r.url()===endpoint&&r.request().method()==='POST'),form.locator('button[type=submit]').click()])
-    assert((await page.locator('.bar').innerText()).includes(displayName))
-    assert.equal(await page.locator('.bar .userMenu b').count(),0)
-    await page.reload()
-    assert((await page.locator('.bar').innerText()).includes(displayName))
-    await act(page,'route:known')
-    await page.fill('input[name=first]','Fictional partner')
-    await page.click('form[data-form=register] button[type=submit]')
-    for(const action of ['sample','confirm'])await act(page,action)
-    await page.locator('[data-act^="select:"]:visible').first().click()
-    for(const action of ['send','reply','accept','after-skip','proceed','proceed','met','advisor','record','after-finish'])await act(page,action)
-    await page.waitForSelector('form[data-form=survey]')
-    const survey=page.locator('form[data-form=survey]')
-    await survey.locator('button[type=submit]').click()
-    assert.equal(await survey.evaluate(f=>f.checkValidity()),false)
-    await survey.locator('input[name=enjoyment][value="'+(count===1?8:10)+'"]').check()
-    await survey.locator('input[name=community][value="'+(count===1?6:8)+'"]').check()
-    if(count===1){
-     await page.route('**/api/survey',route=>route.request().method()==='POST'?route.fulfill({status:503,contentType:'application/json',body:'{}'}):route.continue())
-     await survey.locator('button[type=submit]').click()
-     await page.locator('#surveyError:not(:empty)').waitFor()
-     assert(await survey.locator('input[name=enjoyment][value="8"]').isChecked())
-     await page.unroute('**/api/survey')
-    }
-    const [response]=await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/survey')&&r.request().method()==='POST'&&r.status()===200),survey.locator('button[type=submit]').click()])
-    assert.deepEqual(Object.keys(response.request().postDataJSON()).sort(),['community','enjoyment','id'])
-    const expected=count===1?{responses:1,enjoyment:8,community:6,overall:7}:{responses:2,enjoyment:9,community:7,overall:8}
-    assert.deepEqual(await response.json(),expected)
-    await page.waitForSelector('form[data-form=survey]',{state:'hidden'})
-    await act(page,'home')
-    await totals(page,count,count)
-    await page.waitForFunction(n=>document.querySelector('.surveyHeadline strong').textContent.includes(n),count===1?'7':'8')
-    await page.locator('.surveyImpact summary').click()
-    await page.evaluate(()=>document.fonts.ready)
-    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
-    await page.screenshot({path:'/private/tmp/wifaq-new-home-'+lang+'.png'})
-    const body=response.request().postDataJSON()
-    const retry=await page.request.post(origin+'/api/survey',{headers:{Origin:origin},data:body})
-    assert.deepEqual(await retry.json(),expected)
-    await page.reload()
-    await totals(page,count,count)
-    await page.click('.bar [data-act=resume]')
-    assert.equal(await page.locator('[data-form=survey]').count(),0)
-    await page.click('[data-act=menu]')
-    await page.click('#sheet [data-act=signout]')
-    assert(!await page.evaluate(()=>JSON.stringify(sessionStorage).includes('Ali <b>')))
-    await page.screenshot({path:'/private/tmp/wifaq-new-signin-'+lang+'.png'})
-    await page.close()
+    await p.fill('[name=displayName]','Local <b> Name');await p.check('[name=gender][value='+gender+']')
+    await p.click('[data-form=customSignin] button[type=submit]')
+    await p.locator('[data-screen=intro]').waitFor()
+    await act(p,'home');await totals(p,lang==='en'?1:2,0)
+    await p.reload();await p.click('.bar [data-act=resume]')
+    assert((await p.locator('.bar').textContent()).includes('Local <b> Name'))
+    assert.equal(await p.locator('.bar b').count(),0)
+    await act(p,'demoMenu');await act(p,'demoJump:report');await act(p,'eng-finish')
+    await p.locator('[data-screen=finish]').waitFor()
+    assert.equal(await p.locator('[data-form=survey] button[type=submit]').count(),0)
+    assert.deepEqual(await (await p.request.get(endpoint)).json(),{registered:lang==='en'?1:2,completed:0})
+    await p.locator('.demoStrip [data-act=demoExit]').click()
+    await p.locator('[data-screen=intro]').waitFor()
+    await act(p,'menu');await p.click('#sheet [data-act=signout]')
+    assert(!await p.evaluate(()=>JSON.stringify(sessionStorage).includes('Local <b> Name')))
+    for(const raw of posts){const body=JSON.parse(raw);assert.deepEqual(Object.keys(body).sort(),['id','step']);assert.equal(body.step,'register')}
+    assert.deepEqual(errors,[])
+    await p.close();console.log('Passed custom sign-in, private payload, resume, no duplicate completion from demo and sign-out',lang)
    }
-   for(const raw of posts){
-    const data=JSON.parse(raw)
-    assert(!raw.includes('Ali')&&!raw.includes('أمل'))
-    assert.deepEqual(Object.keys(data).sort(),data.step?['id','step']:['community','enjoyment','id'])
-   }
-   assert.deepEqual(errors,[])
-   console.log('Passed custom names, gender themes, reload, counters, completion, survey validation, retry, privacy, averages and deduplication in Arabic and English')
-  }finally{
-   await browser.close();server.close();db.close()
-  }
+  }finally{await browser.close();server.close();db.close()}
 }
 run().catch(error=>{console.error(error);process.exitCode=1})

@@ -41,8 +41,8 @@ function answer(q,p){
  const x=p.answers[q.id]
  return x==null?'—':x.other?`<bdi dir="auto">${escape(x.other)}</bdi>`:(Array.isArray(x)?x:[x]).map(n=>escape(options(q)[n])).join(t('، ', ', '))
 }
-const demoName=p=>model.displayName&&p.id===model.id?bi(model.displayName,model.displayName):p.gender==='F'?bi('مريم','Maryam'):bi('خالد','Khalid')
-const partnerName=p=>known()?bi(model.first,model.first):p.id==='A'||p.id==='B'?demoName(p):
+const demoName=p=>model.intake&&p.id===model.intake.partner&&model.first?bi(model.first,model.first):model.displayName&&p.id===(model.intake?.owner||model.id)?bi(model.displayName,model.displayName):p.gender==='F'?bi('مريم','Maryam'):bi('خالد','Khalid')
+const partnerName=p=>model.intake&&p.id===model.intake.owner?demoName(p):model.intake&&p.id===model.intake.partner?bi(model.first,model.first):known()?bi(model.first,model.first):p.id==='A'||p.id==='B'?demoName(p):
  p.gender==='F'?bi('سارة','Sara'):bi('راشد','Rashid')
 const plus=(act,title,ico=next(),more='')=>btn(act,title,ico,'primary trailing',more)
 const link=(act,title,ico='')=>btn(act,title,ico,'link')
@@ -57,7 +57,7 @@ const privacy=()=>t('بعد الإرسال، تقرأ المستشارة الأ�
 const cta=(action,k,label,small)=>`<button class="path" data-act="${action}">${mark(k)}<span><b>${label}</b><small>${small}</small></span>${chevron()}</button>`
 function registration(){
  return `${mark('users-round')}
- ${heading(t('من في بالك؟','Who do you have in mind?'))}
+ ${heading(engagementEntry()?t('تعرّفا أكثر على بعضكما','Get to know each other better'):t('من في بالك؟','Who do you have in mind?'))}
  <form data-form="register" autocomplete="off">
  <label class="field">${t('الاسم الأول للطرف الآخر','Their first name')}<input name="first" required maxlength="32" dir="auto" value="${escape(model.first)}" placeholder="${t('مثال','Example')+' · '+local(demoName(person(other())))}">
  <small>${t('اسم خيالي فقط. لن نرسل دعوة.','Use a fictional name. No invitation will be sent.')}</small></label>
@@ -67,12 +67,12 @@ function registration(){
 }
 function intro(){
  return `<img class="inset" src="${art[theme()]}" alt="">
- ${heading(t('ما الذي يهمّك في الزواج؟','What matters to you in marriage?'),t('استبيان واحد لرحلتك','One questionnaire for the whole journey'))}
+ ${heading(model.intake&&model.id===model.intake.partner?t('استبيان الطرف الآخر · تجريبي','Partner questionnaire · Demo'):t('ما الذي يهمّك في الزواج؟','What matters to you in marriage?'),t('استبيان واحد لرحلتك','One questionnaire for the whole journey'))}
  <div class="metaRow">${chip(t('حتى 52 سؤالًا','Up to 52 questions'),'clipboard-list')+chip(t('نحو 15 دقيقة','About 15 minutes'),'hourglass','peach')}</div>
  ${plus('begin',Object.keys(model.draft).length?t('متابعة الإجابات','Resume questions'):t('ابدأ الأسئلة','Start questions'))}
  ${btn('sample',t('جرّب بإجابات جاهزة','Try with sample answers'),'sparkles','secondary')}
  ${details(t('مَن يطّلع على إجاباتي؟','Who can see my answers?'),`<p>${privacy()} ${t('لا نطلب القبيلة أو الأصل أو المذهب أو اسم العائلة أو الدخل. لا تدخل المعلومات الصحية في حساب التقارب.','We don’t ask for tribe, origin, sect, family name or income. Health answers never affect your match score.')}</p>`)}
- ${goBack(known()?'register':'paths')}`
+ ${model.intake&&model.id===model.intake.partner?'':goBack(known()||engagementEntry()?'register':'paths')}`
 }
 function questionView(){
  const q=qs(), choice=model.draft[q.id], vals=options(q), i=model.i, all=qlist().length

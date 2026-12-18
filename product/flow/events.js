@@ -1,16 +1,24 @@
+function isEngagementPhase(){return engagementEntry()||!!current()?.engagement}
 function steps(){
- return [t('البداية','Your path'),t('الاستبيان','Questionnaire'),t('الأولويات','Priorities'),t('الاختيار','Matching'),t('القرار','Your choice'),t('الخِطبة','Engagement')]
+ return isEngagementPhase()?[t('الشريك','Your partner'),t('الاستبيانان الخاصّان','Private questionnaires'),t('الموافقات','Programme consent'),t('الجلسات','Adviser sessions'),t('التقرير','Shared report'),t('التقييم','Survey')]:[t('البداية','Your path'),t('الاستبيان','Questionnaire'),t('الأولويات','Priorities'),t('الاختيار','Matching'),t('القرار','Your choice'),t('الخِطبة','Engagement')]
 }
-const group=()=>({
- paths:0,register:0,intro:1,question:1,priorities:2,review:2,matches:3,named:3,waiting:3,reply:3,declined:3,
- tracker:4,cases:4,advisor:4,session:4,cooling:4,after:5,finish:5
-})[model.screen]
+const group=()=>{
+ if(isEngagementPhase()){
+  if(model.screen==='finish')return 5
+  if(['register','paths'].includes(model.screen))return 0
+  if(['intro','question','priorities','review','partner-intake'].includes(model.screen))return 1
+  const e=current()?.engagement
+  if(e?.report)return 4
+  return e&&engagementApproved(e)?3:2
+ }
+ return ({paths:0,register:0,intro:1,question:1,priorities:2,review:2,matches:3,named:3,waiting:3,reply:3,declined:3,tracker:4,cases:4,advisor:4,session:4,cooling:4,after:5,finish:5})[model.screen]
+}
 function rail(){
  if(staff())return staffRail()
  const n=group()
- return `<aside class="rail"><h2 class="phase">${t('المرحلة','Phase')} 0${n===5?2:1} · ${pageLabels()[n===5?2:1]}</h2><ol>${steps().map((title,i)=>`<li ${i===n?'aria-current="step"':i<n?'class="done"':''}><span>${i<n?icon('check',16):i+1}</span><b>${title}</b></li>`).join('')}</ol></aside>`
+ return `<aside class="rail"><h2 class="phase">${t('المرحلة','Phase')} 0${isEngagementPhase()?2:1} · ${pageLabels()[isEngagementPhase()?2:1]}</h2><ol>${steps().map((title,i)=>`<li ${i===n?'aria-current="step"':i<n?'class="done"':''}><span>${i<n?icon('check',16):i+1}</span><b>${title}</b></li>`).join('')}</ol></aside>`
 }
-const staff=()=>['advisor','cases'].includes(model.screen)
+const staff=()=>['advisor','cases','engagement-advisor'].includes(model.screen)
 function side(){
  const c=current()
  if(staff())return ''
@@ -26,6 +34,9 @@ function side(){
 function render(){
  switch(model.screen){
   case 'paths':return pathScreen()
+  case 'partner-intake':return intakePartner()
+  case 'engagement':return engagementView()
+  case 'engagement-advisor':return engagementAdviser()
   case 'register':return registration()
   case 'intro':return intro()
   case 'question':return questionView()
@@ -115,12 +126,14 @@ function baseline(){
  p.priorities={...model.priorities}
  p.updatedAt=now()
  p.version=(p.version||0)+1
+ if(engagementEntry())return directSubmit()
  model.saved=false
  navigate(known()?'named':'matches')
 }
 function run(action,data={}){
  if(action==='close')return sheet.close()
- if(adviserAccount()&&!['menu','signout','reset','home','restart','resume','up','down','slide','lang','how','privacy','cases','advisor','adv-summary','adv-recommend','demoMenu','demoJump','demoExit'].includes(action.split(':')[0]))return
+ if(action.startsWith('eng-')){if(sheet.open)sheet.close();return engagementHandle(action,data)}
+ if(adviserAccount()&&!['menu','signout','reset','home','restart','resume','up','down','slide','lang','how','privacy','cases','advisor','adv-summary','adv-recommend','demoMenu','demoJump','demoExit','processMap'].includes(action.split(':')[0]))return
  if(action==='lang'){
   const inputs=[...document.querySelectorAll('main input,main textarea,main select')].map(e=>[e.value,e.checked])
   const expanded=[...document.querySelectorAll('main details')].map(e=>e.open)
@@ -155,7 +168,7 @@ function run(action,data={}){
   }
   return show()
  }
- if(action.startsWith('adv-')&&model.screen==='advisor'){
+ if(action.startsWith('adv-')&&['advisor','engagement-advisor'].includes(model.screen)){
   const c=current()
   const result=Advisor.handle(c,envFor(c),action,data)
   if(result)return navigate(adviserAccount()?'cases':result)
@@ -167,12 +180,17 @@ function run(action,data={}){
  const p=me(),c=current(),db=model.db
  if(sheet.open)sheet.close()
  switch(key){
+ case 'processMap':return popup(t('خريطة وِفاق','Wifaq process map'),processMap())
+ case 'choose':if(['matching','engagement'].includes(arg)){model.entry=arg;show();goSlide(3,true)}return
+ case 'changeEntry':delete model.entry;show();return goSlide(3,true)
+ case 'partnerBegin':return partnerBegin()
  case 'demoMenu':return demoMenu()
  case 'demoJump':return demoJump(arg)
  case 'demoExit':return demoExit()
  case 'home':
   if(model.screen==='start')return goSlide(0)
   if(model.after?.inCall)model.after.booking.paused=true
+  const es=current()?.engagement&&activeEngagement(current().engagement);if(es?.status==='live')es.paused=true
   model.returnTo=model.screen
   return navigate('start')
  case 'resume':{
@@ -189,7 +207,7 @@ function run(action,data={}){
  case 'helpPriority':return priorityHelp(arg)
  case 'how':
   return popup(t('رحلتك مع وِفاق','Your journey with Wifaq'),
-   `<div class="stack">${[t('استبيان واحد ثم اختيار متبادل.','One questionnaire, then mutual selection.'),t('جلسة اختيارية قبل الخِطبة بموافقتكما وموافقة وليّ أمر من كل أسرة.','One optional call before engagement needs both people’s consent and one guardian’s approval per family.'),t('بعد لقاء الأسرتين وتسجيل الخِطبة، تبدأ تمارينكما.','Meet the families, record the engagement and start your plan.')].map((x,i)=>`<div class="line"><span><b>${i+1}</b>${x}</span></div>`).join('')}</div>
+   `<div class="stack">${[t('استبيان واحد ثم اختيار متبادل.','One questionnaire, then mutual selection.'),t('جلسة اختيارية قبل الخِطبة بموافقتكما وموافقة وليّ أمر من كل أسرة.','One optional call before engagement needs both people’s consent and one guardian’s approval per family.'),t('من لديه شريك يدخل مباشرة لجلسات الخِطبة. يعيد القادم من الترشيحات استخدام استبيانه.','People with a partner enter engagement preparation directly. Matching participants reuse their submissions.')].map((x,i)=>`<div class="line"><span><b>${i+1}</b>${x}</span></div>`).join('')}</div>
    ${btn('close',t('فهمت','Got it'),'check')}`)
  case 'privacy':
   return popup(t('الخصوصية','Privacy'),`<p>${privacy()}</p>
@@ -199,7 +217,7 @@ function run(action,data={}){
   const id=staff()?'advisor':model.account
   return popup(accountName(id),`<p>${accountRole(id)} · ${sample()}</p>
   ${model.screen==='tracker'?btn('cases',t('لوحة المستشارة','Adviser console'),'headset','secondary'):''}
-  ${link('how',t('كيف يعمل وِفاق؟','How it works'),'circle-help')+link('privacy',t('الخصوصية','Privacy'),'shield-check')}
+  ${link('processMap',t('خريطة الرحلتين','See both journeys'),'list')+link('how',t('كيف يعمل وِفاق؟','How it works'),'circle-help')+link('privacy',t('الخصوصية','Privacy'),'shield-check')}
   ${btn('reset',t('تغيير الحساب','Switch demo account'),'refresh-cw','secondary')}
   ${btn('signout',t('تسجيل الخروج','Sign out'),'log-out')}
   <small>${t('تغيير الحساب أو الخروج يمسح هذه التجربة.','Switching or signing out clears this demo.')}</small>`)
@@ -214,12 +232,13 @@ function run(action,data={}){
   return goSlide(3,true)
  case 'paths':return navigate('paths')
  case 'route':
-  if(!['A','B'].includes(model.account)||!['known','find'].includes(arg))return
-  model.route=arg
-  return navigate(known()?'register':'intro')
+  if(!['A','B'].includes(model.account)||!['known','find','engagement'].includes(arg))return
+  model.route=arg;model.process=arg==='engagement'?'engagement':'matching'
+  return navigate(known()||engagementEntry()?'register':'intro')
  case 'register':
-  if(!known()||!(data.first??model.first).trim())return say(t('أدخل اسمًا أولًا خياليًا.','Enter a fictional first name.'))
+  if(!(known()||engagementEntry())||!(data.first??model.first).trim())return say(t('أدخل اسمًا أولًا خياليًا.','Enter a fictional first name.'))
   model.first=(data.first||'').trim().slice(0,32)
+  if(engagementEntry())model.intake={owner:model.id,partner:other(),submitted:{}}
   return navigate('intro')
  case 'begin':model.editing=false;model.i=Math.max(0,qlist().findIndex(q=>model.draft[q.id]==null));return navigate('question')
  case 'sample':return fill(true)
@@ -339,6 +358,7 @@ function tick(){
  }
  if(p.state==='cooling'&&p.coolingUntil<=now()){Matching.tick(model.db,now());show()}
  if(model.screen==='session')After.tick(model.after)
+ engagementTick()
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')

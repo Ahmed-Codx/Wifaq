@@ -30,7 +30,7 @@ function feedbackContext(){
     if(Object.hasOwn(pages,page))return [screen+'-'+page,pages[page]]
   }
   const names={
-    paths:t('بداية الرحلة','Choose a path'),register:t('الاسم الأول','First name'),
+    'partner-intake':t('استبيان الطرف الآخر','Partner intake'),engagement:t('جلسات الخِطبة','Engagement sessions'),'engagement-advisor':t('المستشارة · الخِطبة','Adviser · Engagement'),paths:t('بداية الرحلة','Choose a path'),register:t('الاسم الأول','First name'),
     intro:t('بداية الاستبيان','Questionnaire introduction'),priorities:t('الأولويات','Priorities'),
     review:t('مراجعة الإجابات','Review answers'),matches:t('الترشيحات','Introductions'),
     named:t('طلب تعارف','Introduction request'),waiting:t('انتظار الرد','Waiting for a reply'),

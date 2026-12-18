@@ -47,7 +47,7 @@ function finishScreen(){
  <p id="surveyError" role="status">${model.surveyError?escape(model.surveyError):''}</p>
  </form>`}
  ${btn('home',t('العودة للرئيسية','Back to home'),'home',thanks?'primary':'secondary')}
- ${!model.after?.closed?goBack('after',t('العودة لخطّتي','Back to my plan')):''}`
+ ${!model.after?.closed?goBack(current()?.engagement?'engagement':'after',t('العودة لخطّتي','Back to my plan')):''}`
 }
 async function submitSurvey(data){
  if(model.presenting||surveyBusy||model.screen!=='finish'||!milestone.complete||model.after?.closed)return

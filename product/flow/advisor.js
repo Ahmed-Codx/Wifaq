@@ -1,7 +1,7 @@
 // Only render inside an assigned, active demonstration case. No network or microphone access.
 globalThis.Advisor = (() => {
   const side = id => id==='a'?t('الطرف الأول','First participant'):t('الطرف الثاني','Second participant')
-  const joint = c => c.sessions?.find(s => s.id==='joint' && s.completedAt!=null)
+  const joint = c => c.engagement?c.engagement.sessions.filter(s=>s.status==='completed').at(-1):c.sessions?.find(s => s.id==='joint' && s.completedAt!=null)
   const row = (title,text) => `<div><b>${title}</b><p>${text}</p></div>`
   const fold = (title,content,open=false) => `<details${open?' open':''}><summary>${title}</summary><div class="stack">${content}</div></details>`
   const labels = (keys,env) => keys.length ? keys.map(env.topic).join(t('، ', ', ')) : t('لا يوجد','None')
@@ -117,7 +117,7 @@ globalThis.Advisor = (() => {
   }
 
   function handle(c,env,action,data) {
-    if (c.khutbaAt!=null || c.stage==='closed') return null
+    if ((!c.engagement&&c.khutbaAt!=null) || c.stage==='closed') return null
     if (action==='adv-summary') {
       const session=joint(c)
       const notes=String(data['note-joint'] || '').trim().slice(0,700)

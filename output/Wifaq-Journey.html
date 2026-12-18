@@ -1078,6 +1078,56 @@ html[data-theme=heritage] .call .guests>div{background:transparent;color:var(--p
   html:is([data-theme=heritage],[data-theme=premium]) :focus-visible{outline-color:Highlight}
   html:is([data-theme=heritage],[data-theme=premium]) :is(.pills [aria-pressed=true],.rail [aria-current] span,.answerPick[aria-current],.deckDots [aria-current] i){outline:2px solid Highlight}
 }
+
+.engNext,.engPlan,.engReport,.engFocus{border:1px solid var(--line);border-radius:var(--radius);padding:21px;display:grid;gap:14px;min-width:0}
+.engNext{background:var(--paper)}
+.engTopics{display:flex;flex-wrap:wrap;gap:12px}
+.engTopics>span{display:flex;align-items:center;gap:8px;border-radius:var(--control,12px);background:var(--hint);color:var(--deep);padding:9px 12px}
+.engTopics small{font-size:.79rem}
+.engControls{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:16px}
+.engControls .link{font-size:.9rem}
+.engHistory{padding-block:14px;border-bottom:1px solid var(--line);display:grid;gap:11px}
+.engHistory p,.engReport p{white-space:pre-wrap}
+.engHistory form{margin-top:10px}
+.engFocus{background:var(--hint)}
+.engFocus h2{color:var(--deep);font-size:1.7rem}
+.engFocus p{font-size:1.13rem}
+.engGuests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px}
+.engGuests>div{flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center;padding:17px 8px}
+.engGuests strong{font-size:.93rem;word-break:break-word}
+.engGuests small{font-size:.77rem}
+.engGuests>div:last-child{background:var(--peach)}
+#engTimer{font-variant-numeric:tabular-nums;font-size:1.6rem;color:var(--deep)}
+.engPlanSummary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.engReport small{font-size:.85rem}
+.referenceCard{border-inline-start:3px solid var(--rust);padding:10px 14px;background:var(--paper)}
+.referenceCard>p{font-size:.9rem;margin-top:7px}
+.referenceCard summary{font-size:.88rem}
+.processMap{display:grid;gap:20px}
+.mapGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mapLane{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--surface,white)}
+.mapLane h2{font-size:1.2rem;color:var(--deep);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.mapLane ol{list-style:none;counter-reset:mapStep;display:grid;gap:11px;margin-top:16px}
+.mapLane li{position:relative;padding:12px 13px;padding-inline-start:42px;background:var(--paper);border:1px solid var(--line);border-radius:var(--control,12px);font-size:.94rem;counter-increment:mapStep}
+.mapLane li:before{content:counter(mapStep);position:absolute;inset-inline-start:14px;top:13px;color:var(--rust);font-variant-numeric:tabular-nums;font-weight:650}
+.mapShared{background:var(--hint)}
+.mapShared ol{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.mapShared li:last-child{grid-column:1/-1}
+.mapReuse{padding-inline-start:16px;border-inline-start:3px solid var(--pine);font-size:.93rem}
+#sheet:has(.processMap){width:min(920px,94vw)}
+[data-screen=engagement-advisor] .engPlan .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:720px){
+ .engNext,.engPlan,.engReport,.engFocus{padding:16px;gap:12px}
+ .engTopics{gap:7px}.engTopics>span{padding:8px;font-size:.88rem}.engTopics small{font-size:.73rem}
+ .engGuests{gap:6px}.engGuests>div{padding:14px 4px}.engGuests strong{font-size:.82rem}
+ .engGuests>div:last-child strong{font-size:.9rem}.engGuests b{width:38px;height:38px;font-size:1.2rem}
+ .engFocus h2{font-size:1.45rem}.engFocus p{font-size:1rem}
+ .mapGrid,.mapShared ol{grid-template-columns:1fr}
+ .mapLane{padding:15px}.mapLane li{font-size:.89rem}
+ [data-screen=engagement-advisor] .engPlan .stack{grid-template-columns:1fr}
+}
+
+.engCallControls .btn{flex:1;min-height:52px;border-radius:var(--control,14px);flex-direction:row}
 </style></head><body>
 <a href="#main" class="skip"></a><header id="top"></header>
 <main id="main" tabindex="-1"></main>
@@ -2763,7 +2813,7 @@ globalThis.Matching = (() => {
 // Only render inside an assigned, active demonstration case. No network or microphone access.
 globalThis.Advisor = (() => {
   const side = id => id==='a'?t('الطرف الأول','First participant'):t('الطرف الثاني','Second participant')
-  const joint = c => c.sessions?.find(s => s.id==='joint' && s.completedAt!=null)
+  const joint = c => c.engagement?c.engagement.sessions.filter(s=>s.status==='completed').at(-1):c.sessions?.find(s => s.id==='joint' && s.completedAt!=null)
   const row = (title,text) => `<div><b>${title}</b><p>${text}</p></div>`
   const fold = (title,content,open=false) => `<details${open?' open':''}><summary>${title}</summary><div class="stack">${content}</div></details>`
   const labels = (keys,env) => keys.length ? keys.map(env.topic).join(t('، ', ', ')) : t('لا يوجد','None')
@@ -2879,7 +2929,7 @@ globalThis.Advisor = (() => {
   }
 
   function handle(c,env,action,data) {
-    if (c.khutbaAt!=null || c.stage==='closed') return null
+    if ((!c.engagement&&c.khutbaAt!=null) || c.stage==='closed') return null
     if (action==='adv-summary') {
       const session=joint(c)
       const notes=String(data['note-joint'] || '').trim().slice(0,700)
@@ -3326,8 +3376,8 @@ function answer(q,p){
  const x=p.answers[q.id]
  return x==null?'—':x.other?`<bdi dir="auto">${escape(x.other)}</bdi>`:(Array.isArray(x)?x:[x]).map(n=>escape(options(q)[n])).join(t('، ', ', '))
 }
-const demoName=p=>model.displayName&&p.id===model.id?bi(model.displayName,model.displayName):p.gender==='F'?bi('مريم','Maryam'):bi('خالد','Khalid')
-const partnerName=p=>known()?bi(model.first,model.first):p.id==='A'||p.id==='B'?demoName(p):
+const demoName=p=>model.intake&&p.id===model.intake.partner&&model.first?bi(model.first,model.first):model.displayName&&p.id===(model.intake?.owner||model.id)?bi(model.displayName,model.displayName):p.gender==='F'?bi('مريم','Maryam'):bi('خالد','Khalid')
+const partnerName=p=>model.intake&&p.id===model.intake.owner?demoName(p):model.intake&&p.id===model.intake.partner?bi(model.first,model.first):known()?bi(model.first,model.first):p.id==='A'||p.id==='B'?demoName(p):
  p.gender==='F'?bi('سارة','Sara'):bi('راشد','Rashid')
 const plus=(act,title,ico=next(),more='')=>btn(act,title,ico,'primary trailing',more)
 const link=(act,title,ico='')=>btn(act,title,ico,'link')
@@ -3342,7 +3392,7 @@ const privacy=()=>t('بعد الإرسال، تقرأ المستشارة الأ�
 const cta=(action,k,label,small)=>`<button class="path" data-act="${action}">${mark(k)}<span><b>${label}</b><small>${small}</small></span>${chevron()}</button>`
 function registration(){
  return `${mark('users-round')}
- ${heading(t('من في بالك؟','Who do you have in mind?'))}
+ ${heading(engagementEntry()?t('تعرّفا أكثر على بعضكما','Get to know each other better'):t('من في بالك؟','Who do you have in mind?'))}
  <form data-form="register" autocomplete="off">
  <label class="field">${t('الاسم الأول للطرف الآخر','Their first name')}<input name="first" required maxlength="32" dir="auto" value="${escape(model.first)}" placeholder="${t('مثال','Example')+' · '+local(demoName(person(other())))}">
  <small>${t('اسم خيالي فقط. لن نرسل دعوة.','Use a fictional name. No invitation will be sent.')}</small></label>
@@ -3352,12 +3402,12 @@ function registration(){
 }
 function intro(){
  return `<img class="inset" src="${art[theme()]}" alt="">
- ${heading(t('ما الذي يهمّك في الزواج؟','What matters to you in marriage?'),t('استبيان واحد لرحلتك','One questionnaire for the whole journey'))}
+ ${heading(model.intake&&model.id===model.intake.partner?t('استبيان الطرف الآخر · تجريبي','Partner questionnaire · Demo'):t('ما الذي يهمّك في الزواج؟','What matters to you in marriage?'),t('استبيان واحد لرحلتك','One questionnaire for the whole journey'))}
  <div class="metaRow">${chip(t('حتى 52 سؤالًا','Up to 52 questions'),'clipboard-list')+chip(t('نحو 15 دقيقة','About 15 minutes'),'hourglass','peach')}</div>
  ${plus('begin',Object.keys(model.draft).length?t('متابعة الإجابات','Resume questions'):t('ابدأ الأسئلة','Start questions'))}
  ${btn('sample',t('جرّب بإجابات جاهزة','Try with sample answers'),'sparkles','secondary')}
  ${details(t('مَن يطّلع على إجاباتي؟','Who can see my answers?'),`<p>${privacy()} ${t('لا نطلب القبيلة أو الأصل أو المذهب أو اسم العائلة أو الدخل. لا تدخل المعلومات الصحية في حساب التقارب.','We don’t ask for tribe, origin, sect, family name or income. Health answers never affect your match score.')}</p>`)}
- ${goBack(known()?'register':'paths')}`
+ ${model.intake&&model.id===model.intake.partner?'':goBack(known()||engagementEntry()?'register':'paths')}`
 }
 function questionView(){
  const q=qs(), choice=model.draft[q.id], vals=options(q), i=model.i, all=qlist().length
@@ -3445,7 +3495,7 @@ function review(){
 const accountIds=['B','A','advisor']
 const adviserAccount=()=>model.account==='advisor'
 const themeFor=id=>id==='advisor'?'premium':id==='A'?'heritage':'contemporary'
-const inStaffView=()=>['cases','advisor'].includes(model.returnTo||model.screen)
+const inStaffView=()=>['cases','advisor','engagement-advisor'].includes(model.returnTo||model.screen)
 const theme=()=>themeFor(inStaffView()?'advisor':model.account||model.preview)
 const accountName=id=>id==='advisor'?t('نورة','Noura'):local(demoName(person(id)))
 const accountRole=id=>id==='advisor'?t('المستشارة الأسرية','Family adviser'):id==='A'?t('مشارك','Male participant'):t('مشاركة','Female participant')
@@ -3499,7 +3549,7 @@ function pickAccount(id){
 }
 function signIn(displayName){
  if(model.account||!accountIds.includes(model.preview))return
- const id=model.preview
+ const id=model.preview,entry=model.entry
  model=fresh()
  model.account=model.preview=id
  if(adviserAccount()){
@@ -3514,12 +3564,14 @@ function signIn(displayName){
  model.id=id
  if(typeof displayName==='string'){model.displayName=displayName;model.customIdentity=true}
  countStep('register')
+ if(entry==='engagement'){model.process='engagement';model.route='engagement';return navigate('register')}
+ if(entry==='matching'){model.process='matching';model.route='find';return navigate('intro')}
  navigate('paths')
 }
 function pathScreen(){
  return `<img class="inset choiceImage" src="${art[theme()]}" alt="">
  <div class="eyebrow">${t('أهلًا، ','Welcome, ')}${accountName(model.account)}</div>
- ${heading(t('هل في بالك شخص للزواج؟','Do you have someone in mind?'))}
+ ${heading(t('أي رحلة تناسبك؟','Which journey is right for you?'))}
  ${pathChoices()}`
 }
 function accountVisual(){
@@ -3530,6 +3582,8 @@ function accountBar(){
  return btn('menu',label,staff()?'headset':'user-round','link userMenu',`aria-haspopup="dialog" aria-label="${label} · ${t('قائمة الحساب','Account menu')}"`)
 }
 function staffRail(){
+ if(current()?.engagement)return `<aside class="rail staffRail"><div class="staffIdentity"><b>${accountName('advisor')}</b><small>${accountRole('advisor')}</small></div><nav>${link('eng-adviser',t('حالة الخِطبة','Engagement case'),'clipboard-list')}${link('eng-participant',t('عرض المشارك','Participant view'),'user-round')}</nav></aside>`
+
  return `<aside class="rail staffRail">
  <div class="staffIdentity"><b>${accountName('advisor')}</b><small>${accountRole('advisor')}</small></div>
  <nav aria-label="${t('مساحة المستشارة','Adviser workspace')}">
@@ -3548,15 +3602,17 @@ function desk(){
  <button class="caseRow" data-act="advisor"><span class="caseNo"><bdi>${escape(c.id)}</bdi></span>
  <span><b>${c.recommendations[1]?t('حُفظت التوصية','Recommendation saved'):t('مراجعة الاستبيان','Questionnaire review')}</b>
  <small>${t('أرسل الطرفان إجاباتهما','Both participants submitted')} · ${t('للمراجعة بحلول ','Review by ')}${date(c.due)}</small></span>${chevron()}</button>
+ ${btn('demoJump:engagementAdviser',t('عرض حالة خِطبة تجريبية','Open sample engagement case'),'headset','secondary')}
  <div class="quiet">${icon('lock-keyhole',16)}${t('بيانات تجريبية · للمستشارة فقط','Fictional case · Adviser only')}</div>`
 }
 function staffCase(){
  const c=current()
+ if(c.engagement)return engagementAdviser()
  return Advisor.render(c,envFor(c))+(adviserAccount()?goBack('cases',t('حالاتي','My cases')):goBack('tracker',t('العودة إلى المشارك','Back to participant')))
 }
 ;
 // Home is a four-scene presentation. Starting or resuming the demo is always one tap away.
-const pageLabels=()=>[t('وِفاق','Wifaq'),t('ما قبل الخِطبة','Before engagement'),t('الخِطبة','Engagement'),t('جرّب وِفاق','Try Wifaq')]
+const pageLabels=()=>[t('وِفاق','Wifaq'),t('الاختيار والتوافق','Selecting & matching'),t('الخِطبة','Engagement'),t('جرّب وِفاق','Try Wifaq')]
 // Count a browser once across reloads and repeat demos. No case or profile IDs are used.
 const onlineDemo=/^https?:$/.test(location.protocol)
 const progressKey='wifaq-demo-milestones-v1'
@@ -3650,28 +3706,30 @@ function chapter(n,title,body,visual,extra){
  ${extra||''}</div>${visual}</div></section>`
 }
 function pathChoices(){
+ const action=model.account?'route:':'choose:'
  return `<div class="paths">
- ${cta('route:known','users-round',t('لديّ شخص في بالي','I have someone in mind'),t('ابدأ بالاسم الأوّل','Start with their first name'))}
- ${cta('route:find','sparkles',t('ساعدني في إيجاد شريك','Help me find someone'),t('ترشيحات حسب أولوياتك','See matches for your priorities'))}
- </div><div class="quiet">${icon('shield-check',18)}${t('للتجربة فقط · استخدم بيانات خيالية','Demo only · Use fictional information')}</div>`
+ ${cta(action+(model.account?'find':'matching'),'search',t('أبحث عن شريك','I’m looking for a partner'),t('المرحلة الأولى · الاختيار والتوافق','Phase one · Selecting & matching'))}
+ ${cta(action+'engagement','users-round',t('لدينا شريك ونريد التعارف أكثر','We have a partner and want to know each other better'),t('المرحلة الثانية · الخِطبة والجلسات','Phase two · Engagement & adviser sessions'))}
+ </div>${link('processMap',t('خريطة الرحلتين','See both journeys'),'list')}
+ <div class="quiet">${icon('shield-check',18)}${t('تجربة ببيانات خيالية','Prototype · Use fictional information')}</div>`
 }
 function start(){
  const resume=!!model.returnTo
  const scenes=[
   chapter(0,t('كلّ تفاهم <br><em>يبدأ بحوار</em>','Understanding <br><em>starts with a talk.</em>'),
    t('من اختيار شريك الحياة إلى الخِطبة، استبيان واحد يرافقكما.','One questionnaire, from choosing a partner to planning your life together.'),
-   storyVisual('majlis'),impact()+storyHint(1)),
+   storyVisual('majlis'),impact()+link('processMap',t('خريطة الرحلتين','See both journeys'),'list')+storyHint(1)),
   chapter(1,t('من يناسبك؟','Who feels right for you?'),
     t('بعد الاختيار المتبادل، لكما جلسة اختيارية واحدة بموافقتكما وموافقة أحد الوالدين أو وليّ الأمر من كل أسرة.','Once you choose each other, you can have one optional call. You both need to agree, along with a parent or guardian on each side.'),
     storyVisual('heritage','sceneLandscape'),
     `<div class="chapterSteps">${[['clipboard-list',t('أولوياتك','Your priorities')],['settings-2',t('ترشيحات تناسبك','Personalised matches')],['users-round',t('اختيار متبادل','Mutual choice')]].map(([k,text])=>`<span>${icon(k,22)}${text}</span>`).join('')}</div>`),
   chapter(2,t('خطّطا معًا <br><em>لما بعد الخِطبة</em>','A shared plan<br><em>for married life.</em>'),
-   t('بعد لقاء الأسرتين وتسجيل الخِطبة، اختارا تمارين تناسبكما من الاستبيان نفسه.','After your families meet, record your engagement and choose exercises based on your answers.'),
+   t('تابعا جلسات مع المستشارة بمواضيع مشتركة وتقرير، بالاستبيان نفسه دون إعادته.','Continue with adviser sessions, shared discussion topics and a report, using the same submitted answers.'),
    storyVisual('contemporary','sceneCouple'),
    `<div class="quiet">${icon('lock-keyhole',18)}${t('تبقى إجاباتكما خاصة','Your answers stay private')}</div>`),
-  chapter(3,resume?t('أكمل رحلتك','Pick up where you left off'):t('تسجيل الدخول إلى وِفاق','Sign in to Wifaq'),'',
+  chapter(3,resume?t('أكمل رحلتك','Pick up where you left off'):(!model.account&&!model.entry?t('اختر رحلتك','Choose your journey'):t('تسجيل الدخول إلى وِفاق','Sign in to Wifaq')),'',
    resume?storyVisual(theme(),'sceneLandscape'):accountVisual(),
-   resume?`<div class="paths">${btn('resume',adviserAccount()?t('حالاتي','My cases'):t('متابعة رحلتي','Resume my journey'),'play')+btn('restart',t('بدء تجربة جديدة','Start a new demo'),'refresh-cw','secondary')}</div>`:signin())
+   resume?`<div class="paths">${btn('resume',adviserAccount()?t('حالاتي','My cases'):t('متابعة رحلتي','Resume my journey'),'play')+btn('restart',t('بدء تجربة جديدة','Start a new demo'),'refresh-cw','secondary')}</div>`:model.entry?signin()+link('changeEntry',t('تغيير الرحلة','Change journey')):pathChoices())
  ]
  return `<div id="slides" tabindex="0" aria-label="${t('عرض وِفاق','Wifaq presentation')}">${scenes.join('')}</div>
  <div class="deckFoot"><div class="wrap deckRow"><div class="deckNow"><bdi id="slideCount"></bdi><span id="slideTitle"></span></div>
@@ -3808,7 +3866,7 @@ function finishScreen(){
  <p id="surveyError" role="status">${model.surveyError?escape(model.surveyError):''}</p>
  </form>`}
  ${btn('home',t('العودة للرئيسية','Back to home'),'home',thanks?'primary':'secondary')}
- ${!model.after?.closed?goBack('after',t('العودة لخطّتي','Back to my plan')):''}`
+ ${!model.after?.closed?goBack(current()?.engagement?'engagement':'after',t('العودة لخطّتي','Back to my plan')):''}`
 }
 async function submitSurvey(data){
  if(model.presenting||surveyBusy||model.screen!=='finish'||!milestone.complete||model.after?.closed)return
@@ -3974,7 +4032,9 @@ function record(c){
  // A reload restores these as distinct objects.
  a.me.name=a.person.name
  a.participants=[a.person,a.partner]
- model.screen='after'
+ model.process='engagement'
+ initializeEngagement(c,'matching')
+ model.screen='engagement'
 }
 function resolution(){
  const cooling=me().state==='cooling', stopped=model.screen==='cooling'
@@ -3982,6 +4042,236 @@ function resolution(){
  ${heading(cooling?t('انتهت الحالة','Case closed'):stopped?t('يمكنك البدء من جديد','You can start again'):model.expired?t('انتهت مهلة الطلب','Request expired'):t('لم يكتمل الطلب','Introduction declined'))}
  ${cooling?`<p>${t('يمكنك المتابعة من','You can continue on')} ${date(me().coolingUntil)}</p>${plus('wait7',t('محاكاة مرور سبعة أيام','Simulate seven days'))}`:plus('returnSet',t('العودة إلى الترشيحات','Return to introductions'))}
  ${known()&&!cooling?link('anotherName',t('إدخال اسم آخر','Enter another name'),'pencil'):''}`
+}
+;
+// Phase two reuses submitted answers. The current prototype simulates the other people and audio.
+function engagementEntry(){return model.process==='engagement'}
+function intakePartner(){
+ return `${chip(t('أُرسلت إجابتك','Your answers are submitted'),'check','sage')}
+ ${heading(t('دور الطرف الآخر','Your partner’s turn'))}
+ <p>${t('يجيب كل طرف على انفراد، ويراجع ثم يرسل إجاباته.','Each person answers privately, then reviews and submits.')}</p>
+ ${btn('partnerBegin',t('محاكاة دخول الطرف الآخر','Simulate partner sign-in'),'user-round')}
+ <small>${t('تبديل أدوار تجريبي في هذا التبويب. لا تُرسل دعوة حقيقية.','Demo role switch in this tab. No real invitation is sent.')}</small>`
+}
+function directSubmit(){
+ const i=model.intake,p=me()
+ i.submitted[p.id]=true
+ if(p.id===i.owner)return navigate('partner-intake')
+ model.id=model.account=model.preview=i.owner
+ model.draft=structuredClone(person(i.owner).answers)
+ model.priorities={...person(i.owner).priorities}
+ const request=Matching.select(model.db,questions,i.owner,i.partner,true,now())
+ const c=Matching.respond(model.db,i.partner,true,now())
+ Object.assign(c,{sessions:[],recommendations:{},decisions:{},stages:{}})
+ model.intake.done=true
+ initializeEngagement(c,'direct')
+ navigate('engagement')
+}
+function partnerBegin(){
+ if(!model.intake?.submitted[model.intake.owner])return
+ model.id=model.account=model.preview=model.intake.partner
+ model.draft={};model.priorities={};model.i=0;model.editing=false
+ navigate('intro')
+}
+function initializeEngagement(c,source='matching'){
+ if(c.engagement)return c.engagement
+ const r=envFor(c).match
+ const sorted=Object.keys(r.topics).sort((a,b)=>r.topics[b]-r.topics[a])
+ const topics=[...new Set([sorted[0],...r.discuss].filter(Boolean))].slice(0,3)
+ c.engagement={source,referenceSessions:6,plannedSessions:6,approvals:{},sessions:[],report:null,closed:false,privateRequests:{},topics}
+ addEngagementSession(c)
+ return c.engagement
+}
+function addEngagementSession(c){
+ const e=c.engagement
+ if(e.closed||e.report||e.sessions.some(s=>s.status!=='completed'))return
+ const n=e.sessions.length+1
+ e.sessions.push({id:'E'+n,number:n,status:'draft',topics:[...e.topics],slot:'',privateNotes:'',sharedNotes:'',seconds:0,topicIndex:0})
+}
+const engagementApproved=e=>['self','partner','parentA','parentB'].every(k=>e.approvals[k]===true)
+const activeEngagement=e=>e.sessions.find(s=>s.status!=='completed')
+const completedEngagement=e=>e.sessions.filter(s=>s.status==='completed')
+const sessionStamp=slot=>slot?new Intl.DateTimeFormat(t('ar-AE','en-GB'),{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dubai'}).format(new Date(slot+'+04:00')):''
+const engagementPartners=c=>[demoName(person(c.a)),partnerName(person(c.b))]
+const engStaff=()=>model.screen==='engagement-advisor'
+function sessionReference(e){
+ return `<article class="referenceCard"><b>${t('الخطة المقترحة','Draft plan')} · ${e.plannedSessions||6} ${t('جلسات','sessions')}</b>
+ <small>${t('مرجع PREP: ٦ جلسات × ساعتين إلى ساعتين ونصف','PREP reference: 6 sessions × 2–2.5 hours')}</small>
+ <details><summary>${t('لماذا هذا العدد؟','Why this count?')}</summary><p>${t('هذه صيغة منشورة لبرنامج تثقيفي، وليست عددًا مثبتًا لكفاية التعرّف أو قاعدة معتمدة لوِفاق. تُراجع الخطة مع مختص وتُختبر محليًا. لا نفرض حدّ ساعات في العرض.','This is a published education format, not a validated Wifaq requirement or proof that a couple knows each other sufficiently. Professional review and local validation are needed. No speaking-hour minimum is enforced in this demo.')}</p>
+ <a href="https://www.ncbi.nlm.nih.gov/books/NBK236314/" target="_blank" rel="noopener">${t('مرجع PREP','PREP reference')}</a> · <a href="https://link.springer.com/article/10.1007/s11121-024-01761-z" target="_blank" rel="noopener">${t('مثال بحثي آخر بأربع جلسات','A research example with four sessions')}</a></details></article>`
+}
+function engagementTop(c){
+ return `${chip(t('المرحلة الثانية · الخِطبة','Phase two · Engagement'),'users-round','sage')}
+ ${heading(t('رحلتكما مع المستشارة','Your journey with the adviser'))}
+ <small>${c.engagement.source==='matching'?t('أُعيد استخدام إجاباتكما السابقة · دون تكرار الاستبيان','Previous submissions reused · No repeat questionnaire'):t('أرسل الطرفان الاستبيان · لا حاجة للترشيحات','Both questionnaires submitted · Matching is skipped')}</small>`
+}
+function engagementConsent(e){
+ return `<form data-form="eng-consent"><fieldset class="stack"><legend>${t('الموافقة على جلسات الخِطبة','Consent for engagement sessions')}</legend>
+ ${[['self',t('أوافق على المشاركة','I agree to take part')],['partner',t('الطرف الآخر يوافق','My partner agrees')],['parentA',t('يوافق أحد والديّ أو وليّ أمري','My parent or guardian approves')],['parentB',t('يوافق أحد والدي الطرف الآخر أو وليّ أمره','My partner’s parent or guardian approves')]].map(([k,label])=>check(k,label,e.approvals[k]).replace('type="checkbox"','type="checkbox" required')).join('')}
+ </fieldset><small>${t('محاكاة أربع موافقات منفصلة. يمكن لأي طرف الانسحاب.','Four separate approvals are simulated. Either person can withdraw.')}</small>
+ ${submit(t('حفظ الموافقات','Save approvals'),'shield-check')}</form>`
+}
+function topicPurpose(c,key){return envFor(c).match.agreements.includes(key)?t('تعزيز الاتفاق','Build on agreement'):t('توضيح الاختلاف','Explore differences')}
+function sessionTopics(c,s){
+ return `<div class="engTopics">${s.topics.map(k=>`<span>${icon('message-circle',17)}<span>${topic(k)}<small>${topicPurpose(c,k)}</small></span></span>`).join('')}</div>`
+}
+function engagementHistory(c,staffView=false){
+ const sessions=completedEngagement(c.engagement)
+ if(!sessions.length)return ''
+ return details(t('الجلسات السابقة','Previous sessions')+' · '+sessions.length,sessions.map(s=>`<article class="engHistory"><b>${t('جلسة ','Session ')+s.number}</b>${sessionTopics(c,s)}
+ ${s.sharedNotes?`<p dir="auto">${escape(s.sharedNotes)}</p>`:t('لم يُضف ملخّص مشترك بعد.','No shared recap added yet.')}
+ ${staffView?`<form data-form="eng-recap"><input type="hidden" name="session" value="${s.id}"><label class="field">${t('ملخّص مشترك للطرفين','Shared recap for both participants')}<textarea name="recap" rows="2" maxlength="700" dir="auto">${escape(s.sharedNotes)}</textarea></label>${submit(t('حفظ الملخّص','Save recap'),'check','secondary')}</form>`:''}</article>`).join(''))
+}
+function engagementControls(){return `<div class="engControls">${btn(engStaff()?'eng-participant':'eng-adviser',engStaff()?t('عرض المشارك','Participant view'):t('مساحة المستشارة · تجريبي','Adviser view · Demo'),engStaff()?'user-round':'headset','secondary')}
+ ${link('eng-help',t('دعم خاص أو انسحاب','Private support or withdrawal'),'lock-keyhole')}</div>`}
+function engagementView(){
+ const c=current(),e=c.engagement,s=activeEngagement(e)
+ if(e.closed)return mark('lock-keyhole')+heading(t('انتهت المشاركة','Participation ended'))+btn('home',t('الرئيسية','Home'),'home')
+ if(s?.status==='live')return engagementCall(c,s)+engagementControls()
+ return `${engagementTop(c)}${sessionReference(e)}
+ ${!engagementApproved(e)?engagementConsent(e):e.report?engagementReport(c):s?`<article class="engNext"><div class="split"><h2>${t('الجلسة ','Session ')+s.number}</h2>${chip(s.status==='scheduled'?t('موعد تجريبي','Demo appointment'):t('تُعدّها المستشارة','Adviser planning'),'calendar-days')}</div>
+ ${sessionTopics(c,s)}${s.slot?`<p>${sessionStamp(s.slot)} · ${t('توقيت الإمارات','UAE time')}</p>`:''}
+ ${s.status==='scheduled'?btn('eng-join',t('دخول الجلسة التجريبية','Join demo session'),'phone'):btn('eng-adviser',t('إعداد الجلسة بدور المستشارة','Plan session as adviser'),'headset','secondary')}</article>`:
+ `<article class="engNext"><h2>${t('اكتملت الجلسة','Session completed')}</h2><p>${t('يمكن للمستشارة إضافة جلسة أو إعداد التقرير.','The adviser can add another session or prepare the report.')}</p>${btn('eng-add',t('طلب جلسة أخرى','Request another session'),'calendar-plus','secondary')}</article>`}
+ ${engagementHistory(c)}${engagementControls()}`
+}
+function engagementPrompt(key){
+ const questions={
+ home:t('ما الخطة التي تناسبكما للسكن، وما الذي يحتاج إلى اتفاق؟','Which housing plan works for both of you, and what still needs agreement?'),
+ work:t('كيف تدعمان طموحات بعضكما ومسؤوليات الرعاية؟','How will you support each other’s work ambitions and caring responsibilities?'),
+ kids:t('ما التوقعات المشتركة حول الأطفال ورعايتهم؟','Which expectations about children and caring for them do you share?'),
+ faith:t('كيف تدعمان قيمكما وتحترمان اختلاف الرأي؟','How will you support shared values and respect different views?'),
+ money:t('ما الذي تتفقان عليه في الإنفاق والادخار؟','What can you agree on about spending and saving?'),
+ fam:t('كيف تتفقان على دور الأسرة والخصوصية؟','How will you agree on family involvement and privacy?'),
+ life:t('كيف توازنان بين الوقت معًا ووقت كل منكما؟','How will you balance shared time and individual time?'),
+ pers:t('كيف تودّان معالجة الخلاف والتواصل بعده؟','How would you like to handle and repair a disagreement?'),
+ int:t('ما الاهتمام المشترك الذي تودّان تخصيص وقت له؟','Which shared interest would you like to make time for?')}
+ return questions[key]
+}
+function engagementCall(c,s){
+ const topicKey=s.topics[s.topicIndex],names=engagementPartners(c)
+ return `${chip(t('جلسة تجريبية · بلا صوت أو تسجيل','Demo session · No audio or recording'),'headset','sage')}
+ <div class="split"><h1>${t('الجلسة ','Session ')+s.number}</h1><bdi id="engTimer">${Math.floor(s.seconds/60)}:${String(s.seconds%60).padStart(2,'0')}</bdi></div>
+ <div class="guests engGuests">${[...names,bi('نورة','Noura')].map((n,i)=>`<div><b>${i===2?icon('headset',21):escape(n[ui.lang].slice(0,1))}</b><strong>${local(n)}</strong>${i===2?`<small>${t('المستشارة الأسرية','Family adviser')}</small>`:''}</div>`).join('')}</div>
+ <article class="engFocus"><small>${topicPurpose(c,topicKey)}</small><h2>${topic(topicKey)}</h2><p>${engagementPrompt(topicKey)}</p>
+ ${s.topics.length>1?btn('eng-topic',t('الموضوع التالي','Next topic'),'message-circle','link'):''}</article>
+ <div class="callControls engCallControls">${btn('eng-pause',s.paused?t('استئناف','Resume'):t('إيقاف مؤقت','Pause'),s.paused?'play':'pause','secondary')}${btn('eng-end',t('إنهاء الجلسة','End session'),'phone-off','danger')}</div>
+ ${s.paused?note(t('الجلسة متوقفة مؤقتًا','Session paused'),'pause'):''}`
+}
+function engagementAdviser(){
+ const c=current(),e=c.engagement,s=activeEngagement(e),done=completedEngagement(e)
+ if(e.closed)return engagementView()
+ const selected=s?.topics||e.topics
+ const slots=s?.slot||(new Date(now()+86400000).toISOString().slice(0,10)+'T18:00')
+ const planning=s&&s.status!=='live'?`<form data-form="eng-plan" class="engPlan"><h2>${t('إعداد الجلسة ','Plan session ')+s.number}</h2>
+ <fieldset class="stack"><legend>${t('مواضيع الجلسة','Session topics')}</legend>${Object.keys(subjects).map(k=>check(k,topic(k)+' · '+topicPurpose(c,k),selected.includes(k))).join('')}</fieldset>
+ <label class="field">${t('موعد تجريبي · توقيت الإمارات','Demo time · UAE time')}<input type="datetime-local" name="slot" required value="${slots}"></label>
+ ${submit(t('حفظ المواضيع والموعد','Save topics and time'),'calendar-check')}
+ <small>${t('عدد الجلسات مرجع تخطيطي، لا معيار اكتمال مُثبت.','The session count is a planning reference, not a validated completion standard.')}</small></form>`:''
+ const reportForm=done.length&&!s&&!e.report?`<form data-form="eng-report" class="engPlan"><h2>${t('التقرير الختامي','Final report')}</h2><small>${t('وثّق سبب إنهاء الخطة والخطوات التالية، خاصة عند تعديل عدد الجلسات.','Document why the plan is closing and the next steps, especially if the session count changes.')}</small>
+ <label class="field">${t('الرأي الاستشاري','Advisory opinion')}<select name="opinion" required><option value="">${t('اختر','Choose')}</option><option value="discuss">${t('نقاط تحتاج إلى متابعة','Points need follow-up')}</option><option value="continue">${t('يمكن المتابعة مع الخطة المتفق عليها','Proceed with the agreed plan')}</option><option value="insufficient">${t('المعلومات غير كافية لإبداء رأي','Insufficient information for an opinion')}</option></select></label>
+ <label class="field">${t('الأسباب والخطوات التالية المشتركة','Shared reasons and next steps')}<textarea name="reasons" required maxlength="1000" rows="3" dir="auto" placeholder="${t('من الحوار المشترك فقط، دون إجابات أو ملاحظات خاصة','Use shared discussion only. Exclude private answers and notes.')}"></textarea></label>
+ ${submit(t('إصدار تقرير تجريبي للطرفين','Issue sample report for both participants'),'clipboard-check')}</form>`:''
+ return `${Advisor.render(c,envFor(c))}${sessionReference(e)}
+ <form data-form="eng-count"><label class="field">${t('عدد الجلسات المقترح بعد المراجعة','Proposed session count after review')}<input type="number" name="count" min="1" max="24" required value="${e.plannedSessions||6}"></label>${submit(t('حفظ الخطة','Save plan'),'check','secondary')}</form>
+ <div class="engPlanSummary"><small>${t('الجلسات المكتملة','Completed sessions')} · ${done.length}</small>${!s&&!e.report?btn('eng-add',t('إضافة الجلسة التالية','Add next session'),'calendar-plus','secondary'):''}</div>
+ ${planning}${s?.status==='live'?note(t('الجلسة جارية. عد لعرض المشارك لإدارتها.','Session in progress. Return to the participant view to manage it.'),'phone'):''}
+ ${engagementHistory(c,true)}${reportForm}${e.report?engagementReport(c,true):''}
+ ${Object.keys(e.privateRequests).length?details(t('طلبات الدعم الخاصة','Private support requests'),Object.values(e.privateRequests).map(r=>`<p>${r.withdraw?t('طلب انسحاب خاص','Private withdrawal request'):t('طلب دعم خاص','Private support request')} · ${r.guide==='male'?t('المستشار الأسري','Male adviser'):t('المستشارة الأسرية','Female adviser')}</p>`).join('')):''}
+ ${engagementControls()}`
+}
+function engagementReport(c,staffView=false){
+ const e=c.engagement,r=e.report
+ const opinions={discuss:t('نقاط تحتاج إلى متابعة','Points need follow-up'),continue:t('المتابعة مع الخطة المتفق عليها','Proceed with the agreed plan'),insufficient:t('المعلومات غير كافية','Insufficient information')}
+ return `<article class="engReport">${chip(t('تقرير تجريبي','Sample report'),'clipboard-check','peach')}<h2>${t('رأي المستشارة الأسرية','Adviser’s opinion')}</h2>
+ <small>${engagementPartners(c).map(local).join(' · ')}</small><strong>${opinions[r.opinion]}</strong><p dir="auto">${escape(r.reasons)}</p>
+ <small>${t('المستشارة الأسرية · نورة','Family adviser · Noura')} · ${date(r.issuedAt)}</small>
+ <small>${t('القرار لكما. لا يتنبأ هذا الرأي بنجاح الزواج، ولا يُرسل إلى أي جهة.','The decision is yours. This opinion does not predict marriage outcomes and is not sent to any organisation.')}</small>
+ ${btn('eng-download',t('تنزيل التقرير المشترك','Download shared report'),'save','secondary')}
+ ${staffView?'':btn('eng-finish',t('إكمال الرحلة وتقييم وِفاق','Finish journey and rate Wifaq'),'circle-check')}</article>`
+}
+function downloadEngagementReport(c){
+ const e=c.engagement,r=e.report;if(!r)return
+ const names=engagementPartners(c).map(local).join(' · ')
+ const opinion={discuss:t('نقاط تحتاج إلى متابعة','Points need follow-up'),continue:t('المتابعة مع الخطة المتفق عليها','Proceed with the agreed plan'),insufficient:t('المعلومات غير كافية','Insufficient information')}[r.opinion]
+ const history=completedEngagement(e).map(s=>`<section><h2>${t('الجلسة ','Session ')+s.number}</h2><p>${s.topics.map(topic).join(' · ')}</p><p>${escape(s.sharedNotes)}</p></section>`).join('')
+ const body=`<!doctype html><html lang="${ui.lang}" dir="${t('rtl','ltr')}"><meta charset="utf-8"><title>Wifaq</title><style>body{font:18px/1.7 system-ui;max-width:760px;margin:45px auto;padding:20px}h1,h2{color:#52264e}p{white-space:pre-wrap}</style><h1>${t('تقرير وِفاق التجريبي','Wifaq sample report')}</h1><p>${names}</p><h2>${opinion}</h2><p>${t('المستشارة الأسرية · نورة','Family adviser · Noura')} · ${date(r.issuedAt)}</p><p>${t('الجلسات المكتملة','Completed sessions')} · ${completedEngagement(e).length}</p><p>${escape(r.reasons)}</p>${history}<p>${t('رأي استشاري تجريبي. القرار للطرفين. لا يُرسل التقرير لأي جهة.','Simulated advisory opinion. Both participants decide. No report is sent externally.')}</p></html>`
+ const url=URL.createObjectURL(new Blob([body],{type:'text/html;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='Wifaq-engagement-report.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+function engagementHandle(action,data={}){
+ const c=current(),e=c?.engagement;if(!e||e.closed)return
+ const s=activeEngagement(e),key=action.replace('eng-','')
+ if(key==='adviser')return navigate('engagement-advisor')
+ if(key==='participant')return navigate('engagement')
+ if(key==='consent')e.approvals=Object.fromEntries(['self','partner','parentA','parentB'].map(k=>[k,data[k]==='on']))
+ if(key==='count'&&engStaff()&&Number.isInteger(Number(data.count))&&Number(data.count)>=1&&Number(data.count)<=24)e.plannedSessions=Number(data.count)
+ if(key==='add'&&engagementApproved(e))addEngagementSession(c)
+ if(key==='plan'&&engStaff()&&s&&s.status!=='live'&&!e.report){
+  const topics=Object.keys(subjects).filter(k=>data[k]==='on')
+  if(!topics.length)return say(t('اختر موضوعًا واحدًا على الأقل.','Choose at least one topic.'))
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(data.slot||'')||!Number.isFinite(new Date(data.slot+'+04:00').getTime()))return
+  s.topics=topics;s.slot=data.slot;s.status='scheduled';s.topicIndex=0
+ }
+ if(key==='join'&&engagementApproved(e)&&s?.status==='scheduled'){s.status='live';s.paused=false;model.screen='engagement'}
+ if(key==='topic'&&s?.status==='live')s.topicIndex=(s.topicIndex+1)%s.topics.length
+ if(key==='pause'&&s?.status==='live')s.paused=!s.paused
+ if(key==='end'&&s?.status==='live')return popup(t('إنهاء هذه الجلسة؟','End this session?'),btn('eng-endConfirm',t('تأكيد إنهاء الجلسة','Confirm end session'),'phone-off','danger')+btn('close',t('رجوع','Back'),'','link'))
+ if(key==='endConfirm'&&s?.status==='live'){s.status='completed';s.completedAt=now();s.paused=false;model.screen='engagement'}
+ if(key==='recap'&&engStaff()){
+  const past=e.sessions.find(x=>x.id===data.session&&x.status==='completed')
+  if(past)past.sharedNotes=String(data.recap||'').trim().slice(0,700)
+ }
+ if(key==='report'&&engStaff()&&!s&&completedEngagement(e).length&&!e.report){
+  if(!['continue','discuss','insufficient'].includes(data.opinion)||!String(data.reasons||'').trim())return
+  e.report={opinion:data.opinion,reasons:String(data.reasons).trim().slice(0,1000),issuedAt:now()}
+ }
+ if(key==='download')return downloadEngagementReport(c)
+ if(key==='finish'&&e.report&&!s){model.after={...(model.after||{}),closed:false};countStep('complete');return navigate('finish')}
+ if(key==='help')return popup(t('دعم خاص','Private support'),`<form data-form="eng-support"><label class="field">${t('من تودّ التواصل معه؟','Who would you like to contact?')}<select name="guide"><option value="female">${t('المستشارة الأسرية','Female family adviser')}</option><option value="male">${t('المستشار الأسري','Male family adviser')}</option></select></label>${check('withdraw',t('أودّ الانسحاب من البرنامج','I want to withdraw from the programme'))}${submit(t('تسجيل طلب خاص تجريبي','Record private demo request'),'lock-keyhole')}</form>`)
+ if(key==='support'){
+  e.privateRequests[me().id]={guide:data.guide==='male'?'male':'female',withdraw:data.withdraw==='on'}
+  if(data.withdraw==='on'){e.closed=true;if(s?.status==='live')s.paused=true}
+  else say(t('سُجّل طلب الدعم التجريبي بشكل خاص.','Private demo support request recorded.'))
+ }
+ show(true)
+}
+function engagementTick(){
+ const e=current()?.engagement,s=e&&activeEngagement(e)
+ if(e?.closed||model.screen!=='engagement'||s?.status!=='live'||s.paused)return
+ s.seconds++
+ const el=$('#engTimer');if(el)el.textContent=Math.floor(s.seconds/60)+':'+String(s.seconds%60).padStart(2,'0')
+}
+;
+function processMap(){
+ const match=[
+  t('اختيار «أبحث عن شريك» ثم التسجيل بالاسم والجنس','Choose “Looking for a partner”, then enter a name and gender'),
+  t('استبيان خاص وأولويات، ثم مراجعة وإرسال','Private questionnaire, priorities, review and submission'),
+  t('ترشيحات ثم اختيار وقبول متبادل','Suggested matches, selection and mutual acceptance'),
+  t('جلسة واحدة اختيارية قبل الخِطبة، بموافقة الطرفين ووليّ أمر من كل أسرة','One optional conversation before engagement, with both participants’ and both guardians’ approval'),
+  t('قرار منفصل لكل طرف ثم لقاء الأسرتين وتسجيل الخِطبة','Independent decisions, family meeting and engagement record'),
+  t('الانتقال للمرحلة الثانية بالاستبيانات نفسها دون إعادتها','Continue to phase two with the same submitted questionnaires')
+ ]
+ const direct=[
+  t('اختيار «لدينا شريك» ثم التسجيل بالاسم والجنس','Choose “We have a partner”, then enter a name and gender'),
+  t('إدخال الاسم الأول للشريك · دعوة محاكاة','Enter the partner’s first name · Invitation is simulated'),
+  t('كل طرف يجيب ويراجع ويرسل استبيانه بشكل منفصل','Each person privately answers, reviews and submits their questionnaire'),
+  t('المستشارة ترى المقارنة · لا ترشيحات ولا استبيان إضافي','Adviser sees the comparison · No matchmaking or additional questionnaire')
+ ]
+ const common=[
+  t('موافقات جديدة لجلسات الخِطبة من الطرفين ووليّ أمر من كل أسرة','Fresh engagement-session consent from both participants and a guardian on each side'),
+  t('تراجع المستشارة درجات الاتفاق والفجوات والاستبيانين بشكل خاص','Adviser privately reviews alignment, gaps and both submissions'),
+  t('تختار المواضيع والموعد: تعزيز الاتفاق وتوضيح الاختلافات','Adviser chooses topics and time to build on agreements and explore differences'),
+  t('جلسة مشتركة مع المستشارة والموضوع ظاهر على الشاشة','Joint session with the adviser and the active topic on screen'),
+  t('ملخّص مشترك وملاحظات خاصة · ثم جلسة تالية حسب الخطة','Shared recap and private notes · Then the next session in the plan'),
+  t('تقرير استشاري بالأسباب والخطوات التالية بعد مراجعة المستشارة','Adviser reviews the work and issues an opinion, reasons and next steps'),
+  t('عرض التقرير أو تنزيله ثم تقييم وِفاق وملاءمته للمجتمع','View or download the report, then rate Wifaq and its community fit')
+ ]
+ const column=(title,rows,kind)=>`<section class="mapLane ${kind}"><h2>${title}</h2><ol>${rows.map(r=>`<li>${r}</li>`).join('')}</ol></section>`
+ return `<div class="processMap"><div class="mapGrid">${column(t('١ · الاختيار والتوافق','1 · Selecting & matching'),match,'mapMatch')}${column(t('الدخول مباشرة للخِطبة','Direct entry to engagement'),direct,'mapDirect')}</div>
+ ${column(t('٢ · الخِطبة · المسار المشترك','2 · Engagement · Shared route'),common,'mapShared')}
+ <p class="mapReuse">${t('يُعاد استخدام الإجابات المرسلة فقط. تبقى الإجابات والملاحظات الخاصة للمستشارة. يستطيع أي طرف طلب دعم خاص أو الانسحاب.','Only submitted answers are reused. Private answers and adviser notes stay out of participant reports. Either person can request private support or withdraw.')}</p>
+ <details><summary>${t('مرجع عدد الجلسات','Session-count reference')}</summary><p>${t('صيغة PREP المنشورة تتضمن ست جلسات أسبوعية، مدّة كل منها ساعتان إلى ساعتين ونصف. نستخدمها كمرجع تخطيطي تجريبي، وليست حدًا علميًا يثبت كفاية التعرّف لكل زوجين. يحتاج تطبيق وِفاق إلى مراجعة مختص وتحقق محلي.','A published PREP format uses six weekly sessions of 2–2.5 hours. It is a draft planning reference, not a proven minimum for knowing a partner. Wifaq needs professional review and local validation.')}</p><a href="https://www.ncbi.nlm.nih.gov/books/NBK236314/" target="_blank" rel="noopener">${t('قراءة المرجع','Read reference')}</a></details>
+ <small>${t('النموذج الحالي يحاكي الهوية والطرف الآخر والموافقات والمكالمات والذكاء الاصطناعي والرأي المهني.','The current prototype simulates identity, the partner, approvals, calls, AI and professional advice.')}</small></div>`
 }
 ;
 // Presentations use a separate sample journey. Keep the participant's actual tab state to restore.
@@ -3993,6 +4283,8 @@ const demoStops=()=>[
  ['call',t('الحوار التجريبي','Demo conversation'),'phone'],
  ['advisor',t('مساحة المستشارة','Adviser workspace'),'headset'],
  ['engagement',t('خطّة الخِطبة','Engagement plan'),'book-open-check'],
+ ['engagementAdviser',t('مستشارة الخِطبة','Engagement adviser'),'headset'],
+ ['engagementCall',t('جلسة الخِطبة','Engagement session'),'phone'],
  ['report',t('تقرير المستشارة','Adviser report'),'clipboard-check'],
  ['survey',t('التقييم النهائي','Final survey'),'message-circle']
 ]
@@ -4011,6 +4303,8 @@ function demoJump(target){
  if(!model.account||!demoStops().some(([key])=>key===target))return
  const backup=model.presenting?model.demoBackup:structuredClone(model)
  if(backup.after?.inCall)backup.after.booking.paused=true
+ const backupCase=backup.db.cases[backup.db.users[backup.id].caseId]
+ const live=backupCase?.engagement?.sessions.find(s=>s.status==='live');if(live)live.paused=true
  const lang=model.lang
  const id=backup.account==='advisor'?'B':backup.id
  model=fresh()
@@ -4042,7 +4336,19 @@ function demoJump(target){
  c.decisions={a:true,b:true}
  setStage(c,'record')
  record(c)
- if(target==='report')a.overlay='report'
+ const e=c.engagement
+ e.approvals={self:true,partner:true,parentA:true,parentB:true}
+ if(target==='engagementAdviser')model.screen='engagement-advisor'
+ if(target==='engagementCall'){
+  const session=e.sessions[0]
+  session.status='live';session.slot=new Date(now()+86400000).toISOString().slice(0,10)+'T18:00'
+  model.screen='engagement'
+ }
+ if(target==='report'){
+  const session=e.sessions[0];session.status='completed';session.completedAt=now()
+  e.report={opinion:'discuss',reasons:t('نقترح مواصلة مناقشة التوقعات المشتركة حول السكن والمال.','Continue discussing shared expectations about housing and finances.'),issuedAt:now()}
+  model.screen='engagement'
+ }
  if(target==='survey'){a.done=true;model.screen='finish'}
  show()
 }
@@ -4055,19 +4361,27 @@ function demoExit(){
  tick()
 }
 ;
+function isEngagementPhase(){return engagementEntry()||!!current()?.engagement}
 function steps(){
- return [t('البداية','Your path'),t('الاستبيان','Questionnaire'),t('الأولويات','Priorities'),t('الاختيار','Matching'),t('القرار','Your choice'),t('الخِطبة','Engagement')]
+ return isEngagementPhase()?[t('الشريك','Your partner'),t('الاستبيانان الخاصّان','Private questionnaires'),t('الموافقات','Programme consent'),t('الجلسات','Adviser sessions'),t('التقرير','Shared report'),t('التقييم','Survey')]:[t('البداية','Your path'),t('الاستبيان','Questionnaire'),t('الأولويات','Priorities'),t('الاختيار','Matching'),t('القرار','Your choice'),t('الخِطبة','Engagement')]
 }
-const group=()=>({
- paths:0,register:0,intro:1,question:1,priorities:2,review:2,matches:3,named:3,waiting:3,reply:3,declined:3,
- tracker:4,cases:4,advisor:4,session:4,cooling:4,after:5,finish:5
-})[model.screen]
+const group=()=>{
+ if(isEngagementPhase()){
+  if(model.screen==='finish')return 5
+  if(['register','paths'].includes(model.screen))return 0
+  if(['intro','question','priorities','review','partner-intake'].includes(model.screen))return 1
+  const e=current()?.engagement
+  if(e?.report)return 4
+  return e&&engagementApproved(e)?3:2
+ }
+ return ({paths:0,register:0,intro:1,question:1,priorities:2,review:2,matches:3,named:3,waiting:3,reply:3,declined:3,tracker:4,cases:4,advisor:4,session:4,cooling:4,after:5,finish:5})[model.screen]
+}
 function rail(){
  if(staff())return staffRail()
  const n=group()
- return `<aside class="rail"><h2 class="phase">${t('المرحلة','Phase')} 0${n===5?2:1} · ${pageLabels()[n===5?2:1]}</h2><ol>${steps().map((title,i)=>`<li ${i===n?'aria-current="step"':i<n?'class="done"':''}><span>${i<n?icon('check',16):i+1}</span><b>${title}</b></li>`).join('')}</ol></aside>`
+ return `<aside class="rail"><h2 class="phase">${t('المرحلة','Phase')} 0${isEngagementPhase()?2:1} · ${pageLabels()[isEngagementPhase()?2:1]}</h2><ol>${steps().map((title,i)=>`<li ${i===n?'aria-current="step"':i<n?'class="done"':''}><span>${i<n?icon('check',16):i+1}</span><b>${title}</b></li>`).join('')}</ol></aside>`
 }
-const staff=()=>['advisor','cases'].includes(model.screen)
+const staff=()=>['advisor','cases','engagement-advisor'].includes(model.screen)
 function side(){
  const c=current()
  if(staff())return ''
@@ -4083,6 +4397,9 @@ function side(){
 function render(){
  switch(model.screen){
   case 'paths':return pathScreen()
+  case 'partner-intake':return intakePartner()
+  case 'engagement':return engagementView()
+  case 'engagement-advisor':return engagementAdviser()
   case 'register':return registration()
   case 'intro':return intro()
   case 'question':return questionView()
@@ -4172,12 +4489,14 @@ function baseline(){
  p.priorities={...model.priorities}
  p.updatedAt=now()
  p.version=(p.version||0)+1
+ if(engagementEntry())return directSubmit()
  model.saved=false
  navigate(known()?'named':'matches')
 }
 function run(action,data={}){
  if(action==='close')return sheet.close()
- if(adviserAccount()&&!['menu','signout','reset','home','restart','resume','up','down','slide','lang','how','privacy','cases','advisor','adv-summary','adv-recommend','demoMenu','demoJump','demoExit'].includes(action.split(':')[0]))return
+ if(action.startsWith('eng-')){if(sheet.open)sheet.close();return engagementHandle(action,data)}
+ if(adviserAccount()&&!['menu','signout','reset','home','restart','resume','up','down','slide','lang','how','privacy','cases','advisor','adv-summary','adv-recommend','demoMenu','demoJump','demoExit','processMap'].includes(action.split(':')[0]))return
  if(action==='lang'){
   const inputs=[...document.querySelectorAll('main input,main textarea,main select')].map(e=>[e.value,e.checked])
   const expanded=[...document.querySelectorAll('main details')].map(e=>e.open)
@@ -4212,7 +4531,7 @@ function run(action,data={}){
   }
   return show()
  }
- if(action.startsWith('adv-')&&model.screen==='advisor'){
+ if(action.startsWith('adv-')&&['advisor','engagement-advisor'].includes(model.screen)){
   const c=current()
   const result=Advisor.handle(c,envFor(c),action,data)
   if(result)return navigate(adviserAccount()?'cases':result)
@@ -4224,12 +4543,17 @@ function run(action,data={}){
  const p=me(),c=current(),db=model.db
  if(sheet.open)sheet.close()
  switch(key){
+ case 'processMap':return popup(t('خريطة وِفاق','Wifaq process map'),processMap())
+ case 'choose':if(['matching','engagement'].includes(arg)){model.entry=arg;show();goSlide(3,true)}return
+ case 'changeEntry':delete model.entry;show();return goSlide(3,true)
+ case 'partnerBegin':return partnerBegin()
  case 'demoMenu':return demoMenu()
  case 'demoJump':return demoJump(arg)
  case 'demoExit':return demoExit()
  case 'home':
   if(model.screen==='start')return goSlide(0)
   if(model.after?.inCall)model.after.booking.paused=true
+  const es=current()?.engagement&&activeEngagement(current().engagement);if(es?.status==='live')es.paused=true
   model.returnTo=model.screen
   return navigate('start')
  case 'resume':{
@@ -4246,7 +4570,7 @@ function run(action,data={}){
  case 'helpPriority':return priorityHelp(arg)
  case 'how':
   return popup(t('رحلتك مع وِفاق','Your journey with Wifaq'),
-   `<div class="stack">${[t('استبيان واحد ثم اختيار متبادل.','One questionnaire, then mutual selection.'),t('جلسة اختيارية قبل الخِطبة بموافقتكما وموافقة وليّ أمر من كل أسرة.','One optional call before engagement needs both people’s consent and one guardian’s approval per family.'),t('بعد لقاء الأسرتين وتسجيل الخِطبة، تبدأ تمارينكما.','Meet the families, record the engagement and start your plan.')].map((x,i)=>`<div class="line"><span><b>${i+1}</b>${x}</span></div>`).join('')}</div>
+   `<div class="stack">${[t('استبيان واحد ثم اختيار متبادل.','One questionnaire, then mutual selection.'),t('جلسة اختيارية قبل الخِطبة بموافقتكما وموافقة وليّ أمر من كل أسرة.','One optional call before engagement needs both people’s consent and one guardian’s approval per family.'),t('من لديه شريك يدخل مباشرة لجلسات الخِطبة. يعيد القادم من الترشيحات استخدام استبيانه.','People with a partner enter engagement preparation directly. Matching participants reuse their submissions.')].map((x,i)=>`<div class="line"><span><b>${i+1}</b>${x}</span></div>`).join('')}</div>
    ${btn('close',t('فهمت','Got it'),'check')}`)
  case 'privacy':
   return popup(t('الخصوصية','Privacy'),`<p>${privacy()}</p>
@@ -4256,7 +4580,7 @@ function run(action,data={}){
   const id=staff()?'advisor':model.account
   return popup(accountName(id),`<p>${accountRole(id)} · ${sample()}</p>
   ${model.screen==='tracker'?btn('cases',t('لوحة المستشارة','Adviser console'),'headset','secondary'):''}
-  ${link('how',t('كيف يعمل وِفاق؟','How it works'),'circle-help')+link('privacy',t('الخصوصية','Privacy'),'shield-check')}
+  ${link('processMap',t('خريطة الرحلتين','See both journeys'),'list')+link('how',t('كيف يعمل وِفاق؟','How it works'),'circle-help')+link('privacy',t('الخصوصية','Privacy'),'shield-check')}
   ${btn('reset',t('تغيير الحساب','Switch demo account'),'refresh-cw','secondary')}
   ${btn('signout',t('تسجيل الخروج','Sign out'),'log-out')}
   <small>${t('تغيير الحساب أو الخروج يمسح هذه التجربة.','Switching or signing out clears this demo.')}</small>`)
@@ -4271,12 +4595,13 @@ function run(action,data={}){
   return goSlide(3,true)
  case 'paths':return navigate('paths')
  case 'route':
-  if(!['A','B'].includes(model.account)||!['known','find'].includes(arg))return
-  model.route=arg
-  return navigate(known()?'register':'intro')
+  if(!['A','B'].includes(model.account)||!['known','find','engagement'].includes(arg))return
+  model.route=arg;model.process=arg==='engagement'?'engagement':'matching'
+  return navigate(known()||engagementEntry()?'register':'intro')
  case 'register':
-  if(!known()||!(data.first??model.first).trim())return say(t('أدخل اسمًا أولًا خياليًا.','Enter a fictional first name.'))
+  if(!(known()||engagementEntry())||!(data.first??model.first).trim())return say(t('أدخل اسمًا أولًا خياليًا.','Enter a fictional first name.'))
   model.first=(data.first||'').trim().slice(0,32)
+  if(engagementEntry())model.intake={owner:model.id,partner:other(),submitted:{}}
   return navigate('intro')
  case 'begin':model.editing=false;model.i=Math.max(0,qlist().findIndex(q=>model.draft[q.id]==null));return navigate('question')
  case 'sample':return fill(true)
@@ -4396,6 +4721,7 @@ function tick(){
  }
  if(p.state==='cooling'&&p.coolingUntil<=now()){Matching.tick(model.db,now());show()}
  if(model.screen==='session')After.tick(model.after)
+ engagementTick()
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')
@@ -4452,7 +4778,7 @@ function feedbackContext(){
     if(Object.hasOwn(pages,page))return [screen+'-'+page,pages[page]]
   }
   const names={
-    paths:t('بداية الرحلة','Choose a path'),register:t('الاسم الأول','First name'),
+    'partner-intake':t('استبيان الطرف الآخر','Partner intake'),engagement:t('جلسات الخِطبة','Engagement sessions'),'engagement-advisor':t('المستشارة · الخِطبة','Adviser · Engagement'),paths:t('بداية الرحلة','Choose a path'),register:t('الاسم الأول','First name'),
     intro:t('بداية الاستبيان','Questionnaire introduction'),priorities:t('الأولويات','Priorities'),
     review:t('مراجعة الإجابات','Review answers'),matches:t('الترشيحات','Introductions'),
     named:t('طلب تعارف','Introduction request'),waiting:t('انتظار الرد','Waiting for a reply'),

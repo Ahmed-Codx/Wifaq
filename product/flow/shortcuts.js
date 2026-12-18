@@ -7,6 +7,8 @@ const demoStops=()=>[
  ['call',t('الحوار التجريبي','Demo conversation'),'phone'],
  ['advisor',t('مساحة المستشارة','Adviser workspace'),'headset'],
  ['engagement',t('خطّة الخِطبة','Engagement plan'),'book-open-check'],
+ ['engagementAdviser',t('مستشارة الخِطبة','Engagement adviser'),'headset'],
+ ['engagementCall',t('جلسة الخِطبة','Engagement session'),'phone'],
  ['report',t('تقرير المستشارة','Adviser report'),'clipboard-check'],
  ['survey',t('التقييم النهائي','Final survey'),'message-circle']
 ]
@@ -25,6 +27,8 @@ function demoJump(target){
  if(!model.account||!demoStops().some(([key])=>key===target))return
  const backup=model.presenting?model.demoBackup:structuredClone(model)
  if(backup.after?.inCall)backup.after.booking.paused=true
+ const backupCase=backup.db.cases[backup.db.users[backup.id].caseId]
+ const live=backupCase?.engagement?.sessions.find(s=>s.status==='live');if(live)live.paused=true
  const lang=model.lang
  const id=backup.account==='advisor'?'B':backup.id
  model=fresh()
@@ -56,7 +60,19 @@ function demoJump(target){
  c.decisions={a:true,b:true}
  setStage(c,'record')
  record(c)
- if(target==='report')a.overlay='report'
+ const e=c.engagement
+ e.approvals={self:true,partner:true,parentA:true,parentB:true}
+ if(target==='engagementAdviser')model.screen='engagement-advisor'
+ if(target==='engagementCall'){
+  const session=e.sessions[0]
+  session.status='live';session.slot=new Date(now()+86400000).toISOString().slice(0,10)+'T18:00'
+  model.screen='engagement'
+ }
+ if(target==='report'){
+  const session=e.sessions[0];session.status='completed';session.completedAt=now()
+  e.report={opinion:'discuss',reasons:t('نقترح مواصلة مناقشة التوقعات المشتركة حول السكن والمال.','Continue discussing shared expectations about housing and finances.'),issuedAt:now()}
+  model.screen='engagement'
+ }
  if(target==='survey'){a.done=true;model.screen='finish'}
  show()
 }

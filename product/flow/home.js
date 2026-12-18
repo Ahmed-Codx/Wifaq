@@ -1,5 +1,5 @@
 // Home is a four-scene presentation. Starting or resuming the demo is always one tap away.
-const pageLabels=()=>[t('وِفاق','Wifaq'),t('ما قبل الخِطبة','Before engagement'),t('الخِطبة','Engagement'),t('جرّب وِفاق','Try Wifaq')]
+const pageLabels=()=>[t('وِفاق','Wifaq'),t('الاختيار والتوافق','Selecting & matching'),t('الخِطبة','Engagement'),t('جرّب وِفاق','Try Wifaq')]
 // Count a browser once across reloads and repeat demos. No case or profile IDs are used.
 const onlineDemo=/^https?:$/.test(location.protocol)
 const progressKey='wifaq-demo-milestones-v1'
@@ -93,28 +93,30 @@ function chapter(n,title,body,visual,extra){
  ${extra||''}</div>${visual}</div></section>`
 }
 function pathChoices(){
+ const action=model.account?'route:':'choose:'
  return `<div class="paths">
- ${cta('route:known','users-round',t('لديّ شخص في بالي','I have someone in mind'),t('ابدأ بالاسم الأوّل','Start with their first name'))}
- ${cta('route:find','sparkles',t('ساعدني في إيجاد شريك','Help me find someone'),t('ترشيحات حسب أولوياتك','See matches for your priorities'))}
- </div><div class="quiet">${icon('shield-check',18)}${t('للتجربة فقط · استخدم بيانات خيالية','Demo only · Use fictional information')}</div>`
+ ${cta(action+(model.account?'find':'matching'),'search',t('أبحث عن شريك','I’m looking for a partner'),t('المرحلة الأولى · الاختيار والتوافق','Phase one · Selecting & matching'))}
+ ${cta(action+'engagement','users-round',t('لدينا شريك ونريد التعارف أكثر','We have a partner and want to know each other better'),t('المرحلة الثانية · الخِطبة والجلسات','Phase two · Engagement & adviser sessions'))}
+ </div>${link('processMap',t('خريطة الرحلتين','See both journeys'),'list')}
+ <div class="quiet">${icon('shield-check',18)}${t('تجربة ببيانات خيالية','Prototype · Use fictional information')}</div>`
 }
 function start(){
  const resume=!!model.returnTo
  const scenes=[
   chapter(0,t('كلّ تفاهم <br><em>يبدأ بحوار</em>','Understanding <br><em>starts with a talk.</em>'),
    t('من اختيار شريك الحياة إلى الخِطبة، استبيان واحد يرافقكما.','One questionnaire, from choosing a partner to planning your life together.'),
-   storyVisual('majlis'),impact()+storyHint(1)),
+   storyVisual('majlis'),impact()+link('processMap',t('خريطة الرحلتين','See both journeys'),'list')+storyHint(1)),
   chapter(1,t('من يناسبك؟','Who feels right for you?'),
     t('بعد الاختيار المتبادل، لكما جلسة اختيارية واحدة بموافقتكما وموافقة أحد الوالدين أو وليّ الأمر من كل أسرة.','Once you choose each other, you can have one optional call. You both need to agree, along with a parent or guardian on each side.'),
     storyVisual('heritage','sceneLandscape'),
     `<div class="chapterSteps">${[['clipboard-list',t('أولوياتك','Your priorities')],['settings-2',t('ترشيحات تناسبك','Personalised matches')],['users-round',t('اختيار متبادل','Mutual choice')]].map(([k,text])=>`<span>${icon(k,22)}${text}</span>`).join('')}</div>`),
   chapter(2,t('خطّطا معًا <br><em>لما بعد الخِطبة</em>','A shared plan<br><em>for married life.</em>'),
-   t('بعد لقاء الأسرتين وتسجيل الخِطبة، اختارا تمارين تناسبكما من الاستبيان نفسه.','After your families meet, record your engagement and choose exercises based on your answers.'),
+   t('تابعا جلسات مع المستشارة بمواضيع مشتركة وتقرير، بالاستبيان نفسه دون إعادته.','Continue with adviser sessions, shared discussion topics and a report, using the same submitted answers.'),
    storyVisual('contemporary','sceneCouple'),
    `<div class="quiet">${icon('lock-keyhole',18)}${t('تبقى إجاباتكما خاصة','Your answers stay private')}</div>`),
-  chapter(3,resume?t('أكمل رحلتك','Pick up where you left off'):t('تسجيل الدخول إلى وِفاق','Sign in to Wifaq'),'',
+  chapter(3,resume?t('أكمل رحلتك','Pick up where you left off'):(!model.account&&!model.entry?t('اختر رحلتك','Choose your journey'):t('تسجيل الدخول إلى وِفاق','Sign in to Wifaq')),'',
    resume?storyVisual(theme(),'sceneLandscape'):accountVisual(),
-   resume?`<div class="paths">${btn('resume',adviserAccount()?t('حالاتي','My cases'):t('متابعة رحلتي','Resume my journey'),'play')+btn('restart',t('بدء تجربة جديدة','Start a new demo'),'refresh-cw','secondary')}</div>`:signin())
+   resume?`<div class="paths">${btn('resume',adviserAccount()?t('حالاتي','My cases'):t('متابعة رحلتي','Resume my journey'),'play')+btn('restart',t('بدء تجربة جديدة','Start a new demo'),'refresh-cw','secondary')}</div>`:model.entry?signin()+link('changeEntry',t('تغيير الرحلة','Change journey')):pathChoices())
  ]
  return `<div id="slides" tabindex="0" aria-label="${t('عرض وِفاق','Wifaq presentation')}">${scenes.join('')}</div>
  <div class="deckFoot"><div class="wrap deckRow"><div class="deckNow"><bdi id="slideCount"></bdi><span id="slideTitle"></span></div>

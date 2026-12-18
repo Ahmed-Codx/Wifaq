@@ -97,20 +97,21 @@ async function run(){
     const p=await freshPage(await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'}))
     await p.goto(origin+'/#'+lang)
     await p.click('.bar [data-act="slide:3"]')
+    await act(p,'choose:matching')
     await p.fill('[name=displayName]','My saved name')
     await p.check('[name=gender][value='+gender+']')
     await p.click('[data-form=customSignin] button[type=submit]')
-    await act(p,'route:find');await act(p,'sample')
+    await act(p,'sample')
     await p.locator('main details:has([data-act="edit:q37"]) > summary').last().click()
     await act(p,'edit:q37');await act(p,'custom')
     await p.fill('[name=custom]','My private saved answer')
     await p.click('[data-form=customSave] button[type=submit]')
     await p.locator('[data-screen=review]').waitFor()
     assert(await p.locator('.logo').evaluate(e=>e.getBoundingClientRect().height<52))
-    const stops={question:'question',priorities:'priorities',matches:'matches',consent:'session',call:'session',advisor:'advisor',engagement:'after',report:'after',survey:'finish'}
+    const stops={question:'question',priorities:'priorities',matches:'matches',consent:'session',call:'session',advisor:'advisor',engagement:'engagement',engagementAdviser:'engagement-advisor',engagementCall:'engagement',report:'engagement',survey:'finish'}
     for(const [key,screen] of Object.entries(stops)){
      await act(p,'demoMenu')
-     assert.equal(await p.locator('#sheet [data-act^="demoJump:"]').count(),9)
+     assert.equal(await p.locator('#sheet [data-act^="demoJump:"]').count(),11)
      if(key==='advisor')await p.screenshot({path:'/private/tmp/wifaq-shortcut-menu-'+lang+'.png'})
      await act(p,'demoJump:'+key)
      await p.locator('[data-screen='+screen+']').waitFor()
@@ -118,7 +119,7 @@ async function run(){
      assert(!(await p.locator('.panel').innerText()).includes('My private saved answer'))
      assert(!(await p.locator('.panel').innerText()).includes('My saved name'))
      if(key==='call')assert(await p.locator('.call').isVisible())
-     if(key==='report')assert(await p.locator('.report').isVisible())
+     if(key==='report')assert(await p.locator('.engReport').isVisible())
      if(key==='survey'){
       assert.equal(await p.locator('[data-form=survey] button[type=submit]').count(),0)
       await p.locator('[name=enjoyment][value="10"]').check()
@@ -135,14 +136,14 @@ async function run(){
      assert.equal(await p.locator('.demoStrip').count(),0)
     }
     // The normal finish button after jumping still cannot count a presentation.
-    await act(p,'demoMenu');await act(p,'demoJump:engagement');await act(p,'after-finish')
+    await act(p,'demoMenu');await act(p,'demoJump:report');await act(p,'eng-finish')
     await p.locator('[data-screen=finish]').waitFor()
     const counts=await (await p.request.get(endpoint)).json()
     assert.deepEqual(counts,{registered:lang==='en'?1:2,completed:0})
     assert.deepEqual(await (await p.request.get(origin+'/api/survey')).json(),{responses:0,enjoyment:null,community:null,overall:null})
     await act(p,'demoExit')
     for(const raw of posts){const body=JSON.parse(raw);assert.equal(body.step,'register')}
-    console.log('Passed nine presentation jumps, reload, restoration and unchanged public metrics',lang,width)
+    console.log('Passed eleven presentation jumps, reload, restoration and unchanged public metrics',lang,width)
     await p.close()
    }
    assert.deepEqual(errors,[])

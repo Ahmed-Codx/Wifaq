@@ -16,7 +16,7 @@ def data(path, mime):
     return 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode()
 
 def bundle():
-    css = '\n'.join(read(file) for file in (WEB / 'base.css', HERE / 'flow.css', HERE / 'priority.css', HERE / 'home.css', HERE / 'feedback.css', HERE / 'access.css', HERE / 'themes.css'))
+    css = '\n'.join(read(file) for file in (WEB / 'base.css', HERE / 'flow.css', HERE / 'priority.css', HERE / 'home.css', HERE / 'feedback.css', HERE / 'access.css', HERE / 'themes.css', HERE / 'engagement.css'))
     for font in ['dm-sans-latin-wght-normal.woff2', 'readex-pro-arabic-wght-normal.woff2',
                  'amiri-arabic-400-normal.woff2', 'cormorant-garamond-latin-wght-normal.woff2',
                  'noto-naskh-arabic-arabic-wght-normal.woff2']:
@@ -38,7 +38,7 @@ def bundle():
                      'const art=' + json.dumps(artwork),
                      'const questions=' + read(HERE / 'questions.json'),
                      read(HERE / 'engine.js'), read(HERE / 'advisor.js'), continuation(),
-                     read(HERE / 'flow.js'), read(HERE / 'access.js'), read(HERE / 'home.js'), read(HERE / 'survey.js'), read(HERE / 'cases.js'), read(HERE / 'shortcuts.js'), read(HERE / 'events.js'),
+                     read(HERE / 'flow.js'), read(HERE / 'access.js'), read(HERE / 'home.js'), read(HERE / 'survey.js'), read(HERE / 'cases.js'), read(HERE / 'engagement.js'), read(HERE / 'process-map.js'), read(HERE / 'shortcuts.js'), read(HERE / 'events.js'),
                      read(HERE / 'feedback.js'), 'show()'])
     notices = '\n'.join(read(ROOT / 'licenses' / name) for name in ['dm-sans.txt','readex-pro.txt','lucide.txt','amiri.txt',
                    'cormorant-garamond.txt','noto-naskh-arabic.txt'])
@@ -63,6 +63,10 @@ def bundle():
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(html, encoding='utf8')
     print(OUT.name, OUT.stat().st_size, 'bytes')
+    map_js = read(HERE / 'process-map.js')
+    map_page = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wifaq process map</title><style>'+css+'body{padding:28px 0 50px}main{max-width:960px!important}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.processMap{margin-top:24px}</style><main class="wrap"><header><h1>Wifaq · Process map</h1><button class="btn secondary" id="lang">العربية</button></header><div id="map"></div></main><script>'
+    map_page += "const ui={lang:location.hash==='#ar'?'ar':'en'};const t=(ar,en)=>ui.lang==='ar'?ar:en;"+map_js+";function render(){document.documentElement.lang=ui.lang;document.documentElement.dir=t('rtl','ltr');document.getElementById('map').innerHTML=processMap();document.getElementById('lang').textContent=t('English','العربية')}document.getElementById('lang').onclick=()=>{ui.lang=t('en','ar');render()};render();</script>"
+    (OUT.parent / 'Wifaq-Process-Map.html').write_text(map_page, encoding='utf8')
 
 if __name__ == '__main__':
     bundle()

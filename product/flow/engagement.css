@@ -1,0 +1,49 @@
+.engNext,.engPlan,.engReport,.engFocus{border:1px solid var(--line);border-radius:var(--radius);padding:21px;display:grid;gap:14px;min-width:0}
+.engNext{background:var(--paper)}
+.engTopics{display:flex;flex-wrap:wrap;gap:12px}
+.engTopics>span{display:flex;align-items:center;gap:8px;border-radius:var(--control,12px);background:var(--hint);color:var(--deep);padding:9px 12px}
+.engTopics small{font-size:.79rem}
+.engControls{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:16px}
+.engControls .link{font-size:.9rem}
+.engHistory{padding-block:14px;border-bottom:1px solid var(--line);display:grid;gap:11px}
+.engHistory p,.engReport p{white-space:pre-wrap}
+.engHistory form{margin-top:10px}
+.engFocus{background:var(--hint)}
+.engFocus h2{color:var(--deep);font-size:1.7rem}
+.engFocus p{font-size:1.13rem}
+.engGuests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:10px}
+.engGuests>div{flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center;padding:17px 8px}
+.engGuests strong{font-size:.93rem;word-break:break-word}
+.engGuests small{font-size:.77rem}
+.engGuests>div:last-child{background:var(--peach)}
+#engTimer{font-variant-numeric:tabular-nums;font-size:1.6rem;color:var(--deep)}
+.engPlanSummary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.engReport small{font-size:.85rem}
+.referenceCard{border-inline-start:3px solid var(--rust);padding:10px 14px;background:var(--paper)}
+.referenceCard>p{font-size:.9rem;margin-top:7px}
+.referenceCard summary{font-size:.88rem}
+.processMap{display:grid;gap:20px}
+.mapGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mapLane{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--surface,white)}
+.mapLane h2{font-size:1.2rem;color:var(--deep);padding-bottom:12px;border-bottom:1px solid var(--line)}
+.mapLane ol{list-style:none;counter-reset:mapStep;display:grid;gap:11px;margin-top:16px}
+.mapLane li{position:relative;padding:12px 13px;padding-inline-start:42px;background:var(--paper);border:1px solid var(--line);border-radius:var(--control,12px);font-size:.94rem;counter-increment:mapStep}
+.mapLane li:before{content:counter(mapStep);position:absolute;inset-inline-start:14px;top:13px;color:var(--rust);font-variant-numeric:tabular-nums;font-weight:650}
+.mapShared{background:var(--hint)}
+.mapShared ol{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.mapShared li:last-child{grid-column:1/-1}
+.mapReuse{padding-inline-start:16px;border-inline-start:3px solid var(--pine);font-size:.93rem}
+#sheet:has(.processMap){width:min(920px,94vw)}
+[data-screen=engagement-advisor] .engPlan .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:720px){
+ .engNext,.engPlan,.engReport,.engFocus{padding:16px;gap:12px}
+ .engTopics{gap:7px}.engTopics>span{padding:8px;font-size:.88rem}.engTopics small{font-size:.73rem}
+ .engGuests{gap:6px}.engGuests>div{padding:14px 4px}.engGuests strong{font-size:.82rem}
+ .engGuests>div:last-child strong{font-size:.9rem}.engGuests b{width:38px;height:38px;font-size:1.2rem}
+ .engFocus h2{font-size:1.45rem}.engFocus p{font-size:1rem}
+ .mapGrid,.mapShared ol{grid-template-columns:1fr}
+ .mapLane{padding:15px}.mapLane li{font-size:.89rem}
+ [data-screen=engagement-advisor] .engPlan .stack{grid-template-columns:1fr}
+}
+
+.engCallControls .btn{flex:1;min-height:52px;border-radius:var(--control,14px);flex-direction:row}

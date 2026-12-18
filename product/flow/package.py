@@ -25,7 +25,7 @@ def package(destination):
         shutil.copyfile(migration, destination / 'drizzle' / migration.name)
     worker=(HERE / 'worker.mjs').read_text()
     (destination / 'worker.mjs').write_text(worker)
-    (dist / 'server/index.js').write_text(worker.replace('__WIFAQ_PREVIEW__', base64.b64encode(OUT.read_bytes()).decode()))
+    (dist / 'server/index.js').write_text(worker.replace('__WIFAQ_PREVIEW__', base64.b64encode(OUT.read_bytes()).decode()).replace('__WIFAQ_PROCESS_MAP__', base64.b64encode((OUT.parent/'Wifaq-Process-Map.html').read_bytes()).decode()))
     print('Bundled', OUT.name, 'and feedback and count endpoints.')
 
 if __name__ == '__main__':
