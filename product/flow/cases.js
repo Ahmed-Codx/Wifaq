@@ -118,11 +118,15 @@ function tracker(){
  ${c.stage==='meet'?plus('met',t('تأكيد لقاء الأسرتين','Confirm families have met'),'users-round'):plus('advisor',t('تسجيل الخطبة بدور المستشارة','Record engagement as adviser'),'headset')}
  ${link('stop',t('إنهاء التعارف','End introduction'),'door-open')}`
 }
+// The simulated case uses the same preference percentage as its detail view.
+function sampleAlignment(c){
+ return `<span class="sampleAlignment">${t('تقارب التفضيلات','Preference alignment')} ${score(envFor(c).match.mutual)}</span>`
+}
 function caseList(){
  const c=current()
  return `${chip(t('المستشارة الأسرية · نورة','Family adviser · Noura'),'headset','sage')}
  ${heading(t('حالاتي','My cases'))}
- ${cta('advisor','clipboard-list',t('حالة تجريبية','Sample case')+' · '+escape(c.id),stageNames()[c.stage]+' · '+date(c.due))}
+ ${cta('advisor','clipboard-list',t('حالة تجريبية','Sample case')+' · '+escape(c.id),stageNames()[c.stage]+' · '+date(c.due)+sampleAlignment(c))}
  ${goBack('tracker',t('العودة للمشارك','Back to participant'))}`
 }
 function record(c){

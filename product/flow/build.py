@@ -26,7 +26,7 @@ def bundle():
     common = common.replace("localStorage.getItem('wifaqLanguage') === 'en'", "location.hash === '#en'")
     common = common.replace("sessionStorage.getItem('wifaqSession')", 'null')
     artwork = {name: data(ROOT / 'assets' / (name+'.webp'), 'image/webp')
-               for name in ['majlis','contemporary','premium','support','heritage']}
+               for name in ['majlis','contemporary','premium','support','heritage','threshold']}
     artwork['logo'] = data(WEB / 'mark.svg', 'image/svg+xml')
     for style, shades in [('heritage', ('#b28747', '#104d3e', '#12382f')),
                           ('premium', ('#a37b54', '#262420', '#151410'))]:

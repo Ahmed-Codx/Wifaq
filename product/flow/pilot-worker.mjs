@@ -2,6 +2,7 @@
 import catalog from './questions.json' with {type:'json'}
 import guideTools from './pilot-guide.js'
 const {chemistrySummary}=guideTools
+const scoreQuestionIds=JSON.stringify(catalog.filter(q=>['C','D'].includes(q.type)&&q.section!=='health'&&q.scoring!=='private').map(q=>q.id))
 const safeHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}
 const reply=(data,status=200,headers={})=>Response.json(data,{status,headers:{...safeHeaders,...headers}})
 const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,'0')).join('')
@@ -140,19 +141,34 @@ export async function pilot(request,env){
  }
  if(route==='/cases'&&!post){
   if(!staff)return fail('permission',403)
-  // Summaries never expose names of accounts, raw answers, reports or survey scores.
+  // Read only numeric comparison choices for fully submitted cases assigned to
+  // this adviser. Keep those inputs separate from the returned progress cards.
   const rows=await all(`SELECT c.id,c.label,c.created,c.expires,c.active,c.closed,c.reviewed,c.adviser_id AS adviserId,
    m.name,m.submitted,m.consent,m.guardian,m.rating IS NOT NULL AS rated,
-   m.answers!='{}' AS started
+   m.answers!='{}' AS started,
+   CASE WHEN c.adviser_id IS ? AND m.submitted=1 AND EXISTS(
+     SELECT 1 FROM pilot_members other WHERE other.case_id=c.id AND other.slot!=m.slot AND other.submitted=1
+   ) THEN (
+     SELECT json_group_object(q.key,json_object('value',json_extract(q.value,'$.value')))
+     FROM json_each(m.answers) q WHERE q.key IN (SELECT value FROM json_each(?))
+     AND json_type(q.value,'$.value')='integer'
+   ) END AS choices
    FROM pilot_cases c JOIN pilot_members m ON c.id=m.case_id
-   WHERE c.owner=? AND (?=1 OR c.adviser_id=?) AND c.expires>? ORDER BY c.created DESC,c.id,m.slot`,workspace,Number(!!owner),assignee,now)
+   WHERE c.owner=? AND (?=1 OR c.adviser_id=?) AND c.expires>? ORDER BY c.created DESC,c.id,m.slot`,assignee,scoreQuestionIds,workspace,Number(!!owner),assignee,now)
   const groups=new Map()
-  for(const {name,submitted,consent,guardian,rated,started,...c} of rows){
-   if(!groups.has(c.id))groups.set(c.id,{...c,assignedToMe:c.adviserId===assignee,members:[]})
-   groups.get(c.id).members.push({name,submitted,consent,guardian,rated,started})
+  for(const {name,submitted,consent,guardian,rated,started,choices,...c} of rows){
+   if(!groups.has(c.id))groups.set(c.id,{card:{...c,assignedToMe:c.adviserId===assignee,members:[]},inputs:[]})
+   const {card,inputs}=groups.get(c.id)
+   card.members.push({name,submitted,consent,guardian,rated,started})
+   if(choices)inputs.push({submitted,answers:JSON.parse(choices)})
   }
-  const cases=Array.from(groups.values())
-  for(const c of cases){c.stage=stageOf(c);delete c.reviewed;for(const m of c.members)delete m.rated}
+  const cases=Array.from(groups.values(),({card,inputs})=>{
+   card.stage=stageOf(card)
+   delete card.reviewed
+   for(const m of card.members)delete m.rated
+   if(card.assignedToMe)card.chemistryPercent=chemistrySummary(catalog,inputs)?.overall??null
+   return card
+  })
   return reply({cases})
  }
  if(route==='/cases'&&request.method==='POST'){

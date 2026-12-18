@@ -90,7 +90,13 @@ async function counts(request,db,url) {
       db.prepare(write).bind(hash)
     ])
   }
-  const totals=await db.prepare('SELECT (SELECT count(*) FROM demo_registrations) AS registered, (SELECT count(*) FROM demo_completions) AS completed').first()
+  // The public figure is a site-wide count of cases on file, independent
+  // of demo browsers. Exclude expired records even before pilot cleanup runs.
+  const totals=await db.prepare(`SELECT
+    (SELECT count(*) FROM demo_registrations) AS registered,
+    (SELECT count(*) FROM demo_completions) AS completed,
+    (SELECT count(*) FROM pilot_cases WHERE expires > ?) AS cases`
+  ).bind(Math.floor(Date.now()/1000)).first()
   return Response.json(totals,{headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}})
 }
 

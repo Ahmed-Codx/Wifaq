@@ -51,7 +51,6 @@ function pickAccount(id){
  model.preview=id
  applyTheme()
  for(const b of document.querySelectorAll('.accountRow'))b.setAttribute('aria-pressed',b.dataset.act==='account:'+id)
- for(const image of document.querySelectorAll('.accountArt img'))image.classList.toggle('selected',image.dataset.scene===theme())
  storeState()
 }
 function signIn(displayName){
@@ -81,9 +80,6 @@ function pathScreen(){
  ${heading(t('أي رحلة تناسبك؟','Which journey is right for you?'))}
  ${pathChoices()}`
 }
-function accountVisual(){
- return `<figure class="portico accountArt">${['heritage','contemporary','premium'].map(style=>`<img alt="" src="${art[style]}" data-scene="${style}" class="${theme()===style?'selected':''}">`).join('')}</figure>`
-}
 function accountBar(){
  const label=accountName(staff()?'advisor':model.account)
  return btn('menu',label,staff()?'headset':'user-round','link userMenu',`aria-haspopup="dialog" aria-label="${label} · ${t('قائمة الحساب','Account menu')}"`)
@@ -108,7 +104,7 @@ function desk(){
  <div class="split caseHeading"><h2>${t('حالاتي','My cases')}</h2><small>${t('حالة تجريبية واحدة','1 sample case')}</small></div>
  <button class="caseRow" data-act="advisor"><span class="caseNo"><bdi>${escape(c.id)}</bdi></span>
  <span><b>${c.recommendations[1]?t('حُفظت التوصية','Recommendation saved'):t('مراجعة الاستبيان','Questionnaire review')}</b>
- <small>${t('أرسل الطرفان إجاباتهما','Both participants submitted')} · ${t('للمراجعة بحلول ','Review by ')}${date(c.due)}</small></span>${chevron()}</button>
+ <small>${t('أرسل الطرفان إجاباتهما','Both participants submitted')} · ${t('للمراجعة بحلول ','Review by ')}${date(c.due)}</small>${sampleAlignment(c)}</span>${chevron()}</button>
  ${btn('demoJump:engagementAdviser',t('عرض حالة خِطبة تجريبية','Open sample engagement case'),'headset','secondary')}
  <div class="quiet">${icon('lock-keyhole',16)}${t('بيانات تجريبية · للمستشارة فقط','Fictional case · Adviser only')}</div>`
 }

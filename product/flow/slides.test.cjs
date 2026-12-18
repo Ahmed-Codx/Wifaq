@@ -23,6 +23,12 @@ const url=pathToFileURL(resolve(__dirname,'../../output/Wifaq-Journey.html')).hr
    await page.goto(url+'#'+lang)
    await page.evaluate(()=>document.fonts.ready)
    await goto(0)
+   const images=await page.locator('.scene .portico img').evaluateAll(async nodes=>{
+    await Promise.all(nodes.map(n=>n.decode()))
+    return new Set(nodes.map(n=>n.currentSrc)).size
+   })
+   assert.equal(images,4,'Each of the four slides has distinct artwork')
+   assert.equal(await page.locator('[data-total=cases]').count(),0,'Offline mode has no private counts')
    if(width>720){
     await page.mouse.move(width/2,height/2)
     const geometry=await page.locator('#slides').evaluate(v=>({height:v.clientHeight,scene:v.children[0].offsetHeight}))

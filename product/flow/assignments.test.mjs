@@ -415,6 +415,35 @@ test('relay credentials require an active assigned session and never expose the 
 })
 
 
+test('case cards expose only the current overall chemistry to the assigned adviser',async t=>{
+ const {ok,denied,create,join,list,grant,assign,notices}=setup(t)
+ const adviserId=await grant()
+ for(const [id,values,expected] of [['q34',[0,1],60],['q24',[0,2],0],[null,[],null]]){
+  const pair=await create('Card '+id)
+  const card=async who=>(await list(who)).find(c=>c.id===pair.id)
+  for(const slot of [0,1]){
+   const member=await join(pair,slot)
+   const answers=Object.fromEntries(questions.map(q=>[q.id,{value:'custom',custom:'Confidential answer'}]))
+   if(id)answers[id]={value:values[slot]}
+   await ok(member,'/answers',{caseId:pair.id,answers})
+   assert.equal((await card(owner)).chemistryPercent,null,'No comparison before both submissions')
+   await ok(member,'/answers',{caseId:pair.id,answers,submit:true})
+   await denied(member,'/cases')
+  }
+  const ownCard=await card(owner)
+  assert.equal(ownCard.chemistryPercent,expected)
+  assert.equal(ownCard.chemistryPercent,(await ok(owner,'/case?caseId='+pair.id)).case.chemistry.overall)
+  assert.doesNotMatch(JSON.stringify(ownCard),/Confidential answer|"(answers|inputs|choices|chemistry|agree|minor|differ|clarify)":/)
+  await assign(pair.id,adviserId)
+  assert.ok(!('chemistryPercent' in await card(owner)))
+  assert.equal((await card(friend)).chemistryPercent,expected)
+  assert.doesNotMatch(JSON.stringify(await notices(friend)),/chemistryPercent|Confidential answer/)
+  await assign(pair.id,null)
+  assert.equal(await card(friend),undefined)
+  assert.equal((await card(owner)).chemistryPercent,expected)
+ }
+})
+
 test('chemistry stays adviser-only until publication and shared summaries never reveal answers',async t=>{
  const {ok,call,denied,create,join,submit,grant,assign}=setup(t)
  const pair=await create('Chemistry'),other=await create('Other')
@@ -444,7 +473,10 @@ test('chemistry stays adviser-only until publication and shared summaries never 
  assert.equal(ca.closed,0,'Publication does not finish the case')
  assert.ok(!JSON.stringify(ca.chemistry).includes('Confidential answer'))
  assert.ok(ca.members.every(m=>!m.answers))
- assert.ok(!JSON.stringify(await ok(owner,'/cases')).includes('chemistry'))
+ const cards=(await ok(owner,'/cases')).cases
+ assert.equal(cards.find(c=>c.id===id).chemistryPercent,100)
+ assert.equal(cards.find(c=>c.id===other.id).chemistryPercent,null)
+ assert.doesNotMatch(JSON.stringify(cards),/"(chemistry|answers|choices|agree|minor|differ|clarify)":/)
  await ok(owner,'/chemistry',{caseId:id,publish:false})
  assert.equal((await ok(b,route)).case.chemistry,null)
  assert.equal((await ok(owner,route)).case.chemistry.overall,100)
@@ -471,6 +503,7 @@ test('graded chemistry requires adviser republication before an earlier shared r
  assert.equal(adviser.chemistry.version,2)
  assert.equal(adviser.chemistryNeedsUpdate,true)
  assert.equal(adviser.chemistry.overall,100)
+ assert.equal((await ok(owner,'/cases')).cases[0].chemistryPercent,100,'The adviser card uses the current private score, even when participants still see the earlier one')
  for(const who of [a,b]){
   const visible=(await ok(who,route)).case
   assert.deepEqual(visible.chemistry,earlier)

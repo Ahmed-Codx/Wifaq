@@ -11,7 +11,7 @@
 .inboxSummary{display:grid;gap:11px;width:100%;grid-template-columns:minmax(0,1fr);min-width:0;padding:24px;background:white;color:var(--ink);text-align:start;font-weight:400;border:none;border-radius:0}
 button.inboxSummary:hover{background:#f4f8f5}
 button.inboxSummary:focus-visible{outline:2px solid var(--brand);outline-offset:-4px}
-.inboxCaseTitle,.inboxNext,.inboxTools,.inboxAdviser{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.inboxCaseTitle,.inboxPeople,.inboxNext,.inboxTools,.inboxAdviser{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .inboxCaseTitle b{font-size:23px;line-height:1.3;font-weight:600}
 .inboxStage{display:inline-flex;align-items:center;gap:8px;border-radius:20px;font-weight:600;font-size:14px;padding:5px 12px;color:#52605c;background:#f0f3f2}
 .inboxStage:before{content:'';width:7px;height:7px;background:currentColor;border-radius:50%}
@@ -22,6 +22,8 @@ button.inboxSummary:focus-visible{outline:2px solid var(--brand);outline-offset:
 .inboxStage[data-stage=session]:before{background:#b5efd1}
 .inboxNames{font-size:16px}
 .inboxNames small{font-weight:500;margin-inline-start:4px}
+.inboxChemistry{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#53645f;font-weight:500}
+.inboxChemistry bdi{font-size:25px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--brand)}
 .inboxNext{color:#53645f;font-size:14px;gap:4px}
 .inboxNext strong{color:var(--brand);font-size:15px;font-weight:600}
 .inboxTools,.inboxAudit{border-top:1px solid var(--line);background:#fcfdfa;padding:10px 24px}

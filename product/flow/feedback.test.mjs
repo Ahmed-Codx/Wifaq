@@ -9,6 +9,7 @@ const db=new DatabaseSync(':memory:')
 db.exec(readFileSync(new URL('./drizzle/0000_feedback.sql',import.meta.url),'utf8'))
 db.exec(readFileSync(new URL('./drizzle/0001_counts.sql',import.meta.url),'utf8'))
 db.exec(readFileSync(new URL('./drizzle/0002_surveys.sql',import.meta.url),'utf8'))
+db.exec(readFileSync(new URL('./drizzle/0003_private_pilot.sql',import.meta.url),'utf8'))
 const env={DB:{
   prepare(sql){
     const stmt=db.prepare(sql)

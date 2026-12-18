@@ -14,7 +14,7 @@ Open [Wifaq-Journey.html](../../output/Wifaq-Journey.html) in a browser after do
 
 The owner signs in with ChatGPT and creates one case per couple. Each case supplies two single-use invitations. Participants enter a first name or nickname and gender, consent to the trial, and receive a secret return code. No email, phone number or national identity is collected from participants. This code is a credential and must stay private.
 
-Under **Adviser access**, the owner can invite another ChatGPT account, share the sign-in link manually and assign couples once the invitation is accepted. Each card shows the current stage. The bell lists updates for the signed-in adviser's assignments, with optional browser alerts while the page is open. Only the assigned adviser can open a case. Transferring a case or revoking its adviser ends any live call and resets session approvals. The owner can see the activity log. See the [private trial guide](PRIVATE-PILOT.md).
+Under **Adviser access**, the owner can invite another ChatGPT account, share the sign-in link manually and assign couples once the invitation is accepted. Each card shows the current stage. After both participants submit, only their assigned adviser sees the current chemistry percentage on the card. The bell lists updates for the signed-in adviser's assignments, with optional browser alerts while the page is open. Only the assigned adviser can open a case. Transferring a case or revoking its adviser ends any live call and resets session approvals. The owner can see the activity log. See the [private trial guide](PRIVATE-PILOT.md).
 
 The questionnaire and answer review use the participant's selected gender in both languages. Private questionnaires are stored server-side. Partners cannot fetch one another’s answers. The adviser sees submitted answers only. Both submissions, both participants’ consent and both self-reported parent approvals are required before a shared session starts. The adviser can compare responses, set a live topic, join optional browser audio, issue a shared report and collect two survey ratings. A participant can stop a session. This is independent of the public demo and its sample role switching.
 
@@ -77,11 +77,13 @@ Use fictional data only. Identity, approval, invitations, audio, AI notes, role 
 
 The person receiving an introduction sees an abbreviated profile and shared themes. Private answers, free text, notes and health information stay out of participant profiles and printable reports. The simulated adviser view compares private submissions. The conversation is optional. The optional pre-engagement call can be completed only once. Engagement sessions are a separate, repeatable programme. The shared report contains the selected discussion topics, shared recaps and the opinion written in the demo adviser view. Private questionnaire answers and adviser notes are excluded from its download.
 
-## Live demo counters
+## Live homepage counters
+
+**Private cases** counts each case on file across all advisers once, starting when the case is created. This includes pending invitations and finished cases until deletion or expiry. The public count contains no names, answers, chemistry scores or case identifiers. The offline file omits this count.
 
 The hosted homepage shows how many browsers signed up for the demo and how many reached the final screen. The first participant sign-in counts as a registration. Opening the adviser workspace does not add a registration. A completion counts after selecting **Finish journey and rate Wifaq** on the engagement report. Stopping or withdrawing does not count as completion. The homepage refreshes every 15 seconds while visible and on return.
 
-A random ID and milestone flags stay in browser storage across resets. The website receives only that ID and the milestone for each count. The database stores hashes for duplicate detection. Reloading, repeating a demo or retrying a request with the same ID counts once. Separate devices, cleared storage and shared browsers can affect the totals. The totals measure demo use and cannot verify people, marriages or external testers. The offline file shows local activity only.
+A random ID and milestone flags stay in browser storage across resets. The website receives only that ID and the milestone for each count. The database stores hashes for duplicate detection. Reloading, repeating a demo or retrying a request with the same ID counts once. Separate devices, cleared storage and shared browsers can affect the totals. The sign-up and finish totals measure demo use and cannot verify people, marriages or external testers. The offline file shows local activity only.
 
 ## Visitor ratings
 

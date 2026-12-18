@@ -11,9 +11,12 @@ async function run(){
   const {default:worker}=await import('./worker.mjs')
   const html=readFileSync(resolve(__dirname,'../../output/Wifaq-Journey.html'))
   const db=new DatabaseSync(':memory:')
-  for(const file of ['0000_feedback.sql','0001_counts.sql','0002_surveys.sql']){
+  for(const file of ['0000_feedback.sql','0001_counts.sql','0002_surveys.sql','0003_private_pilot.sql']){
     db.exec(readFileSync(resolve(__dirname,'drizzle',file),'utf8'))
   }
+  const addCase=db.prepare('INSERT INTO pilot_cases(id,owner,label,created,expires) VALUES(?,?,?,?,?)')
+  const now=Math.floor(Date.now()/1000)
+  for(let i=1;i<=3;i++)addCase.run('case-'+i,'owner','Private label '+i,now,now+3600)
   const env={DB:{
     prepare(sql){
       const stmt=db.prepare(sql)
@@ -71,14 +74,14 @@ async function run(){
     await page.goto(origin+'/#en')
     return page
   }
-  const totals=async(page,registered,completed)=>{
+  const totals=async(page,registered,completed,cases=3)=>{
     const response=await page.request.get(endpoint)
     assert.equal(response.status(),200)
-    assert.deepEqual(await response.json(),{registered,completed})
+    assert.deepEqual(await response.json(),{registered,completed,cases})
     await page.waitForFunction(expected=>{
       const values=Array.from(document.querySelectorAll('.impact .totals strong'),e=>e.textContent.trim())
-      return values.length===2&&values.every((value,i)=>value===String(expected[i]))
-    },[registered,completed])
+      return values.length===3&&values.every((value,i)=>value===String(expected[i]))
+    },[cases,registered,completed])
   }
   const act=(page,key)=>page.locator('[data-act="'+key+'"]:visible').first().click()
   const submitStep=async(page,step,click)=>{
@@ -97,6 +100,22 @@ async function run(){
     const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'reduce'})
     const p=await freshPage(context)
     await p.goto(origin+'/#'+lang)
+    await p.reload()
+    assert.equal(await p.locator('html').getAttribute('lang'),lang)
+    await totals(p,lang==='en'?0:1,0)
+    assert.doesNotMatch(await p.locator('.impact').innerText(),/Private label|NaN/)
+    assert(await p.locator('.onlineTotals').evaluate(n=>n.scrollWidth<=n.clientWidth+1))
+    await act(p,'slide:1')
+    await p.waitForSelector('[aria-current="step"][data-act="slide:1"]')
+    addCase.run('another','owner','Private label',now,now+3600)
+    await act(p,'slide:0')
+    await totals(p,lang==='en'?0:1,0,4)
+    await p.locator('.surveyImpact summary').click()
+    db.exec("DELETE FROM pilot_cases WHERE id='another'")
+    await p.evaluate(()=>window.dispatchEvent(new Event('online')))
+    await totals(p,lang==='en'?0:1,0)
+    assert(await p.locator('.surveyImpact details').evaluate(d=>d.open))
+    await p.locator('.surveyImpact summary').click()
     await p.click('.bar [data-act="slide:3"]');await act(p,'choose:matching')
     const form=p.locator('[data-form=customSignin]')
     assert.equal(await form.locator('input:not([type=radio])').count(),1)
@@ -111,7 +130,7 @@ async function run(){
     await act(p,'demoMenu');await act(p,'demoJump:report');await act(p,'eng-finish')
     await p.locator('[data-screen=finish]').waitFor()
     assert.equal(await p.locator('[data-form=survey] button[type=submit]').count(),0)
-    assert.deepEqual(await (await p.request.get(endpoint)).json(),{registered:lang==='en'?1:2,completed:0})
+    assert.deepEqual(await (await p.request.get(endpoint)).json(),{registered:lang==='en'?1:2,completed:0,cases:3})
     await p.locator('.demoStrip [data-act=demoExit]').click()
     await p.locator('[data-screen=intro]').waitFor()
     await act(p,'menu');await p.click('#sheet [data-act=signout]')

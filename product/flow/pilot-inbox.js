@@ -56,8 +56,15 @@ function inboxSummary(c){
   const progress=m.submitted?t('Submitted','تم الإرسال'):m.started?t('In progress','قيد الإجابة'):t('Not started','لم يبدأ بعد')
   return `<bdi>${e(label)}</bdi>${c.stage==='questionnaire'&&progress?` <small>${progress}</small>`:''}`
  }).join(' · ')
+ const chemistry=Number.isFinite(c.chemistryPercent)
+  ?`${t('Chemistry','التقارب')} <bdi dir="ltr">${c.chemistryPercent}%</bdi>`
+  :people.length===2&&people.every(m=>m.submitted)
+   ?t('No comparable choices','لا توجد اختيارات قابلة للمقارنة')
+   :t('Chemistry pending','بانتظار نتيجة التقارب')
  return `<span class="inboxCaseTitle"><b><bdi>${e(c.label)}</bdi></b><span class="inboxStage" data-stage="${e(c.stage)}">${inboxStage(c.stage)}</span></span>
-  ${names?`<span class="inboxNames">${names}</span>`:''}
+  <span class="inboxPeople"><span class="inboxNames">${names}</span>
+   ${c.assignedToMe?`<span class="inboxChemistry">${chemistry}</span>`:''}
+  </span>
   <span class="inboxNext">${c.assignedToMe||c.stage!=='review'?details[c.stage]||'':t('Session ended','انتهت الجلسة')}${c.assignedToMe?`<strong>${t('Open case →','فتح الحالة ←')}</strong>`:''}</span>`
 }
 

@@ -11,14 +11,15 @@ function saveMilestone(){
 function impact(){
  const localTotals={registered:+!!milestone.register,completed:+!!milestone.complete}
  const figures=onlineDemo?totals:localTotals
- const display=key=>figures?new Intl.NumberFormat(t('ar-AE','en')).format(figures[key]):'—'
+ const display=key=>Number.isSafeInteger(figures?.[key])?new Intl.NumberFormat(t('ar-AE','en')).format(figures[key]):'—'
  const caption=!onlineDemo?t('تجربة محلية · هذا المتصفّح فقط','Offline demo · This browser only'):
- countingFailed?t('تعذّر تحديث الأعداد','Update unavailable'):!figures?t('جارٍ تحديث الأعداد','Updating totals'):t('مباشر · تجربة وِفاق','Live · Wifaq demo')
+ countingFailed?t('تعذّر تحديث الأعداد','Update unavailable'):!figures?t('جارٍ تحديث الأعداد','Updating totals'):t('مباشر · وِفاق بالأرقام','Live · Wifaq in numbers')
  return `<section class="impact" aria-label="${t('وِفاق بالأرقام','Wifaq in numbers')}">
  <small class="${figures&&onlineDemo&&!countingFailed?'isLive':''}">${caption}</small>
- <div class="totals">
- <div>${icon('users-round',22)}<strong>${display('registered')}</strong><span>${t('سجّلوا في التجربة','Registrations')}</span></div>
- <div>${icon('badge-check',22)}<strong>${display('completed')}</strong><span>${t('وصلوا للخطوة الأخيرة','Reached the final step')}</span></div>
+ <div class="totals${onlineDemo?' onlineTotals':''}">
+ ${onlineDemo?`<div>${icon('clipboard-list',22)}<strong data-total="cases">${display('cases')}</strong><span>${t('الحالات الخاصة','Private cases')}</span></div>`:''}
+ <div>${icon('users-round',22)}<strong data-total="registered">${display('registered')}</strong><span>${t('سجّلوا للتجربة','Demo sign-ups')}</span></div>
+ <div>${icon('badge-check',22)}<strong data-total="completed">${display('completed')}</strong><span>${t('أكملوا التجربة','Demo finishes')}</span></div>
  </div>${surveyImpact()}</section>`
 }
 async function countsRequest(step){
@@ -32,8 +33,24 @@ async function countsRequest(step){
   if(!response.ok)throw Error('Unavailable')
   data=await response.json()
  }finally{clearTimeout(timeout)}
- if(![data.registered,data.completed].every(n=>Number.isSafeInteger(n)&&n>=0)||data.completed>data.registered)throw Error('Invalid response')
+ if(![data.cases,data.registered,data.completed].every(n=>Number.isSafeInteger(n)&&n>=0)||data.completed>data.registered)throw Error('Invalid response')
  totals=data
+}
+function paintTotals(){
+ const el=$('.impact')
+ if(!el)return
+ const next=document.createElement('template')
+ next.innerHTML=impact()
+ const replacement=next.content.firstElementChild
+ // A live update should not close the rating breakdown or move keyboard focus.
+ for(const selector of [':scope > small','.totals','.surveyImpact']){
+  const before=el.querySelector(selector),after=replacement.querySelector(selector)
+  if(selector==='.surveyImpact'&&before.querySelector('details').open)after.querySelector('details').open=true
+  if(before.isEqualNode(after))continue
+  const focused=before.contains(document.activeElement)
+  before.replaceWith(after)
+  if(focused)after.querySelector('summary')?.focus({preventScroll:true})
+ }
 }
 async function refreshCounts(){
  if(!onlineDemo||tallyBusy)return
@@ -51,10 +68,12 @@ async function refreshCounts(){
   countingFailed=false
  }catch{countingFailed=true}
  finally{
-  if(model.screen==='start')try{await surveyRequest()}catch{surveyFailed=true}
   tallyBusy=false
-  const el=$('.impact')
-  if(el)el.outerHTML=impact()
+  paintTotals()
+  if(model.screen==='start'){
+   try{await surveyRequest()}catch{surveyFailed=true}
+   paintTotals()
+  }
  }
 }
 function countStep(step){
@@ -115,7 +134,7 @@ function start(){
    storyVisual('contemporary','sceneCouple'),
    `<div class="quiet">${icon('lock-keyhole',18)}${t('تبقى إجاباتكما خاصة','Your answers stay private')}</div>`),
   chapter(3,resume?t('أكمل رحلتك','Pick up where you left off'):(!model.account&&!model.entry?t('اختر رحلتك','Choose your journey'):t('تسجيل الدخول إلى وِفاق','Sign in to Wifaq')),'',
-   resume?storyVisual(theme(),'sceneLandscape'):accountVisual(),
+   storyVisual('threshold','accountArt'),
    resume?`<div class="paths">${btn('resume',adviserAccount()?t('حالاتي','My cases'):t('متابعة رحلتي','Resume my journey'),'play')+btn('restart',t('بدء تجربة جديدة','Start a new demo'),'refresh-cw','secondary')}</div>`:model.entry?signin()+link('changeEntry',t('تغيير الرحلة','Change journey')):pathChoices())
  ]
  return `<div id="slides" tabindex="0" aria-label="${t('عرض وِفاق','Wifaq presentation')}">${scenes.join('')}</div>
@@ -147,7 +166,9 @@ function prepareSlides(n){
    s.style.setProperty('--fade',String(Math.max(0,1-1.35*Math.max(d,exit))))
   }
   if(sceneIndex!==pos||!$('#slideCount').textContent){
+   const backToTotals=pos===0&&sceneIndex!==0
    sceneIndex=pos
+   if(backToTotals)syncCounts()
    const shortcut=$('.bar [data-act="slide:3"]')
    if(shortcut)shortcut.hidden=pos===3
    $('#slideCount').textContent='0'+(pos+1)+' / 04'
