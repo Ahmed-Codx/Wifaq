@@ -149,6 +149,103 @@ body[data-theme=premium] .narrow{max-width:590px}
  .deskSplit .audioGrid{margin:6px 0 12px}
 }
 
+/* Private case list and owner controls */
+.inboxGrid{display:grid;align-items:start;gap:24px;grid-template-columns:minmax(0,1fr)}
+.inboxGrid.hasOwner{grid-template-columns:minmax(0,1fr) minmax(306px,32%)}
+.inboxGrid:not(.hasOwner) #inboxList{grid-template-columns:repeat(2,minmax(0,1fr))}
+.inboxHeading h1{margin-bottom:22px}
+.inboxJumps{display:none}
+#inboxList,.inboxOwner{display:grid;gap:16px}
+.inboxCase,.inboxEmpty{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;min-width:0;box-shadow:0 3px 12px #132d1b04}
+.inboxEmpty{grid-column:1/-1;padding:34px}
+.inboxEmpty p{margin-bottom:0;color:#53645f}
+.inboxSummary{display:grid;gap:11px;width:100%;grid-template-columns:minmax(0,1fr);min-width:0;padding:24px;background:white;color:var(--ink);text-align:start;font-weight:400;border:none;border-radius:0}
+button.inboxSummary:hover{background:#f4f8f5}
+button.inboxSummary:focus-visible{outline:2px solid var(--brand);outline-offset:-4px}
+.inboxCaseTitle,.inboxNext,.inboxTools,.inboxAdviser{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.inboxCaseTitle b{font-size:23px;line-height:1.3;font-weight:600}
+.inboxStage{display:inline-flex;align-items:center;gap:8px;border-radius:20px;font-weight:600;font-size:14px;padding:5px 12px;color:#52605c;background:#f0f3f2}
+.inboxStage:before{content:'';width:7px;height:7px;background:currentColor;border-radius:50%}
+.inboxStage[data-stage=consent]{background:#faf0df;color:#845115}
+.inboxStage[data-stage=questionnaire],.inboxStage[data-stage=review]{color:#594677;background:#f1eef7}
+.inboxStage[data-stage=ready],.inboxStage[data-stage=complete],.inboxStage[data-stage=report]{color:#225f44;background:#e2f2eb}
+.inboxStage[data-stage=session]{background:#144b3e;color:white}
+.inboxStage[data-stage=session]:before{background:#b5efd1}
+.inboxNames{font-size:16px}
+.inboxNames small{font-weight:500;margin-inline-start:4px}
+.inboxNext{color:#53645f;font-size:14px;gap:4px}
+.inboxNext strong{color:var(--brand);font-size:15px;font-weight:600}
+.inboxTools,.inboxAudit{border-top:1px solid var(--line);background:#fcfdfa;padding:10px 24px}
+.inboxTools form,.inboxTools label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:14px;margin:0}
+.inboxTools select,.inboxTools button{min-height:40px;font-size:14px;padding:7px 12px;margin:0}
+.inboxTools select{flex:1;max-width:310px;padding-inline-end:34px}
+.inboxTools button:disabled{cursor:default}
+.inboxTools .inboxCurrent{flex-basis:100%;color:#53645f}
+.inboxLink.secondary{padding:6px;min-height:38px;font-size:14px;line-height:1.5;border:none;background:none;text-decoration:underline;text-underline-offset:4px}
+.inboxLink[aria-expanded=true]{background:var(--soft)}
+.inboxAudit{font-size:14px}
+.inboxAudit>div{padding:8px 0;display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.inboxAudit>div+div,.inboxAdviser{border-top:1px solid var(--line)}
+.inboxAudit small{margin-inline-start:auto}
+.inboxOwner section,.inboxOwner .card{margin:0;min-width:0;scroll-margin-top:16px}
+.inboxOwner h2{font-size:21px}
+.inboxOwner p,.inboxOwner label{font-size:15px;color:#485750}
+.inboxOwner input{font-size:16px;margin-top:6px}
+.inboxOwner form button{width:100%;margin:6px 0 0}
+#inboxTeam:not(:empty){margin-top:20px}
+.inboxAdviser{font-size:15px;line-height:1.5;padding:14px 0}
+.inboxAdviser small,.inboxAdviser bdi{display:block}
+.inboxAdviser .inboxLink{color:#8e3928}
+#adviserShare{border-radius:14px;background:var(--soft);font-size:14px;padding:16px;margin-top:16px}
+#adviserShare p{margin-top:0;color:var(--ink)}
+#adviserShare a{display:block;user-select:all}
+#adviserShare button{font-size:14px;padding:8px 12px;min-height:40px;margin-top:14px}
+
+/* Keep updates in the signed-in workspace. */
+body[data-theme=premium] header{position:relative}
+#inboxBell{position:relative;min-width:42px}
+#inboxBell[aria-expanded=true]{background:var(--soft)}
+#inboxCount{position:absolute;inset-inline-end:-1px;top:-1px;padding-inline:5px;border-radius:18px;font-size:12px;line-height:18px;min-width:18px;background:var(--brand);color:white}
+#inboxCount:empty{display:none}
+#inboxPanel{position:absolute;z-index:5;top:calc(100% - 6px);inset-inline-end:20px;width:min(430px,calc(100% - 40px));background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 50px #16392f21;overflow:hidden}
+#inboxPanel h2{font-size:20px;margin:0}
+#inboxPanel .spread{padding:12px 18px;border-bottom:1px solid var(--line)}
+#inboxPanel button[data-action=close-notifications]{min-height:40px;min-width:40px;font-size:22px;padding:0}
+#inboxBrowser{width:100%;border-radius:0;border-top:1px solid var(--line);padding:12px 18px}
+#inboxAlerts{padding:0;margin:0;overflow:auto;overscroll-behavior:contain;max-height:min(500px,60vh);list-style:none}
+#inboxAlerts li{padding:14px 18px;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;justify-content:space-between;overflow-wrap:anywhere;font-size:15px}
+#inboxAlerts li+li{border-top:1px solid var(--line)}
+#inboxAlerts li>div{min-width:0;flex:1 1 165px}
+#inboxAlerts li strong,#inboxAlerts li small{display:block}
+#inboxAlerts li small{font-size:13px;color:#53645f}
+.inboxUnread{background:var(--soft)}
+#inboxToast{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:24px;width:max-content;max-width:min(420px,calc(100% - 36px));font-size:15px;line-height:1.5;padding:14px 20px;background:var(--brand);color:white;border-radius:14px;box-shadow:0 8px 26px #14393222;pointer-events:none}
+#inboxToast:empty{padding:0;box-shadow:none}
+
+@media(max-width:880px){
+ .inboxGrid.hasOwner,.inboxGrid:not(.hasOwner) #inboxList{grid-template-columns:minmax(0,1fr)}
+ .inboxHeading h1{margin-bottom:12px}
+ .inboxJumps{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 18px;font-size:15px;font-weight:600;text-underline-offset:4px}
+ #inboxOwner{scroll-margin-top:16px}
+}
+@media(max-width:560px){
+ .inboxSummary,.inboxEmpty{padding:18px}
+ .inboxCaseTitle b{font-size:20px}
+ .inboxTools,.inboxAudit{padding:9px 18px}
+ .inboxTools form{flex-basis:100%}
+ .inboxTools label span{display:none}
+ .inboxTools select{font-size:16px}
+ .inboxTools .inboxLink{padding-inline:0}
+ .inboxAudit small{margin:0;flex-basis:100%}
+ #inboxPanel{inset-inline-end:10px;width:calc(100% - 20px)}
+}
+@media(max-width:385px){
+ body[data-theme=premium] header{padding-inline:10px}
+ body[data-theme=premium] nav{gap:2px}
+ body[data-theme=premium] nav button{padding-inline:4px;font-size:13px}
+ #inboxBell{min-width:38px}
+}
+
 </style></head><body><header><a class="brand" href="/"><img alt="" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NCAzOSIgYXJpYS1oaWRkZW49InRydWUiPjxwYXRoIGQ9Ik0yMCA5QzE0IDEgMiA2IDIgMTdjMCA3IDUgMTEgMTIgMTZsMTAtMTBDMzAgMTcgMjcgMTIgMjAgOVoiIGZpbGw9IiNhMzdiNTQiLz48cGF0aCBkPSJNMjQgOUMzMCAxIDQyIDYgNDIgMTdjMCA3LTUgMTEtMTIgMTZMMjAgMjNDMTQgMTcgMTcgMTIgMjQgOVoiIGZpbGw9IiMyNjI0MjAiLz48cGF0aCBkPSJNMjIgMTBRMTIgMTcgMjIgMjVRMzIgMTcgMjIgMTAiIGZpbGw9IiMxNTE0MTAiLz48L3N2Zz4=">Wifaq</a><nav><button class="secondary" id="language">العربية</button><button class="secondary" id="logout" hidden>Sign out</button></nav></header><main id="app" tabindex="-1"></main><div id="audio"></div><script>
 'use strict';
 const catalog=[
@@ -1454,15 +1551,28 @@ if(invite)history.replaceState(null,'',location.pathname);
 const $=s=>document.querySelector(s),t=(en,ar)=>lang==='ar'?ar:en,e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(act,en,ar,secondary=false)=>`<button data-action="${act}" class="${secondary?'secondary':''}">${t(en,ar)}</button>`;
 const label=q=>t(q.text,q.ar),opts=q=>lang==='ar'?q.optionsAr:q.options;
-const relevant=()=>catalog.filter(q=>!q.show_if||answers.q1?.value!==0);
+const relevant=()=>catalog.filter(q=>!q.show_if||answers.q1?.value!==0).map(q=>participantQuestion(q,auth.member?.gender,false));
 const name=id=>id==='adviser'?t('Family adviser','المستشار الأسري'):data?.case.members.find(m=>m.id===id)?.name||t('Waiting for participant','بانتظار المشارك');
-const errorText=code=>({signin:t('Please sign in.','يرجى تسجيل الدخول.'),permission:t('This account cannot open this case.','هذا الحساب غير مخوّل بفتح هذه الحالة.'),invite:t('This invitation has expired or was already used. Ask your adviser for a new case.','انتهت الدعوة أو استُخدمت. اطلب دعوة جديدة من المستشار.'),login:t('Check your private return code.','تحقق من رمز العودة الخاص بك.'),rate:t('Please wait a minute and try again.','يرجى الانتظار دقيقة ثم المحاولة.'),incomplete:t('Answer every visible question before submitting.','أجب عن جميع الأسئلة الظاهرة قبل الإرسال.'),consent:t('Both questionnaires and both participants’ consent and parent approvals are required.','يلزم إرسال الاستبيانين وموافقة الطرفين وتأكيد موافقة ولي أمر كل طرف.'),locked:t('This step is locked. Refresh to see the latest state.','هذه الخطوة مقفلة. حدّث الصفحة لرؤية الحالة الحالية.'),session:t('The session has changed or ended.','تغيّرت الجلسة أو انتهت.')})[code]||t('Could not save. Please try again.','تعذّر الحفظ. حاول مجددًا.');
+const errorText=code=>({
+ address:t('Enter another person’s ChatGPT email.','أدخل بريد حساب ChatGPT الخاص بالشخص الآخر.'),
+ duplicate:t('Check existing invitations. A maximum of 20 advisers can be listed.','راجع الدعوات الموجودة. الحد الأقصى ٢٠ مستشارًا.'),
+ unavailable:t('This assignment is no longer available. Refresh the list.','تغيّر الإسناد. يرجى تحديث القائمة.'),
+ capacity:t('The pilot supports up to 20 cases.','الحد الأقصى للتجربة ٢٠ حالة.'),
+ signin:t('Please sign in.','يرجى تسجيل الدخول.'),permission:t('This account cannot open this case.','هذا الحساب غير مخوّل بفتح هذه الحالة.'),invite:t('This invitation has expired or was already used. Ask your adviser for a new case.','انتهت الدعوة أو استُخدمت. اطلب دعوة جديدة من المستشار.'),login:t('Check your private return code.','تحقق من رمز العودة الخاص بك.'),rate:t('Please wait a minute and try again.','يرجى الانتظار دقيقة ثم المحاولة.'),incomplete:t('Answer every visible question before submitting.','تجب الإجابة عن جميع الأسئلة الظاهرة قبل الإرسال.'),consent:t('Both questionnaires and both participants’ consent and parent approvals are required.','يلزم إرسال الاستبيانين وموافقة الطرفين وتأكيد موافقة ولي أمر كل طرف.'),locked:t('This step is locked. Refresh to see the latest state.','هذه الخطوة مقفلة. حدّث الصفحة لرؤية الحالة الحالية.'),session:t('The session has changed or ended.','تغيّرت الجلسة أو انتهت.')})[code]||t('Could not save. Please try again.','تعذّر الحفظ. حاول مجددًا.');
 async function api(route,body){const response=await fetch('/api/pilot'+route,{signal:AbortSignal.timeout(15000),method:body?'POST':'GET',credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{})});const r=await response.json();if(!response.ok)throw Object.assign(Error(errorText(r.error)),{status:response.status});return r}
-function shell(content){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#language').textContent=t('العربية','English');$('#logout').hidden=!auth.role;$('#logout').textContent=t('Sign out','تسجيل الخروج');document.body.dataset.theme=auth.role==='adviser'?'premium':auth.member?.gender==='M'?'heritage':'contemporary';$('#app').innerHTML=content+'<p id="error" role="alert"></p>'}
+function shell(content){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#language').textContent=t('العربية','English');$('#logout').hidden=!auth.role;$('#logout').textContent=t('Sign out','تسجيل الخروج');document.body.dataset.theme=auth.role==='adviser'?'premium':auth.member?.gender==='M'?'heritage':'contemporary';$('#app').innerHTML=content+'<p id="error" role="alert"></p>';syncInbox()}
 const notice=()=>`<details class="notice"><summary>${t('Privacy and AI in this trial','الخصوصية والذكاء الاصطناعي في التجربة')}</summary>
- <p>${t('Your adviser can see submitted answers. Your partner cannot. The adviser’s device compares choices, ranks topics and interprets custom responses. Health questions and private requests stay out of this analysis.','يرى المستشار إجاباتك المرسلة ولا يراها شريكك. يقارن جهاز المستشار الاختيارات ويرتّب المواضيع ويقترح تفسيرًا للإجابات المكتوبة. تُستثنى أسئلة الصحة وطلبات الخصوصية من التحليل.')}</p>
- <p>${t('Speech analysis needs separate permission from both people each session. No audio or transcript is saved by Wifaq. Cases expire after 30 days and are deleted on the next private request. Your adviser can delete yours sooner.','يتطلب تحليل الصوت موافقة مستقلة من الطرفين لكل جلسة. لا يحفظ وِفاق الصوت أو النص. تنتهي الحالات بعد ٣٠ يومًا وتُحذف عند الطلب الخاص التالي، ويمكن للمستشار حذفها قبل ذلك.')}</p></details>`
-function entry(){view='entry';const adviser=location.pathname==='/adviser';shell(`<div class="narrow"><div class="eyebrow">${t('Private pilot','التجربة الخاصة')}</div><h1>${adviser?t('Your adviser workspace','مساحتك كمستشار أسري'):invite?t('Your private profile','ملفك الخاص'):t('Welcome back','أهلًا بعودتك')}</h1>${adviser?`${auth.signedIn?`<p class="notice">${t('This ChatGPT account is not authorized as the adviser. Switch to the account that owns this site.','حساب ChatGPT الحالي غير مخوّل كمستشار. استخدم الحساب المالك للموقع.')}</p><p><a target="_top" href="/signout-with-chatgpt?return_to=%2Fadviser">${t('Switch ChatGPT account','تغيير حساب ChatGPT')}</a></p>`:''}<p>${t('Sign in with the ChatGPT account that owns this Wifaq site. Adviser access is checked on the server.','ادخل بحساب ChatGPT المالك لموقع وِفاق. يتحقق الخادم من صلاحية المستشار.')}</p><a class="button" target="_top" href="/signin-with-chatgpt?return_to=%2Fadviser">${t('Adviser sign-in','دخول المستشار الأسري')}</a><p><a href="/private">${t('Participant sign-in','دخول المشارك')}</a></p>`:invite?`<form data-form="join"><label>${t('First name or nickname','الاسم الأول أو اسم مستعار')}<input name="name" maxlength="40" required autocomplete="given-name"></label><label>${t('Gender','الجنس')}<select name="gender" required><option value="">${t('Choose','اختر')}</option><option value="M">${t('Male','ذكر')}</option><option value="F">${t('Female','أنثى')}</option></select></label>${notice()}<label><input type="checkbox" name="consent" required>${t('I am 18 or older. I agree to adviser review and on-device AI comparison of my submitted answers.','عمري ١٨ سنة أو أكثر وأوافق على مراجعة المستشار ومقارنة إجاباتي المرسلة بالذكاء الاصطناعي على جهازه.')}</label><button>${t('Create my account','إنشاء حسابي')}</button></form>`:`<p>${t('Use your private return code. For a new account, ask your adviser for your own invitation.','استخدم رمز العودة الخاص بك. للحساب الجديد، اطلب دعوتك الخاصة من المستشار.')}</p><form data-form="login"><label>${t('Private return code','رمز العودة الخاص')}<input name="code" required autocomplete="off" spellcheck="false" dir="ltr" maxlength="48"></label><button>${t('Sign in','دخول')}</button></form><p><a href="/adviser">${t('Adviser sign-in','دخول المستشار الأسري')}</a></p>`}</div>`)}
+ <p>${t('Only the assigned adviser can view submitted answers. The owner can change your adviser. Your partner cannot see your answers. The adviser’s device compares choices, ranks topics and interprets custom responses. Health questions and private requests stay out of this analysis.','يرى المستشار المعيّن وحده إجاباتك المرسلة ولا يراها الطرف الآخر. يمكن لمالك المنصة تغيير المستشار. يقارن جهاز المستشار الاختيارات ويرتّب المواضيع ويقترح تفسيرًا للإجابات المكتوبة. تُستثنى أسئلة الصحة وطلبات الخصوصية من التحليل.')}</p>
+ <p>${t('Speech analysis needs separate permission from both people each session. No audio or transcript is saved by Wifaq. Cases expire after 30 days and are deleted on the next private request. The site owner can delete your case sooner.','يتطلب تحليل الصوت موافقة مستقلة من الطرفين لكل جلسة. لا يحفظ وِفاق الصوت أو النص. تنتهي الحالات بعد ٣٠ يومًا وتُحذف عند الطلب الخاص التالي، ويمكن لمالك المنصة حذفها قبل ذلك.')}</p></details>`
+function adviserEntry(){
+ const switchAccount=`<p><a target="_top" href="/signout-with-chatgpt?return_to=%2Fadviser">${t('Switch ChatGPT account','تغيير حساب ChatGPT')}</a></p>`
+ if(auth.pendingAdviser)return `<section><h2>${t('You’re invited to be a family adviser','دعوة للعمل كمستشار أسري')}</h2>
+  <p>${t('You can review submitted answers, lead sessions and share reports for couples assigned to you. Keep their information confidential. The owner can review your activity and revoke access.','يمكنك مراجعة الإجابات المرسلة وإدارة الجلسات وإصدار التقارير للحالات المسندة إليك. حافظ على سرية المعلومات. يمكن للمالك مراجعة سجل النشاط وإلغاء صلاحياتك.')}</p>
+  ${button('accept-adviser','Accept invitation','قبول الدعوة')}${switchAccount}</section>`
+ if(auth.signedIn)return `<p class="notice">${t('This ChatGPT account has no adviser access. Ask the owner to invite the email you use for ChatGPT.','لا يملك هذا الحساب صلاحية المستشار. اطلب من المالك دعوة البريد المستخدم في حساب ChatGPT.')}</p>${switchAccount}`
+ return `<p>${t('Sign in with the owner’s ChatGPT account or the account the owner invited.','سجّل الدخول بحساب المالك في ChatGPT أو بالحساب الذي دعاه المالك.')}</p><a class="button" target="_top" href="/signin-with-chatgpt?return_to=%2Fadviser">${t('Adviser sign-in','دخول المستشار الأسري')}</a>`
+}
+function entry(){view='entry';const adviser=location.pathname==='/adviser';shell(`<div class="narrow"><div class="eyebrow">${t('Private pilot','التجربة الخاصة')}</div><h1>${adviser?t('Your adviser workspace','مساحتك كمستشار أسري'):invite?t('Your private profile','ملفك الخاص'):t('Welcome back','أهلًا بعودتك')}</h1>${adviser?`${adviserEntry()}<p><a href="/private">${t('Participant sign-in','دخول المشارك')}</a></p>`:invite?`<form data-form="join"><label>${t('First name or nickname','الاسم الأول أو اسم مستعار')}<input name="name" maxlength="40" required autocomplete="given-name"></label><label>${t('Gender','الجنس')}<select name="gender" required><option value="">${t('Choose','اختر')}</option><option value="M">${t('Male','ذكر')}</option><option value="F">${t('Female','أنثى')}</option></select></label>${notice()}<label><input type="checkbox" name="consent" required>${t('I am 18 or older. I agree to the assigned adviser reviewing my submitted answers and using on-device AI to compare them. The owner may reassign my case.','عمري ١٨ سنة أو أكثر. أوافق على مراجعة المستشار المعيّن لإجاباتي المرسلة ومقارنتها بالذكاء الاصطناعي على جهازه. يمكن لمالك المنصة تغيير المستشار.')}</label><button>${t('Create my account','إنشاء حسابي')}</button></form>`:`<p>${t('Use your private return code. For a new account, ask your adviser for your own invitation.','استخدم رمز العودة الخاص بك. للحساب الجديد، اطلب دعوتك الخاصة من المستشار.')}</p><form data-form="login"><label>${t('Private return code','رمز العودة الخاص')}<input name="code" required autocomplete="off" spellcheck="false" dir="ltr" maxlength="48"></label><button>${t('Sign in','دخول')}</button></form><p><a href="/adviser">${t('Adviser sign-in','دخول المستشار الأسري')}</a></p>`}</div>`)}
 let revision=0
 async function loadCase(id,render=true){
  const rev=++revision
@@ -1476,7 +1586,6 @@ async function loadCase(id,render=true){
  if(!data.case.speechAllowed)revokeSpeech()
  if(render)dashboard()
 }
-async function cases(){revision++;resetDesk();view='cases';caseId='';data=null;const r=await api('/cases');shell(`<div class="eyebrow">${t('Family adviser','المستشار الأسري')}</div><h1>${t('Your couples','حالاتك')}</h1><p>${t('Create a private case, then send each person their own invitation.','أنشئ حالة خاصة وأرسل لكل شخص دعوته المستقلة.')}</p><form data-form="create" class="card caseForm"><label>${t('Case label · no full names needed','اسم الحالة · لا حاجة لأسماء كاملة')}<input name="label" maxlength="40" required placeholder="${t('Couple A','الحالة أ')}"></label><button>${t('Create a couple’s case','إنشاء حالة للزوجين')}</button></form>${invites?invitationCard():''}${r.cases.map(c=>`<button class="case" data-action="case:${e(c.id)}"><span><b>${e(c.label)}</b><br><small>${e(c.members.map(m=>m.name||t('Not joined','لم ينضم')).join(' · '))} · ${c.closed?t('Report issued','صدر التقرير'):c.active?t('Session active','جلسة نشطة'):t('Preparing','قيد الإعداد')}</small></span></button>`).join('')||`<p>${t('No cases yet. Create one for each of your two couples.','لا توجد حالات بعد. أنشئ حالة لكل زوجين.')}</p>`}${notice()}`)}
 function invitationCard(){return `<section><h2>${t('Send separately · each invitation works once','أرسل كل دعوة منفصلة · تُستخدم مرة واحدة')}</h2><p class="muted">${t('Invitations expire after 7 days. These links are shown only now.','تنتهي الدعوات بعد ٧ أيام. تظهر الروابط الآن فقط.')}</p>${invites.invites.map((s,i)=>`<label>${t('Participant','المشارك')} ${i+1}<span class="code">${e(location.origin+'/join#join='+s)}</span></label>${button('copy:'+i,'Copy invitation','نسخ الدعوة',true)}`).join('')}${button('dismiss-invites','I saved the invitations','حفظت الدعوات',true)}</section>`}
 function dashboard(){
  view='dashboard'
@@ -1489,7 +1598,91 @@ function dashboard(){
  shell(banner+secret+report+(!c.active&&!c.closed?people:'')+(adviser?adviserPanel():c.active?sessionPanel():c.closed?surveyForm():participantPanel())+notice())
  if(c.active)renderSpeakers()
 }
-function participantPanel(){const s=data.self,c=data.case;return `${!s.submitted?`<section><h2>${t('Your private questionnaire','استبيانك الخاص')}</h2><p>${t('One question at a time. You can write your own answer or choose to discuss it privately.','سؤال واحد في كل مرة. يمكنك كتابة إجابتك أو اختيار مناقشتها على انفراد.')}</p>${button('question','Continue questionnaire','متابعة الاستبيان')}</section>`:`<p class="notice">${t('Your answers have been submitted privately to the adviser. Your partner cannot view them.','أُرسلت إجاباتك للمستشار بشكل خاص. لا يستطيع شريكك الاطّلاع عليها.')}</p>`}${!c.closed?`<form data-form="consent" class="card"><h2>${t('Before a session','قبل الجلسة')}</h2><label><input type="checkbox" name="consent" ${s.consent?'checked':''} ${c.active?'disabled':''}>${t('I freely agree to a conversation with my partner and adviser.','أوافق بحرية على الحوار مع شريكي والمستشار.')}</label><label><input type="checkbox" name="guardian" ${s.guardian?'checked':''} ${c.active?'disabled':''}>${t('My parent or guardian has approved this conversation.','وافق والدي أو ولي أمري على هذا الحوار.')}</label><p class="muted">${t('This records your declaration; Wifaq has not independently verified parent approval.','يُسجّل هذا إقرارك، ولم يتحقق وِفاق بشكل مستقل من موافقة ولي الأمر.')}</p>${!c.active?`<button>${t('Save consent','حفظ الموافقة')}</button>`:''}</form>`:''}${!c.active&&!c.closed?`<p>${t('Your adviser can start once both people submit and all approvals are recorded. This page updates automatically.','يستطيع المستشار البدء بعد إرسال الاستبيانين وتسجيل الموافقات. تتحدث الصفحة تلقائيًا.')}</p>`:''}`}
+function participantPanel(){const s=data.self,c=data.case;return `${!s.submitted?`<section><h2>${t('Your private questionnaire','استبيانك الخاص')}</h2><p>${t('One question at a time. You can write your own answer or choose to discuss it privately.','سؤال واحد في كل مرة. يمكنك كتابة إجابتك أو اختيار مناقشتها على انفراد.')}</p>${button('question','Continue questionnaire','متابعة الاستبيان')}</section>`:`<p class="notice">${t('Your answers have been submitted privately to the adviser. Your partner cannot view them.','أُرسلت إجاباتك للمستشار بشكل خاص. لا يستطيع الطرف الآخر الاطّلاع عليها.')}</p>`}${!c.closed?`<form data-form="consent" class="card"><h2>${t('Before a session','قبل الجلسة')}</h2>${c.assignment&&!s.consent?`<p class="notice">${t('Your adviser has changed. Confirm your consent and parent or guardian approval for the new adviser.','تغيّر المستشار المعيّن. أكّد موافقتك وموافقة وليّ أمرك على الجلسة مع المستشار الجديد.')}</p>`:''}<label><input type="checkbox" name="consent" ${s.consent?'checked':''} ${c.active?'disabled':''}>${t('I freely agree to a conversation with my partner and adviser.','أوافق بحرية على الحوار مع الطرف الآخر والمستشار الأسري.')}</label><label><input type="checkbox" name="guardian" ${s.guardian?'checked':''} ${c.active?'disabled':''}>${t('My parent or guardian has approved this conversation.','وافق والدي أو ولي أمري على هذا الحوار.')}</label><p class="muted">${t('Wifaq records your declaration without independently verifying parent approval.','يُسجّل هذا إقرارك، ولم يتحقق وِفاق بشكل مستقل من موافقة ولي الأمر.')}</p>${!c.active?`<button>${t('Save consent','حفظ الموافقة')}</button>`:''}</form>`:''}${!c.active&&!c.closed?`<p>${t('Your adviser can start once both people submit and all approvals are recorded. This page updates automatically.','يستطيع المستشار البدء بعد إرسال الاستبيانين وتسجيل الموافقات. تتحدث الصفحة تلقائيًا.')}</p>`:''}`}
+// Only participant screens use this copy. Keep the shared question IDs and
+// option order so each answer still means the same thing in an adviser review.
+function participantQuestion(q,gender,allowMultiple=true){
+ if(gender!=='M'&&gender!=='F')return q
+ const man=gender==='M'
+ const copy=(text,ar,options=q.options,optionsAr=q.optionsAr)=>({...q,text,ar,options,optionsAr})
+ switch(q.id){
+  case 'q1':
+   return copy(q.text,q.ar,q.options,[...q.optionsAr.slice(0,2),man?'توفّيت زوجتي':'توفّي زوجي'])
+  case 'q7':{
+   const spouse=man?'wife':'husband',partner=man?'زوجتي المستقبلية':'زوجي المستقبلي'
+   return allowMultiple
+    ?copy(`Which age ranges would you consider for your future ${spouse}? Select all that apply.`,`ما الفئات العمرية التي أفضّلها ل${partner}؟ أختار كلّ ما يناسبني.`)
+    :copy(`Which age range would you prefer for your future ${spouse}?`,`ما الفئة العمرية التي أفضّلها ل${partner}؟`)
+  }
+  case 'q8':
+   return man
+    ?copy('Would you consider marrying a woman who was married before?','هل أتقبّل الزواج بامرأة سبق لها الزواج؟',
+      ['Yes','Only if she has no children','No'],['نعم','فقط إذا لم يكن لديها أبناء','لا'])
+    :copy('Would you consider marrying a man who was married before?','هل أتقبّل الزواج برجل سبق له الزواج؟',
+      ['Yes','Only if he has no children','No'])
+  case 'q9':
+   return man
+    ?copy('Would you consider marrying a woman who smokes?','هل أتقبّل الزواج بامرأة تدخّن؟',
+      ['Yes','Only if she smokes occasionally','No'],['نعم','فقط إن كانت تدخّن أحيانًا','لا'])
+    :copy('Would you consider marrying a man who smokes?','هل أتقبّل الزواج برجل يدخّن؟',
+      ['Yes','Only if he smokes occasionally','No'])
+  case 'q10':
+   return man
+    ?copy('What minimum level of education would you like your wife to have?','ما الحدّ الأدنى للمؤهّل الدراسي الذي أفضّله لزوجتي المستقبلية؟')
+    :copy('What minimum level of education would you like your husband to have?','ما الحدّ الأدنى للمؤهّل الدراسي الذي أفضّله لزوجي المستقبلي؟')
+  case 'q11':
+   return {...q,
+    text:man?'Would you be comfortable with your wife working away from home for days at a time?':'Would you be comfortable with your husband working away from home for days at a time?',
+    ar:man?'هل أتقبّل غياب زوجتي لأيام بسبب العمل؟':'هل أتقبّل غياب زوجي لأيام بسبب العمل؟',
+    whyAr:'يمكن للمستشار الأسري توضيح مدّة الغياب إذا كانت المناوبات القصيرة وحدها مقبولة.'
+   }
+  case 'q13':
+   return copy(q.text,q.ar,
+    man?['Independent home','Independent, near my family','Our own section in my family’s home','Open to any of these']
+       :['Independent home','Independent, near my husband’s family','Our own section in my husband’s family home','Open to any of these'],
+    man?['في منزل مستقل','في منزل مستقل قريب من أهلي','في قسم مستقل من منزل أهلي','جميع الخيارات واردة']
+       :['في منزل مستقل','في منزل مستقل قريب من أهل زوجي','في قسم مستقل من منزل أهل زوجي','جميع الخيارات واردة'])
+  case 'q15':
+   return man
+    ?copy('Before having children, how do you picture your wife’s work life?','كيف أتصوّر عمل زوجتي قبل الإنجاب؟',
+      ['She works full time','She works part time','She does not work','It’s her decision'])
+    :copy('Before having children, how do you picture your work life?','كيف أتصوّر عملي قبل الإنجاب؟',
+      ['I work full time','I work part time','I do not work','It’s my decision'],
+      ['أعمل بدوام كامل','أعمل بدوام جزئي','لا أعمل','القرار لي'])
+  case 'q16':
+   return man
+    ?copy('If you have a child, how do you picture your wife’s work life afterwards?','إذا رُزقنا بطفل، كيف أتصوّر عمل زوجتي بعد ولادته؟',
+      ['She continues full time','She works part time or flexibly','She stops working','It’s her decision'])
+    :copy('If you have a child, how do you picture your work life afterwards?','إذا رُزقنا بطفل، كيف أتصوّر عملي بعد ولادته؟',
+      ['I continue full time','I work part time or flexibly','I stop working','It’s my decision'],
+      ['أواصل العمل بدوام كامل','أعمل بدوام جزئي أو مرن','أتوقّف عن العمل','القرار لي'])
+  case 'q17':
+   return man
+    ?copy('If your wife earns a salary, how do you see it being used?','إذا كان لزوجتي راتب، كيف أتصوّر استخدامه؟',
+      ['She keeps it all','She contributes part to the household','We share it all','We decide together'])
+    :copy('If you earn a salary, how do you see it being used?','إذا كان لي راتب، كيف أتصوّر استخدامه؟',
+      ['I keep it all','I contribute part to the household','We share it all','We decide together'],
+      ['أحتفظ به كاملًا','أساهم بجزء منه في مصاريف المنزل','نتشاركه كاملًا','نقرّر معًا'])
+  case 'q18':
+   return copy('Who would you like to manage the household budget?',q.ar,
+    [man?'Me':'My husband','Both of us','Whoever is better at it'],
+    [man?'أنا':'زوجي',...q.optionsAr.slice(1)])
+  case 'q23':
+   return copy('If you have children, who would you prefer to care for them during work hours?','إذا رُزقنا بأطفال، من أفضّل أن يرعاهم خلال ساعات العمل؟',
+    [...q.options.slice(0,3),man?'My wife stays home with them':'I stay home with them'],
+    [...q.optionsAr.slice(0,3),man?'أفضّل أن تتفرّغ زوجتي لرعايتهم':'أفضّل أن أتفرّغ لرعايتهم'])
+  case 'q28':
+   return man
+    ?copy('How do you picture your wife dressing in public?','كيف أتصوّر لباس زوجتي في الأماكن العامة؟')
+    :copy('What would you prefer to wear in public?','ماذا أفضّل أن أرتدي في الأماكن العامة؟',
+      [...q.options.slice(0,2),'My choice'],[...q.optionsAr.slice(0,2),'الخيار لي'])
+  case 'q36':
+   return allowMultiple?q:copy('Which of these interests you most?','أيّ هذه الاهتمامات أقرب إليّ؟')
+  default:return q
+ }
+}
+
+;
 // Only the adviser has both sets of submitted answers. Rows contain catalogue
 // text and a comparison label, never a name, answer or quotation from the pair.
 function adviserGuide(catalog, members, lang) {
@@ -1846,7 +2039,7 @@ function adviserPanel(){
   <label><input type="checkbox" required>${t('I checked this report for private disclosures and consent.','راجعت التقرير للتأكد من الخصوصية والموافقة.')}</label>
   <button>${t('Issue report and finish','إصدار التقرير والإتمام')}</button></form>`:''
  return `<div class="deskSplit"><div class="deskCall">${c.active?sessionPanel():''}${!c.closed?callSetup(c):''}${c.active?'<div id="speechControls">'+speechControls()+'</div>':report}</div><div class="deskPrivate">${c.active?'<div id="liveAnalysis">'+liveAnalysis()+'</div>':''}${guidePanel(c)}</div></div>
- ${!c.active?button('delete-case','Delete this case and its data','حذف الحالة وبياناتها',true):''}`
+ ${auth.isOwner&&!c.active?button('delete-case','Delete this case and its data','حذف الحالة وبياناتها',true):''}`
 }
 function compare(){
  if(!desk||auth.role!=='adviser'||!desk.complete)return
@@ -2283,11 +2476,444 @@ async function joinAudio(){
 
 setInterval(()=>{if(rtc)pollAudio(rtc)},2000)
 
+;
+// Adviser case list. The server determines the role, assignments and visible events.
+const inbox={timer:null,polling:false,toast:null,alerts:null,team:[],rows:[],version:0,notify:false,systemAlert:null}
+
+function inboxStage(stage){
+ return ({
+  invited:t('Invitations','الدعوات'),
+  questionnaire:t('Questionnaire','الاستبيان'),
+  consent:t('Awaiting consent','بانتظار الموافقات'),
+  ready:t('Ready for a session','جاهزان للجلسة'),
+  session:t('In session','الجلسة نشطة'),
+  review:t('Adviser review','مراجعة المستشار'),
+  report:t('Report issued','صدر التقرير'),
+  complete:t('Complete','مكتملة')
+ })[stage]||t('Preparing','قيد التحضير')
+}
+
+function inboxEvent(kind){
+ return ({
+  assigned:t('Case assigned','إسناد الحالة'),
+  joined:t('A participant joined','انضم أحد الطرفين'),
+  submitted:t('Questionnaire submitted','أُرسل استبيان'),
+  ready:t('Both participants are ready','الطرفان جاهزان للجلسة'),
+  consent:t('Consent updated','تغيّرت حالة الموافقة'),
+  withdrawn:t('Session stopped by a participant','أوقف أحد الطرفين الجلسة'),
+  started:t('Session started','بدأت الجلسة'),
+  ended:t('Session ended','انتهت الجلسة'),
+  feedback:t('Feedback received','ورد تقييم'),
+  complete:t('Case complete','اكتملت الحالة'),
+  report:t('Report issued','صدر التقرير'),
+  opened:t('Case opened','فُتحت الحالة'),
+  revoked:t('Adviser access revoked','أُلغي وصول المستشار')
+ })[kind]||t('Case updated','تحديث الحالة')
+}
+
+function inboxTime(seconds){
+ return new Date(Number(seconds)*1000).toLocaleString(lang==='ar'?'ar-AE':'en-GB',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+}
+
+function inboxSummary(c){
+ const people=c.members||[]
+ const count=key=>people.filter(m=>m[key]).length
+ const details={
+  invited:t(`${count('name')} of 2 joined`,`انضم ${count('name')} من ٢`),
+  questionnaire:t(`${count('submitted')} of 2 submitted`,`أرسل ${count('submitted')} من ٢ الاستبيان`),
+  consent:t(`Consent ${count('consent')}/2 · Parent approval declared ${count('guardian')}/2`,`الموافقة ${count('consent')}/٢ · إقرار موافقة ولي الأمر ${count('guardian')}/٢`),
+  ready:t('All approvals recorded','سُجّلت جميع الموافقات'),
+  session:t('Conversation in progress','الحوار جارٍ'),
+  review:t('Plan another session or issue a report','حدّد جلسة أخرى أو أصدر التقرير'),
+  report:t('Awaiting feedback','بانتظار التقييم'),
+  complete:t('Feedback received','ورد التقييم')
+ }
+ const names=people.map((m,i)=>{
+  const label=m.name||t(`Participant ${i+1}`,`المشارك ${i+1}`)
+  const progress=m.submitted?t('Submitted','تم الإرسال'):m.started?t('In progress','قيد الإجابة'):t('Not started','لم يبدأ بعد')
+  return `<bdi>${e(label)}</bdi>${c.stage==='questionnaire'&&progress?` <small>${progress}</small>`:''}`
+ }).join(' · ')
+ return `<span class="inboxCaseTitle"><b><bdi>${e(c.label)}</bdi></b><span class="inboxStage" data-stage="${e(c.stage)}">${inboxStage(c.stage)}</span></span>
+  ${names?`<span class="inboxNames">${names}</span>`:''}
+  <span class="inboxNext">${c.assignedToMe||c.stage!=='review'?details[c.stage]||'':t('Session ended','انتهت الجلسة')}${c.assignedToMe?`<strong>${t('Open case →','فتح الحالة ←')}</strong>`:''}</span>`
+}
+
+function inboxAssignment(c,accepted){
+ const id=e(c.id)
+ const assigned=accepted.find(a=>a.id===c.adviserId)
+ return `<div class="inboxTools">
+  ${assigned?`<small class="inboxCurrent">${t('Assigned to','مسندة إلى')} <bdi dir="ltr">${e(assigned.email)}</bdi></small>`:''}
+  ${accepted.length?`<form data-form="assign">
+   <input type="hidden" name="caseId" value="${id}">
+   <label><span>${t('Adviser','المستشار')}</span><select name="adviserId" aria-label="${t('Adviser for','مستشار الحالة')} ${e(c.label)}">
+    <option value="">${t('You','أنت')}</option>
+    ${accepted.map(a=>`<option value="${e(a.id)}" ${a.id===c.adviserId?'selected':''}>${e(a.email)}</option>`).join('')}
+   </select></label><button class="secondary" disabled>${t('Assign','إسناد')}</button>
+  </form>`:`<small>${t('Assigned to you','مسندة إليك')}</small>`}
+  <button class="secondary inboxLink" data-action="audit:${id}" aria-expanded="false">${t('Activity log','سجل النشاط')}</button>
+ </div><div class="inboxAudit" hidden></div>`
+}
+
+function inboxAssignDraft(form){
+ const current=inbox.rows.find(c=>c.id===form.elements.caseId.value)
+ form.querySelector('button').disabled=(current?.adviserId||'')===form.elements.adviserId.value
+}
+document.addEventListener('change',event=>{
+ const form=event.target.closest('[data-form=assign]')
+ if(form)inboxAssignDraft(form)
+})
+
+function inboxCards(rows,team){
+ const root=$('#inboxList')
+ if(!root)return
+ const previous=inbox.rows
+ inbox.rows=rows
+ inbox.team=team
+ const accepted=team.filter(a=>a.accepted)
+ // Replace controls only when their available choices or access change.
+ const keys=JSON.stringify([rows.map(c=>[c.id,c.assignedToMe,c.adviserId]),accepted])
+ if(inbox.keys!==keys){
+  const selected=new Map(Array.from(root.querySelectorAll('[data-form=assign]'),f=>[f.elements.caseId.value,{value:f.elements.adviserId.value,focused:f.elements.adviserId.matches(':focus')}]))
+  root.innerHTML=rows.map(c=>{
+   const tag=c.assignedToMe?'button':'div'
+   return `<article class="inboxCase" data-case-id="${e(c.id)}">
+    <${tag} class="inboxSummary" ${c.assignedToMe?`data-action="case:${e(c.id)}"`:''}></${tag}>
+    ${auth.isOwner?inboxAssignment(c,accepted):''}
+   </article>`
+  }).join('')||`<div class="inboxEmpty"><h2>${t('No couples yet','لا توجد حالات بعد')}</h2><p>${auth.isOwner?t('Create a case to get two private invitations.','أنشئ حالة للحصول على دعوتين خاصتين.'):t('Cases will appear here when the owner assigns them to you.','ستظهر الحالات هنا عندما يسندها إليك المالك.')}</p></div>`
+  inbox.keys=keys
+  for(const f of root.querySelectorAll('[data-form=assign]')){
+   const id=f.elements.caseId.value,draft=selected.get(id)
+   if(draft&&previous.find(c=>c.id===id)?.adviserId===rows.find(c=>c.id===id)?.adviserId&&[...f.elements.adviserId.options].some(o=>o.value===draft.value)){
+    f.elements.adviserId.value=draft.value
+    inboxAssignDraft(f)
+    if(draft.focused)f.elements.adviserId.focus({preventScroll:true})
+   }
+  }
+ }
+ root.querySelectorAll('.inboxSummary').forEach((el,i)=>{
+  const html=inboxSummary(rows[i])
+  if(el._summary!==html){el.innerHTML=html;el._summary=html}
+ })
+ if(auth.isOwner&&inbox.teamKey!==JSON.stringify(team)){
+  inbox.teamKey=JSON.stringify(team)
+  $('#inboxTeam').innerHTML=team.map(a=>`<div class="inboxAdviser">
+    <div><bdi dir="ltr">${e(a.email)}</bdi><small>${a.accepted?t('Accepted','تم القبول'):t('Awaiting acceptance','بانتظار القبول')}</small></div>
+    <button class="secondary inboxLink" data-action="revoke-adviser:${e(a.id)}">${a.accepted?t('Revoke','إلغاء الصلاحية'):t('Cancel','إلغاء')}</button>
+   </div>`).join('')
+  $('#adviserShare').hidden=!team.some(a=>!a.accepted)
+ }
+}
+
+function inboxOwnerPanel(){
+ return `<aside class="inboxOwner" id="inboxOwner">
+  <form data-form="create" class="card">
+   <h2>${t('New couple','حالة جديدة')}</h2>
+   <label>${t('Case label · use a nickname','اسم الحالة · استخدم اسمًا مستعارًا')}<input name="label" maxlength="40" required placeholder="${t('Couple A','الحالة أ')}"></label>
+   <button>${t('Create a couple’s case','إنشاء حالة للزوجين')}</button>
+  </form>
+  <section id="inboxAccess">
+   <h2>${t('Adviser access','صلاحيات المستشارين')}</h2>
+   <p>${t('Invite an adviser. Once they accept, assign a couple from the case list. They can only open their own cases.','ادعُ مستشارًا ثم أسند إليه حالة من القائمة بعد قبوله. يمكنه فتح الحالات المسندة إليه فقط.')}</p>
+   <form data-form="adviser">
+    <label>${t('Their ChatGPT email','بريد حساب المستشار في ChatGPT')}<input type="email" dir="ltr" name="email" maxlength="254" required autocomplete="off" spellcheck="false" placeholder="name@example.com"></label>
+    <button class="secondary">${t('Invite adviser','دعوة مستشار')}</button>
+   </form>
+   <div id="adviserShare" hidden>
+    <p>${t('No email is sent. Share this link privately and ask them to sign in with the invited account.','لن تُرسل رسالة بريدية. شارك هذا الرابط على انفراد واطلب من المستشار الدخول بالحساب المدعو.')}</p>
+    <a dir="ltr" href="/adviser">${e(location.origin)}/adviser</a>
+    <button class="secondary" data-action="copy-adviser">${t('Copy sign-in link','نسخ رابط الدخول')}</button>
+   </div>
+   <div id="inboxTeam"></div>
+  </section>
+ </aside>`
+}
+
+async function readInboxCases(){
+ const [r,team]=await Promise.all([api('/cases'),auth.isOwner?api('/advisers'):{advisers:[]}])
+ return [r.cases,team.advisers]
+}
+
+async function cases(){
+ const rev=++revision
+ resetDesk()
+ view='cases'
+ caseId=''
+ data=null
+ const [rows,team]=await readInboxCases()
+ if(rev!==revision||auth.role!=='adviser')return
+ const title=auth.isOwner?t('Your couples','حالاتك'):t('Assigned couples','الحالات المسندة إليك')
+ const eyebrow=auth.isOwner?t('Family adviser · Owner','المستشار الأسري · المالك'):t('Family adviser','المستشار الأسري')
+ shell(`<div class="inboxHeading"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1></div>
+  ${auth.isOwner?`<div class="inboxJumps"><a href="#inboxOwner">${t('New couple','حالة جديدة')}</a><a href="#inboxAccess">${t('Adviser access','صلاحيات المستشارين')}</a></div>`:''}</div>
+  ${auth.isOwner&&invites?invitationCard():''}
+  <div class="inboxGrid ${auth.isOwner?'hasOwner':''}"><div id="inboxList"></div>${auth.isOwner?inboxOwnerPanel():''}</div>${notice()}`)
+ inbox.keys=inbox.teamKey=null
+ inboxCards(rows,team)
+}
+
+
+function inboxToast(message){
+ const live=$('#inboxToast')
+ if(!live)return
+ clearTimeout(inbox.toast)
+ live.textContent=message
+ inbox.toast=setTimeout(()=>{live.textContent=''},5500)
+}
+
+function inboxBrowserButton(){
+ const control=$('#inboxBrowser')
+ if(!control)return
+ control.hidden=!(window.isSecureContext&&window.Notification?.requestPermission)
+ control.textContent=inbox.notify?t('Turn browser alerts off','إيقاف تنبيهات المتصفح'):t('Enable browser alerts while this page is open','تفعيل تنبيهات المتصفح أثناء فتح الصفحة')
+ control.setAttribute('aria-pressed',String(inbox.notify))
+}
+
+// Opt-in lasts only for this page. No case details leave the workspace.
+function inboxBrowserAlert(){
+ try{
+  inbox.systemAlert?.close()
+  inbox.systemAlert=new Notification('Wifaq',{body:t('A case has an update. Open your adviser workspace.','يوجد تحديث لإحدى الحالات. افتح مساحة المستشار.'),tag:'wifaq-adviser'})
+  inbox.systemAlert.onclick=()=>{window.focus();inbox.systemAlert?.close()}
+ }catch{
+  inbox.notify=false
+  inboxBrowserButton()
+  inboxToast(t('This browser only supports in-app alerts here.','يتيح هذا المتصفح التنبيهات داخل المنصة فقط.'))
+ }
+}
+
+function inboxAlerts(alerts){
+ const bell=$('#inboxBell')
+ if(!bell)return
+ const fresh=inbox.alerts&&alerts.some(a=>!a.seen&&!inbox.alerts.some(old=>old.id===a.id))
+ inbox.alerts=alerts
+ if(fresh)inboxToast(t('New case activity. Check notifications.','تحديث جديد لإحدى الحالات. راجع الإشعارات.'))
+ if(fresh&&inbox.notify&&document.hidden)inboxBrowserAlert()
+ const n=alerts.filter(a=>!a.seen).length
+ const title=t('Notifications','الإشعارات')
+ bell.setAttribute('aria-label',n?`${title} · ${n} ${t('unread','غير مقروءة')}`:title)
+ bell.title=title
+ $('#inboxCount').textContent=n?String(n):''
+ $('#inboxPanel h2').textContent=title
+ $('#inboxPanel [data-action=close-notifications]').setAttribute('aria-label',t('Close','إغلاق'))
+ const list=$('#inboxAlerts')
+ const html=alerts.map(a=>`<li class="${a.seen?'':'inboxUnread'}">
+   <div><strong><bdi>${e(a.label)}</bdi></strong><span>${inboxEvent(a.kind)}</span><small>${e(inboxTime(a.created))}</small></div>
+   ${a.seen?'':`<button class="secondary inboxLink" data-action="seen:${e(a.id)}">${t('Mark read','تحديد كمقروء')}</button>`}
+  </li>`).join('')||`<li>${t('No notifications yet. Updates for your assigned couples will appear here.','لا توجد إشعارات بعد. ستظهر هنا تحديثات الحالات المسندة إليك.')}</li>`
+ if(list._notices!==html){list.innerHTML=html;list._notices=html}
+}
+
+function closeInboxPanel(focus=false){
+ const panel=$('#inboxPanel')
+ if(!panel||panel.hidden)return
+ panel.hidden=true
+ $('#inboxBell').setAttribute('aria-expanded','false')
+ if(focus)$('#inboxBell').focus()
+}
+
+document.addEventListener('click',event=>{
+ if(!event.target.closest('#inboxPanel,#inboxBell'))closeInboxPanel()
+})
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape')closeInboxPanel(true)
+})
+
+function clearInbox(){
+ clearInterval(inbox.timer)
+ clearTimeout(inbox.toast)
+ inbox.version++
+ inbox.notify=false
+ inbox.systemAlert?.close()
+ inbox.systemAlert=null
+ inbox.timer=inbox.toast=inbox.alerts=null
+ inbox.team=[]
+ inbox.rows=[]
+ inbox.keys=inbox.teamKey=null
+ for(const selector of ['#inboxBell','#inboxPanel','#inboxToast'])$(selector)?.remove()
+}
+
+function syncInbox(){
+ if(auth.role!=='adviser'){if(inbox.timer)clearInbox();return}
+ if(!$('#inboxBell')){
+  $('header nav').insertAdjacentHTML('afterbegin',`<button id="inboxBell" data-action="notifications" class="secondary" aria-expanded="false" aria-controls="inboxPanel">
+   <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M5.5 10a6.5 6.5 0 0 1 13 0c0 4.1 1.3 5 2 6.2.4.7 0 1.3-.7 1.3H4.2c-.7 0-1.1-.6-.7-1.3.7-1.2 2-2.1 2-6.2ZM10 20.3a2.5 2.5 0 0 0 4 0M12 2v1.5"/></svg>
+   <span id="inboxCount" aria-hidden="true"></span></button>`)
+  $('header').insertAdjacentHTML('beforeend',`<aside id="inboxPanel" aria-labelledby="inboxPanelTitle" hidden>
+   <div class="spread"><h2 id="inboxPanelTitle"></h2><button class="secondary" data-action="close-notifications">×</button></div>
+   <ul id="inboxAlerts"></ul><button id="inboxBrowser" class="secondary inboxLink" data-action="browser-alerts" hidden></button></aside>`)
+  document.body.insertAdjacentHTML('beforeend','<div id="inboxToast" role="status"></div>')
+  inbox.timer=setInterval(pollInbox,10000)
+  const version=inbox.version
+  api('/notifications').then(r=>{if(version===inbox.version&&auth.role==='adviser'&&inbox.alerts===null)inboxAlerts(r.notifications)}).catch(()=>inboxDisconnected())
+ }
+ closeInboxPanel()
+ inboxBrowserButton()
+ const current=inbox.alerts
+ inboxAlerts(current||[])
+ inbox.alerts=current
+}
+
+function inboxDisconnected(){
+ inboxToast(t('Could not refresh. Retrying automatically.','تعذّر التحديث. سنحاول مجددًا تلقائيًا.'))
+}
+
+async function pollInbox(){
+ if(busy||auth.role!=='adviser'||!inbox.timer||inbox.polling)return
+ inbox.polling=true
+ const version=inbox.version,rev=revision
+ try{
+  const [updates,rows]=await Promise.all([api('/notifications'),view==='cases'?readInboxCases():null])
+  if(busy||version!==inbox.version||rev!==revision||auth.role!=='adviser')return
+  inboxAlerts(updates.notifications)
+  if(rows&&view==='cases')inboxCards(...rows)
+ }catch(err){
+  if(version!==inbox.version||rev!==revision)return
+  if([401,403].includes(err.status)){
+   clearInbox()
+   revision++
+   stopAudio()
+   resetDesk()
+   caseId=''
+   data=invites=null
+   auth={}
+   entry()
+   showError(err)
+  }else inboxDisconnected()
+ }finally{inbox.polling=false}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollInbox()})
+// Restored pages must check permissions before displaying an old workspace.
+let restoreInbox=false
+window.addEventListener('pagehide',event=>{
+ if(auth.role!=='adviser')return
+ clearInbox()
+ if(!event.persisted)return
+ restoreInbox=true
+ revision++
+ resetDesk()
+ auth={}
+ data=invites=null
+ caseId=''
+ shell('')
+})
+window.addEventListener('pageshow',event=>{
+ if(event.persisted&&restoreInbox)location.reload()
+})
+
+async function refreshInboxList(message){
+ const version=++inbox.version
+ const [rows,updates]=await Promise.all([readInboxCases(),api('/notifications')])
+ if(version!==inbox.version||auth.role!=='adviser'||view!=='cases')return
+ inboxCards(...rows)
+ inboxAlerts(updates.notifications)
+ inboxToast(message)
+}
+
+async function inboxSubmit(formName,v){
+ if(!auth.isOwner||view!=='cases')return
+ if(formName==='adviser'){
+  await api('/advisers',{email:v.email.trim()})
+  $('[data-form=adviser]').reset()
+  return refreshInboxList(t('Invitation created. Share the sign-in link privately.','أُنشئت الدعوة. شارك رابط الدخول على انفراد.'))
+ }
+ if(formName==='assign'){
+  const row=inbox.rows.find(c=>c.id===v.caseId)
+  const adviserId=v.adviserId||null
+  if(!row)return
+  if((row.adviserId||null)===adviserId)return inboxToast(t('Already assigned to this adviser.','الحالة مسندة إلى هذا المستشار بالفعل.'))
+  const assignee=adviserId?inbox.team.find(a=>a.id===adviserId&&a.accepted)?.email:t('you','أنت')
+  if(!assignee)return
+  const question=t(`Assign “${row.label}” to ${assignee}? Only the new adviser can open this case and see submitted answers.`,`هل تريد إسناد «${row.label}» إلى ${assignee}؟ سيتمكن المستشار الجديد وحده من فتح الحالة ورؤية الإجابات المرسلة.`)
+  const warning=row.closed?'':t(' Any active session will end. Both participants must confirm consent and parent approval again.',' ستنتهي أي جلسة نشطة وسيلزم تأكيد موافقة الطرفين وإقرار موافقة ولي الأمر مجددًا.')
+  if(!confirm(question+warning)){
+   const form=[...document.querySelectorAll('[data-form=assign]')].find(f=>f.elements.caseId.value===v.caseId)
+   form?.reset()
+   if(form)inboxAssignDraft(form)
+   return
+  }
+  await api('/assign',{caseId:v.caseId,adviserId})
+  return refreshInboxList(t('Adviser updated.','تم تغيير المستشار.'))
+ }
+}
+
+async function inboxAction(act,id){
+ if(auth.role!=='adviser')return
+ if(act==='close-notifications')return closeInboxPanel(true)
+ if(act==='browser-alerts'){
+  if(inbox.notify){
+   inbox.notify=false
+   inbox.systemAlert?.close()
+  }else{
+   // A browser permission prompt must not block session or access checks.
+   const button=$('#inboxBrowser')
+   button.disabled=true
+   const finish=permission=>{
+    if(!button.isConnected)return
+    button.disabled=false
+    inbox.notify=permission==='granted'
+    if(!inbox.notify)inboxToast(t('Browser alerts unavailable. Updates will still appear here.','تنبيهات المتصفح غير متاحة. ستظل التحديثات تظهر هنا.'))
+    inboxBrowserButton()
+   }
+   try{Notification.requestPermission().then(finish).catch(()=>finish('denied'))}
+   catch{finish('denied')}
+  }
+  return inboxBrowserButton()
+ }
+ if(act==='notifications'){
+  const panel=$('#inboxPanel')
+  if(!panel.hidden)return closeInboxPanel(true)
+  panel.hidden=false
+  $('#inboxBell').setAttribute('aria-expanded','true')
+  $('#inboxPanel [data-action=close-notifications]').focus()
+  const version=++inbox.version
+  try{
+   const r=await api('/notifications')
+   if(version===inbox.version)inboxAlerts(r.notifications)
+  }catch(err){closeInboxPanel();throw err}
+  return
+ }
+ if(act==='seen'){
+  const version=++inbox.version
+  await api('/notifications',{id})
+  if(version!==inbox.version)return
+  inboxAlerts(inbox.alerts.map(a=>String(a.id)===id?{...a,seen:1}:a))
+  if(!$('#inboxPanel').hidden)($('#inboxAlerts button')||$('#inboxPanel button')).focus({preventScroll:true})
+  return
+ }
+ if(!auth.isOwner||view!=='cases')return
+ if(act==='copy-adviser'){
+  try{
+   await navigator.clipboard.writeText(location.origin+'/adviser')
+   inboxToast(t('Sign-in link copied.','نُسِخ رابط الدخول.'))
+  }catch{inboxToast(t('Select the link above to copy it.','حدّد الرابط أعلاه لنسخه.'))}
+ }
+ if(act==='revoke-adviser'){
+  const adviser=inbox.team.find(a=>a.id===id)
+  if(!adviser)return
+  const prompt=adviser.accepted?t(`Revoke access for ${adviser.email}? All their cases return to you. Active sessions end and participants must confirm consent again on open cases.`,`هل تريد إلغاء صلاحيات ${adviser.email}؟ ستعود كل الحالات إليك وتنتهي الجلسات النشطة ويجب تجديد موافقة الطرفين في الحالات المفتوحة.`):t(`Cancel the invitation to ${adviser.email}?`,`هل تريد إلغاء دعوة ${adviser.email}؟`)
+  if(!confirm(prompt))return
+  await api('/revoke-adviser',{adviserId:id})
+  return refreshInboxList(adviser.accepted?t('Adviser access revoked.','أُلغيت صلاحيات المستشار.'):t('Invitation cancelled.','أُلغيت الدعوة.'))
+ }
+ if(act==='audit'){
+  const card=[...document.querySelectorAll('.inboxCase')].find(el=>el.dataset.caseId===id)
+  if(!card)return
+  const list=card.querySelector('.inboxAudit'),button=card.querySelector('[data-action^="audit:"]')
+  if(list.hidden){
+   const r=await api('/audit?caseId='+encodeURIComponent(id))
+   list.innerHTML=r.events.map(ev=>`<div><strong>${inboxEvent(ev.kind)}</strong> <bdi>${e(ev.actor)}</bdi> <small>${e(inboxTime(ev.created))}</small></div>`).join('')||t('No activity yet.','لا يوجد نشاط بعد.')
+  }
+  list.hidden=!list.hidden
+  button.setAttribute('aria-expanded',String(!list.hidden))
+ }
+}
+
 function answerText(q,a){return !a?t('Not submitted','لم تُرسل'):a.value==='custom'?a.custom:opts(q)[a.value]||''}
 
 function question(){view='question';const qs=relevant();qi=Math.min(qi,qs.length-1);const q=qs[qi];shell(`<div class="narrow"><small>${qi+1} / ${qs.length} · ${t('Only your adviser sees your submitted answers','يرى المستشار وحده إجاباتك المرسلة')}</small><progress value="${qi}" max="${qs.length}"></progress><h1 id="questionTitle" tabindex="-1">${e(label(q))}</h1><div class="choices">${opts(q).map((s,i)=>`<button class="choice" data-action="answer:${i}" aria-pressed="${answers[q.id]?.value===i}">${e(s)}</button>`).join('')}</div><details><summary>${t('Write my own answer','أكتب إجابتي')}</summary><form data-form="custom"><label class="offscreen" for="customAnswer">${t('Your answer','إجابتك')}</label><textarea id="customAnswer" name="custom" maxlength="500" required>${answers[q.id]?.value==='custom'?e(answers[q.id].custom):''}</textarea><button>${t('Save and continue','حفظ ومتابعة')}</button></form></details><p>${button('private-answer','Discuss privately with adviser','أناقشه مع المستشار على انفراد',true)}</p><div class="actions">${qi>0?button('previous','Previous','السابق',true):''}${button('dashboard','Save and leave','حفظ وخروج',true)}</div></div>`);$('#questionTitle').focus({preventScroll:true})}
 async function saveAnswer(value,custom){const q=relevant()[qi],next={...answers,[q.id]:{value,...(custom?{custom}:{})}};if(q.id==='q1'&&value===0)delete next.q2;await api('/answers',{caseId,answers:next});answers=next;data.self.answers=next;if(qi>=relevant().length-1)review();else{qi++;question()}}
-function review(){view='review';shell(`<h1>${t('Review before submitting','راجع قبل الإرسال')}</h1><p>${t('Only your adviser receives these answers. After submission, they are locked for this trial.','يتلقى المستشار وحده هذه الإجابات. تُقفل بعد إرسالها لهذه التجربة.')}</p>${relevant().map((q,i)=>`<section><b>${e(label(q))}</b><p>${e(answerText(q,answers[q.id]))}</p><button class="secondary edit" data-action="edit:${i}">${t('Edit','تعديل')}</button></section>`).join('')}${button('submit-answers','Submit privately to adviser','إرسال خاص للمستشار')}`)}
+function review(){view='review';shell(`<h1>${t('Review before submitting','مراجعة الإجابات قبل الإرسال')}</h1><p>${t('Only your adviser receives these answers. After submission, they are locked for this trial.','يتلقى المستشار وحده هذه الإجابات. تُقفل بعد إرسالها لهذه التجربة.')}</p>${relevant().map((q,i)=>`<section><b>${e(label(q))}</b><p>${e(answerText(q,answers[q.id]))}</p><button class="secondary edit" data-action="edit:${i}">${t('Edit','تعديل')}</button></section>`).join('')}${button('submit-answers','Submit privately to adviser','إرسال خاص للمستشار')}`)}
 function surveyForm(){return `<form data-form="survey" class="card"><h2>${t('Your feedback','رأيك')}</h2>${[['rating','How much did you like Wifaq?','ما مدى إعجابك بوِفاق؟'],['community','Could this work in our community?','هل يمكن أن ينجح في مجتمعنا؟']].map(([k,en,ar])=>`<label>${t(en,ar)}<select name="${k}" required><option value="">${t('Choose out of 10','اختر من ١٠')}</option>${Array.from({length:10},(_,i)=>`<option ${data.self[k]===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label>`).join('')}<button>${data.self.rating?t('Update feedback','تحديث الرأي'):t('Save feedback','حفظ الرأي')}</button></form>`}
 function sessionPanel(){
  return `<section class="room"><div class="eyebrow">${t('Live session','الجلسة المباشرة')}</div><h2>${e(data.case.topic)}</h2>
@@ -2299,13 +2925,14 @@ function sessionPanel(){
  ${auth.role==='participant'?permissionPanel():''}</section>`
 }
 function renderSpeakers(){if(!$('#speakers'))return;$('#speakers').innerHTML=['adviser',...data.case.members.map(m=>m.id)].map(id=>`<div class="speaker" data-speaker="${e(id)}"><span class="orb" aria-hidden="true"></span><span>${e(name(id))}<small>${rtc&&(id===rtc.actor||rtc.peers[id]?.connectionState==='connected')?t('Audio connected','الصوت متصل'):t('Audio not connected','الصوت غير متصل')}</small></span></div>`).join('')}
-async function initialize(){try{auth=await api('/me');if(auth.role==='adviser'){if(invite){throw Error(t('You are signed in as the adviser. Open this participant invitation on the participant’s own device.','أنت مسجل كمستشار. افتح هذه الدعوة على جهاز المشارك نفسه.'))}await cases()}else if(auth.member)await loadCase(auth.member.caseId);else entry()}catch(err){shell(`<h1>${t('Wifaq private pilot','تجربة وِفاق الخاصة')}</h1><p id="error">${e(err.message)}</p>`)}}
+async function initialize(){try{auth=await api('/me');if(auth.role==='adviser'){if(invite){throw Error(t('You are signed in as the adviser. Open this participant invitation on the participant’s own device.','أنت مسجل كمستشار. افتح هذه الدعوة على جهاز المشارك نفسه.'))}await cases()}else if(auth.pendingAdviser&&location.pathname==='/adviser')entry();else if(auth.member)await loadCase(auth.member.caseId);else entry()}catch(err){shell(`<h1>${t('Wifaq private pilot','تجربة وِفاق الخاصة')}</h1><p id="error">${e(err.message)}</p>`)}}
 $('#language').onclick=()=>{lang=lang==='en'?'ar':'en';localStorage.setItem('pilot-language',lang);if(view==='entry')entry();else if(view==='cases')cases().catch(showError);else if(view==='question')question();else if(view==='review')review();else if(view==='compare'){prepareDesk(data.case);compare()}else dashboard()};
-$('#logout').onclick=async()=>{revision++;stopAudio();resetDesk();data=null;caseId='';answers={};returnCode='';invites=null;shell('');await api('/logout',{}).catch(showError);if(auth.role==='adviser')location.href='/signout-with-chatgpt?return_to=%2Fadviser';else{auth={};data=null;caseId='';entry()}};
+$('#logout').onclick=async()=>{revision++;stopAudio();resetDesk();data=null;caseId='';answers={};returnCode='';invites=null;shell('');clearInbox();await api('/logout',{}).catch(showError);if(auth.role==='adviser')location.href='/signout-with-chatgpt?return_to=%2Fadviser';else{auth={};data=null;caseId='';entry()}};
 function showError(err){if($('#error'))$('#error').textContent=err.message}
 async function guarded(f){if(busy)return;busy=true;document.body.setAttribute('aria-busy','true');try{await f()}catch(err){showError(err)}finally{busy=false;document.body.removeAttribute('aria-busy')}}
-document.addEventListener('submit',event=>{const f=event.target.closest('[data-form]');if(!f)return;event.preventDefault();const v=Object.fromEntries(new FormData(f));guarded(async()=>{switch(f.dataset.form){case'join':{const r=await api('/register',{invite,name:v.name,gender:v.gender,consent:v.consent==='on'});returnCode=r.returnCode;invite='';return initialize()}case'login':await api('/login',{code:v.code.trim()});return initialize();case'create':invites=await api('/cases',{label:v.label});return cases();case'custom':return saveAnswer('custom',v.custom.trim());case'consent':await api('/consent',{caseId,consent:v.consent==='on',guardian:v.guardian==='on'});return loadCase(caseId);case'session':await api('/session',{caseId,action:data.case.active?'topic':'start',epoch:data.case.active,topic:v.topic});return loadCase(caseId);case'report':await api('/report',{caseId,report:v.report});return loadCase(caseId);case'survey':await api('/survey',{caseId,rating:Number(v.rating),community:Number(v.community)});await loadCase(caseId);$('#error').textContent=t('Feedback saved. Thank you.','حُفظ رأيك. شكرًا لك.');return}})});
+document.addEventListener('submit',event=>{const f=event.target.closest('[data-form]');if(!f)return;event.preventDefault();const v=Object.fromEntries(new FormData(f));guarded(async()=>{switch(f.dataset.form){case'join':{const r=await api('/register',{invite,name:v.name,gender:v.gender,consent:v.consent==='on'});returnCode=r.returnCode;invite='';return initialize()}case'login':await api('/login',{code:v.code.trim()});return initialize();case'create':invites=await api('/cases',{label:v.label});return cases();case'custom':return saveAnswer('custom',v.custom.trim());case'consent':await api('/consent',{caseId,assignment:data.case.assignment,consent:v.consent==='on',guardian:v.guardian==='on'});return loadCase(caseId);case'session':await api('/session',{caseId,action:data.case.active?'topic':'start',epoch:data.case.active,topic:v.topic});return loadCase(caseId);case'report':await api('/report',{caseId,report:v.report});return loadCase(caseId);case'survey':await api('/survey',{caseId,rating:Number(v.rating),community:Number(v.community)});await loadCase(caseId);$('#error').textContent=t('Feedback saved. Thank you.','حُفظ رأيك. شكرًا لك.');return;default:return inboxSubmit(f.dataset.form,v)}})});
 document.addEventListener('click',event=>{const b=event.target.closest('[data-action]');if(!b)return;guarded(async()=>{const [act,id]=b.dataset.action.split(':');switch(act){
+ case'accept-adviser':await api('/accept-adviser',{});return initialize()
  case'copy':{
   const str=id==='code'?returnCode:location.origin+'/join#join='+invites.invites[Number(id)]
   try{await navigator.clipboard.writeText(str);b.textContent=t('Copied','تم النسخ')}
@@ -2319,7 +2946,7 @@ document.addEventListener('click',event=>{const b=event.target.closest('[data-ac
  case'enable-ai':return enableSpeech()
  case'disable-ai':detachSpeech();return updateSpeechPanel()
  case'focus':case'earlier':case'later':case'inspect':case'use-topic':return guideAction(act,id)
- case'case':return loadCase(id);case'cases':stopAudio();return cases();case'dashboard':window.scrollTo(0,0);return dashboard();case'dismiss-invites':invites=null;return cases();case'saved-code':returnCode='';return dashboard();case'question':qi=relevant().findIndex(q=>!answers[q.id]);return qi===-1?review():question();case'answer':return saveAnswer(Number(id));case'private-answer':return saveAnswer('custom',t('I prefer to discuss this privately with the adviser.','أفضل مناقشة هذا على انفراد مع المستشار.'));case'previous':qi--;return question();case'edit':qi=Number(id);return question();case'submit-answers':await api('/answers',{caseId,answers,submit:true});return loadCase(caseId);case'compare':return compare();case'end-session':stopAudio();await api('/session',{caseId,action:'end',epoch:data.case.active});return loadCase(caseId);case'delete-case':if(!confirm(t('Permanently delete this case, answers and sign-ins?','هل تريد حذف الحالة والإجابات وبيانات الدخول نهائيًا؟')))return;await api('/delete',{caseId});return cases();case'withdraw':stopAudio();await api('/withdraw',{caseId});return loadCase(caseId);case'refresh':return loadCase(caseId);case'join-audio':return joinAudio();case'stop-audio':stopAudio();return dashboard();case'mute':rtc.muted=!rtc.muted;rtc.stream.getAudioTracks().forEach(t=>t.enabled=!rtc.muted);return dashboard()}})});
+ case'case':return loadCase(id);case'cases':stopAudio();return cases();case'dashboard':window.scrollTo(0,0);return dashboard();case'dismiss-invites':invites=null;return cases();case'saved-code':returnCode='';return dashboard();case'question':qi=relevant().findIndex(q=>!answers[q.id]);return qi===-1?review():question();case'answer':return saveAnswer(Number(id));case'private-answer':return saveAnswer('custom',t('I prefer to discuss this privately with the adviser.','أفضل مناقشة هذا على انفراد مع المستشار.'));case'previous':qi--;return question();case'edit':qi=Number(id);return question();case'submit-answers':await api('/answers',{caseId,answers,submit:true});return loadCase(caseId);case'compare':return compare();case'end-session':stopAudio();await api('/session',{caseId,action:'end',epoch:data.case.active});return loadCase(caseId);case'delete-case':if(!confirm(t('Permanently delete this case, answers and sign-ins?','هل تريد حذف الحالة والإجابات وبيانات الدخول نهائيًا؟')))return;await api('/delete',{caseId});return cases();case'withdraw':stopAudio();await api('/withdraw',{caseId});return loadCase(caseId);case'refresh':return loadCase(caseId);case'join-audio':return joinAudio();case'stop-audio':stopAudio();return dashboard();case'mute':rtc.muted=!rtc.muted;rtc.stream.getAudioTracks().forEach(t=>t.enabled=!rtc.muted);return dashboard();default:return inboxAction(act,id)}})});
 let polling=false
 async function refreshCase(){
  if(busy||polling||!caseId||!data||!['dashboard','compare'].includes(view))return
@@ -2330,14 +2957,18 @@ async function refreshCase(){
   if(rev!==revision||busy||caseId!==id||!['dashboard','compare'].includes(view))return
   const changedEpoch=result.case.active!==data.case.active
   if(changedEpoch)stopAudio()
-  const signature=c=>JSON.stringify([c.topic,c.active,c.closed,c.ready,c.report,c.speechAllowed,c.members.map(m=>[m.name,m.submitted,m.consent,m.guardian])])
+  const signature=c=>JSON.stringify([c.assignment,c.topic,c.active,c.closed,c.ready,c.report,c.speechAllowed,c.members.map(m=>[m.name,m.submitted,m.consent,m.guardian])])
   const update=signature(result.case)!==signature(data.case)||result.self?.speechConsent!==data.self?.speechConsent
   data=result
   if(!data.case.speechAllowed)revokeSpeech()
   if(changedEpoch||update&&view==='dashboard')dashboard()
  }catch(err){
   if(rev!==revision||id!==caseId)return
-  if([401,403].includes(err.status)){stopAudio();resetDesk();data=null;caseId='';answers={};returnCode='';auth={};entry()}
+  if([401,403].includes(err.status)){
+   revision++;stopAudio();resetDesk();clearInbox()
+   data=invites=null;caseId='';answers={};returnCode='';auth={};entry()
+   await initialize()
+  }
   showError(err)
  }finally{polling=false}
 }

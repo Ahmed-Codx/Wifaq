@@ -38,7 +38,7 @@ def bundle():
                      'const art=' + json.dumps(artwork),
                      'const questions=' + read(HERE / 'questions.json'),
                      read(HERE / 'engine.js'), read(HERE / 'advisor.js'), continuation(),
-                     read(HERE / 'flow.js'), read(HERE / 'access.js'), read(HERE / 'home.js'), read(HERE / 'survey.js'), read(HERE / 'cases.js'), read(HERE / 'engagement.js'), read(HERE / 'process-map.js'), read(HERE / 'shortcuts.js'), read(HERE / 'events.js'),
+                     read(HERE / 'gender.js'), read(HERE / 'flow.js'), read(HERE / 'access.js'), read(HERE / 'home.js'), read(HERE / 'survey.js'), read(HERE / 'cases.js'), read(HERE / 'engagement.js'), read(HERE / 'process-map.js'), read(HERE / 'shortcuts.js'), read(HERE / 'events.js'),
                      read(HERE / 'feedback.js'), 'show()'])
     notices = '\n'.join(read(ROOT / 'licenses' / name) for name in ['dm-sans.txt','readex-pro.txt','lucide.txt','amiri.txt',
                    'cormorant-garamond.txt','noto-naskh-arabic.txt'])
@@ -67,12 +67,12 @@ def bundle():
     # Reuse bundled fonts without pulling private profile data into the demo.
     import re
     fonts = '\n'.join(re.findall(r'@font-face\s*\{[^}]+\}', css))
-    modules = ['guide','analysis','desk','speech','audio']
+    modules = ['guide','analysis','desk','speech','audio','inbox']
     private_js = read(HERE / 'pilot.js').replace('__QUESTIONS__', read(HERE / 'questions.json'))
-    private_js = private_js.replace('/* PILOT_MODULES */', '\n;\n'.join(read(HERE / f'pilot-{name}.js') for name in modules))
+    private_js = private_js.replace('/* PILOT_MODULES */', read(HERE / 'gender.js') + '\n;\n' + '\n;\n'.join(read(HERE / f'pilot-{name}.js') for name in modules))
     assert '</script' not in private_js.lower()
     pilot = pilot.replace('__FONTS__', fonts).replace('__PILOT_JS__', private_js)
-    pilot = pilot.replace('__PILOT_CSS__',read(HERE / 'pilot.css')).replace('__PILOT_MARK__', artwork['premiumLogo'])
+    pilot = pilot.replace('__PILOT_CSS__',read(HERE / 'pilot.css') + '\n' + read(HERE / 'pilot-inbox.css')).replace('__PILOT_MARK__', artwork['premiumLogo'])
     (OUT.parent / 'Wifaq-Private-Pilot.html').write_text(pilot, encoding='utf8')
     map_js = read(HERE / 'process-map.js')
     map_page = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wifaq process map</title><style>'+css+'body{padding:28px 0 50px}main{max-width:960px!important}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.processMap{margin-top:24px}</style><main class="wrap"><header><h1>Wifaq · Process map</h1><button class="btn secondary" id="lang">العربية</button></header><div id="map"></div></main><script>'

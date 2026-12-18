@@ -19,17 +19,17 @@ const known=()=>model.route==='known'
 const person=id=>model.db.users[id]
 const current=()=>model.db.cases[me().caseId]
 const visible=answers=>questions.filter(q=>q.id!=='q2'||answers.q1!==0)
-const qlist=()=>visible(model.draft)
+const qlist=()=>visible(model.draft).map(q=>participantQuestion(q,me()?.gender))
 const qs=()=>qlist()[model.i]
 const storeState=()=>{try{sessionStorage.setItem(key,JSON.stringify(model))}catch{}}
 const bi=(ar,en)=>({ar,en})
 const subjects={
- home:bi('السكن','Housing'),work:bi('عمل الزوجة','Wife’s work'),kids:bi('الأطفال','Children'),faith:bi('الدين والقيم','Faith & values'),
+ home:bi('السكن','Housing'),work:bi('خطط العمل','Work plans'),kids:bi('الأطفال','Children'),faith:bi('الدين والقيم','Faith & values'),
  money:bi('المال','Finances'),fam:bi('دور الأسرة','Family involvement'),life:bi('نمط الحياة','Lifestyle'),pers:bi('الشخصية','Personality'),int:bi('الاهتمامات','Interests')
 }
 const topic=k=>local(subjects[k])
 const sections={
- about_you:bi('عن نفسك','About you'),health:bi('الصحة والدعم','Health & support'),what_you_accept:bi('تفضيلاتك في الشريك','Partner preferences'),home_location:bi('السكن والموقع','Home & location'),
+ about_you:bi('عن نفسك','About you'),health:bi('الصحة والدعم','Health & support'),what_you_accept:bi('تفضيلات الزواج','Partner preferences'),home_location:bi('السكن والموقع','Home & location'),
  work_money:bi('العمل والمال','Work & finances'),children:bi('الأطفال','Children'),family:bi('الأسرة','Family'),faith_values:subjects.faith,lifestyle:subjects.life,personality_interests:bi('الشخصية والاهتمامات','Personality & interests')
 }
 const section=k=>local(sections[k])
@@ -69,8 +69,8 @@ function intro(){
  return `<img class="inset" src="${art[theme()]}" alt="">
  ${heading(model.intake&&model.id===model.intake.partner?t('استبيان الطرف الآخر · تجريبي','Partner questionnaire · Demo'):t('ما الذي يهمّك في الزواج؟','What matters to you in marriage?'),t('استبيان واحد لرحلتك','One questionnaire for the whole journey'))}
  <div class="metaRow">${chip(t('حتى 52 سؤالًا','Up to 52 questions'),'clipboard-list')+chip(t('نحو 15 دقيقة','About 15 minutes'),'hourglass','peach')}</div>
- ${plus('begin',Object.keys(model.draft).length?t('متابعة الإجابات','Resume questions'):t('ابدأ الأسئلة','Start questions'))}
- ${btn('sample',t('جرّب بإجابات جاهزة','Try with sample answers'),'sparkles','secondary')}
+ ${plus('begin',Object.keys(model.draft).length?t('متابعة الإجابات','Resume questions'):t('بدء الأسئلة','Start questions'))}
+ ${btn('sample',t('تجربة إجابات جاهزة','Try with sample answers'),'sparkles','secondary')}
  ${details(t('مَن يطّلع على إجاباتي؟','Who can see my answers?'),`<p>${privacy()} ${t('لا نطلب القبيلة أو الأصل أو المذهب أو اسم العائلة أو الدخل. لا تدخل المعلومات الصحية في حساب التقارب.','We don’t ask for tribe, origin, sect, family name or income. Health answers never affect your match score.')}</p>`)}
  ${model.intake&&model.id===model.intake.partner?'':goBack(known()||engagementEntry()?'register':'paths')}`
 }
@@ -88,7 +88,7 @@ function questionView(){
  <progress aria-label="${t('تقدمك','Progress')}" value="${i+1}" max="${all}"></progress>
  <div class="questionCard stepForward" data-q="${q.id}">
  <h1 id="questionTitle" tabindex="-1">${ask(q)}</h1>
- <small id="questionHint">${q.type==='P'?icon('lock-keyhole',16)+' '+info:mult?t('حدّد اختياراتك ثم تابع.','Make your selections, then continue.'):t('اختر إجابة للانتقال مباشرة.','Choose an answer to continue.')}</small>
+ <small id="questionHint">${q.type==='P'?icon('lock-keyhole',16)+' '+info:mult?t('يمكن اختيار أكثر من إجابة قبل المتابعة.','Make your selections, then continue.'):t('تظهر الخطوة التالية فور اختيار إجابة.','Choose an answer to continue.')}</small>
  <div class="stack answerOptions ${vals.length>5?'many':''}">${vals.map(choose).join('')}</div>
  ${q.allow_other?`<div class="customOption">
  <button class="answerPick ownAnswer" data-act="custom" aria-expanded="${!!choice?.other}" aria-controls="customEditor">${icon('pencil',17)}<span>${t('أكتب إجابتي بنفسي','Write my own answer')}</span></button>
@@ -105,7 +105,7 @@ function priorityHelp(key){
  const title=t('معاني المستويات','What the levels mean')
  if(key==='levels'){
   const rules={
-   dealbreaker:t('ثلاثة أضعاف الوزن. يُستبعد الترشيح إذا قلّ التقارب في هذا الموضوع عن 50٪. اختر حتى ثلاثة مواضيع أساسية.','Triple weight. A match needs at least 50% alignment on this topic. Choose up to three essential topics.'),
+   dealbreaker:t('ثلاثة أضعاف الوزن. يُستبعد الترشيح إذا قلّ التقارب في هذا الموضوع عن 50٪. يمكن اختيار ثلاثة مواضيع أساسية كحد أقصى.','Triple weight. A match needs at least 50% alignment on this topic. Choose up to three essential topics.'),
    important:t('يتضاعف وزن الموضوع.','Counts twice as much as normal.'),
    normal:t('يحتفظ الموضوع بوزنه الأصلي.','Uses the topic’s usual weight.'),
    flexible:t('يُحتسب نصف وزن الموضوع.','Counts half as much as normal.')
@@ -114,7 +114,7 @@ function priorityHelp(key){
  }
  const meanings={
   home:t('شكل بيتكما الأول، ومدى قربه من الأهل، وحاجتكما إلى مساعدة منزلية.','Your first home, how close you live to family and whether you want household help.'),
-  work:t('عمل الزوجة قبل الإنجاب وبعده، مثل الاستمرار بدوام كامل أو اختيار دوام مرن.','Work plans before and after children, such as keeping full-time hours or switching to flexible work.'),
+  work:t('خطط العمل قبل الإنجاب وبعده، مثل الاستمرار بدوام كامل أو اختيار دوام مرن.','Work plans before and after children, such as keeping full-time hours or switching to flexible work.'),
   kids:t('عدد الأطفال الذي تتمنّيانه، وتوقيت الإنجاب، ومن يرعاهم أثناء العمل.','How many children you hope for, when to start a family and who looks after them during work.'),
   faith:t('كيف تعيشان قيمكما الدينية يوميًا، مثل تنظيم وقت الصلاة والتعامل مع اختلاف الآراء.','How you practise your faith together, from planning around prayer times to respecting different views.'),
   money:t('كيف تديران ميزانية البيت، وما تفضّلان إنفاقه أو ادّخاره، حتى عند التخطيط للزفاف.','How you manage the household budget, save and spend, including plans for the wedding.'),
@@ -131,7 +131,7 @@ function priorities(){
   const label=t('توضيح أولوية ','About ')+topic(k)
   return `<button type="button" class="mini" data-act="helpPriority:${k}" aria-haspopup="dialog" aria-controls="sheet" aria-label="${label}" title="${label}">${icon('circle-help',19)}</button>`
  }
- return `${heading(t('رتّب أولوياتك','Set your priorities'))}
+ return `${heading(t('ترتيب الأولويات','Set your priorities'))}
  <div class="split priorityTools">
  <span role="status">${chip(local(levels.dealbreaker)+' · <bdi>'+high+' / 3</bdi>')}</span>
  ${btn('helpPriority:levels',t('معاني المستويات','What the levels mean'),'circle-help','link','aria-haspopup="dialog" aria-controls="sheet"')}</div>
@@ -141,7 +141,7 @@ function priorities(){
 }
 function review(){
  const answers=model.draft, items=qlist(), total=items.filter(q=>answers[q.id]!=null).length
- return `<div class="split">${heading(t('راجع إجاباتك','Review answers'))}
+ return `<div class="split">${heading(t('مراجعة إجاباتك','Review answers'))}
  ${chip(`<bdi>${total} / ${items.length}</bdi>`,total===items.length?'circle-check':'clipboard-list',total===items.length?'sage':'peach')}</div>
  ${details(t('ما يراه الطرف الآخر','What they see'),publicDetails({...me(),answers}))}
  <div class="reviewSections">${Object.keys(sections).map(k=>{

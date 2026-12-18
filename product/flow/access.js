@@ -34,7 +34,7 @@ function signin(){
  return `<div class="notice privateEntry"><b>${t('التجربة الخاصة للأزواج','Private couples trial')}</b><p><a href="/private">${t('دخول المشارك برمزه الخاص','Participant sign-in with private code')}</a> · <a href="/adviser">${t('دخول المستشار الأسري','Adviser sign-in')}</a></p><small>${t('للحساب الجديد، اطلب دعوة من المستشار. النموذج أدناه للعرض التجريبي فقط.','For a new account, ask your adviser for an invitation. The form below is for the public demo only.')}</small></div><form data-form="customSignin" class="signIn customSignIn" autocomplete="off">
  <label class="field">${t('اسمك','Your name')}<input name="displayName" required maxlength="40" dir="auto" autocomplete="given-name" placeholder="${t('الاسم الأول أو اسم مستعار','First name or nickname')}"></label>
  <fieldset class="genderPicker"><legend>${t('الجنس','Gender')}</legend>
- ${['A','B'].map(id=>`<label><input type="radio" name="gender" value="${id}" required ${model.preview===id?'checked':''}><span>${id==='A'?t('ذكر','Male'):t('أنثى','Female')}</span></label>`).join('')}
+ ${['A','B'].map(id=>`<label><input type="radio" name="gender" value="${id}" required><span>${id==='A'?t('ذكر','Male'):t('أنثى','Female')}</span></label>`).join('')}
  </fieldset>
  ${submit(t('ابدأ رحلتك','Start your journey'),'user-round')}
  <small class="customNote">${t('يبقى اسمك في هذا التبويب فقط. نعدّ التسجيل والإتمام بمعرّف متصفّح مجهول.','Your name stays in this tab. Sign-ups and finishes use an anonymous browser ID.')}</small>

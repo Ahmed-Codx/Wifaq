@@ -6,7 +6,15 @@ const hash=async s=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-25
 const secret=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),x=>x.toString(16).padStart(2,'0')).join('')
 const clean=(s,n=40)=>typeof s==='string'?s.trim().replace(/[\u0000-\u001f\u007f]/g,'').slice(0,n):''
 const cookie=(token,age=259200)=>`__Host-wifaq-pilot=${token}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`
-const identity=(r,e)=>{const id=r.headers.get('oai-authenticated-user-id'),email=r.headers.get('oai-authenticated-user-email');return id&&email&&e.WIFAQ_ADVISER_EMAIL&&email.toLowerCase()===e.WIFAQ_ADVISER_EMAIL.toLowerCase()?id:null}
+const normalizeEmail=v=>typeof v==='string'?v.trim().toLowerCase():''
+function stageOf(c){
+ if(c.closed)return c.members.every(m=>m.rated)?'complete':'report'
+ if(c.active)return 'session'
+ if(!c.members.every(m=>m.name))return 'invited'
+ if(!c.members.every(m=>m.submitted))return 'questionnaire'
+ if(!c.members.every(m=>m.consent&&m.guardian))return 'consent'
+ return c.reviewed?'review':'ready'
+}
 const visible=(q,answers)=>!q.show_if||answers.q1?.value!==0
 const validAnswers=a=>a&&typeof a==='object'&&!Array.isArray(a)&&Object.keys(a).every(k=>catalog.some(q=>q.id===k))&&Object.entries(a).every(([id,v])=>{const q=catalog.find(x=>x.id===id);return v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>['value','custom'].includes(k))&&(Number.isInteger(v.value)&&v.value>=0&&v.value<q.options.length||v.value==='custom'&&typeof v.custom==='string'&&v.custom.trim().length>0&&v.custom.length<=500)})
 export async function pilot(request,env){
@@ -28,10 +36,24 @@ export async function pilot(request,env){
  const hits=await stmt('INSERT INTO feedback_limits(bucket,hits,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET hits=hits+1 RETURNING hits',budget,now+120).first()
  if(hits.hits>(sensitive?20:300))return reply({error:'rate'},429,{'Retry-After':'60'})
  // Bounded retention: trials expire after 30 days; credentials/invitations after 7 days.
- await db.batch([stmt('DELETE FROM pilot_signals WHERE expires<?',now),stmt('DELETE FROM pilot_sessions WHERE expires<?',now),stmt('DELETE FROM feedback_limits WHERE expires<?',now),stmt('DELETE FROM pilot_presence WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_sessions WHERE member_id IN(SELECT m.id FROM pilot_members m JOIN pilot_cases c ON c.id=m.case_id WHERE c.expires<?)',now),stmt('DELETE FROM pilot_signals WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_members WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_cases WHERE expires<?',now)])
- const owner=identity(request,env)
+ await db.batch([stmt('DELETE FROM pilot_signals WHERE expires<?',now),stmt('DELETE FROM pilot_sessions WHERE expires<?',now),stmt('DELETE FROM feedback_limits WHERE expires<?',now),stmt('DELETE FROM pilot_presence WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_sessions WHERE member_id IN(SELECT m.id FROM pilot_members m JOIN pilot_cases c ON c.id=m.case_id WHERE c.expires<?)',now),stmt('DELETE FROM pilot_signals WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_members WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_events WHERE case_id IN(SELECT id FROM pilot_cases WHERE expires<?)',now),stmt('DELETE FROM pilot_cases WHERE expires<?',now)])
+ // The host supplies both headers. Never accept an identity or role from a form.
+ const user=request.headers.get('oai-authenticated-user-id'),email=normalizeEmail(request.headers.get('oai-authenticated-user-email'))
+ const owner=user&&email&&email===normalizeEmail(env.WIFAQ_ADVISER_EMAIL)?user:null
+ const grant=!owner&&user&&email&&env.WIFAQ_ADVISER_EMAIL?await stmt('SELECT id,owner,user_id FROM pilot_advisers WHERE email=?',email).first():null
+ const delegate=user&&grant?.user_id===user?grant:null
+ const staff=!!(owner||delegate),workspace=owner||delegate?.owner,assignee=delegate?.id??null
+ const post=request.method==='POST'
+ // Each transfer begins a new inbox, including a transfer back to an earlier adviser.
+ const event=(caseId,kind,actor=null)=>stmt('INSERT INTO pilot_events(case_id,assignment,kind,created,actor) SELECT id,assignment,?,?,? FROM pilot_cases WHERE id=?',kind,now,actor,caseId)
+ if(staff&&['/login','/register'].includes(route))return fail('permission',403)
+ if(route==='/accept-adviser'&&post){
+  if(!grant||grant.user_id||!user)return fail('permission',403)
+  const accepted=await stmt('UPDATE OR IGNORE pilot_advisers SET user_id=? WHERE id=? AND email=? AND user_id IS NULL RETURNING id',user,grant.id,email).first()
+  return accepted?reply({ok:true}):fail('permission',403)
+ }
  const rawToken=request.headers.get('Cookie')?.match(/(?:^|; )__Host-wifaq-pilot=([a-f0-9]{48})(?:;|$)/)?.[1]
- let member=rawToken?await stmt('SELECT m.* FROM pilot_members m JOIN pilot_sessions s ON s.member_id=m.id JOIN pilot_cases c ON c.id=m.case_id WHERE s.token_hash=? AND s.expires>? AND c.expires>?',await hash(rawToken),now,now).first():null
+ const member=!staff&&rawToken?await stmt('SELECT m.* FROM pilot_members m JOIN pilot_sessions s ON s.member_id=m.id JOIN pilot_cases c ON c.id=m.case_id WHERE s.token_hash=? AND s.expires>? AND c.expires>?',await hash(rawToken),now,now).first():null
  const startSession=async m=>{const token=secret();await stmt('INSERT INTO pilot_sessions(token_hash,member_id,expires) VALUES(?,?,?)',await hash(token),m.id,now+259200).run();return cookie(token)}
  if(route==='/register'&&request.method==='POST'){
   if(typeof body.invite!=='string'||!/^[a-f0-9]{48}$/.test(body.invite)||!clean(body.name)||!['M','F'].includes(body.gender)||body.consent!==true)return fail('input',400)
@@ -39,6 +61,7 @@ export async function pilot(request,env){
   if(!m)return fail('invite',409)
   const key=secret(),changed=await stmt('UPDATE pilot_members SET name=?,gender=?,login_hash=? WHERE id=? AND name IS NULL RETURNING id',clean(body.name),body.gender,await hash(key),m.id).first()
   if(!changed)return fail('invite',409)
+  await event(m.case_id,'joined').run()
   return reply({ok:true,returnCode:key},201,{'Set-Cookie':await startSession(m)})
  }
  if(route==='/login'&&request.method==='POST'){
@@ -51,12 +74,83 @@ export async function pilot(request,env){
   if(rawToken)await stmt('DELETE FROM pilot_sessions WHERE token_hash=?',await hash(rawToken)).run()
   return reply({ok:true},200,{'Set-Cookie':cookie('',0)})
  }
- if(route==='/me'&&request.method==='GET')return reply({role:owner?'adviser':member?'participant':null,signedIn:!!request.headers.get('oai-authenticated-user-id'),...(member&&!owner?{member:{id:member.id,name:member.name,gender:member.gender,caseId:member.case_id}}:{})})
- if(!owner&&!member)return fail('signin',401)
- if(route==='/cases'&&request.method==='GET'){
+ if(route==='/me'&&!post)return reply({
+  role:staff?'adviser':member?'participant':null,signedIn:!!user,
+  ...(staff?{isOwner:!!owner}:{}),...(grant&&!grant.user_id?{pendingAdviser:true}:{}),
+  ...(member?{member:{id:member.id,name:member.name,gender:member.gender,caseId:member.case_id}}:{})
+ })
+ if(!staff&&!member)return fail('signin',401)
+ const caseId=clean(body.caseId||url.searchParams.get('caseId'),60)
+ if(route==='/advisers'){
   if(!owner)return fail('permission',403)
-  const cases=await all('SELECT id,label,created,expires,active,closed FROM pilot_cases WHERE owner=? ORDER BY created DESC',owner)
-  for(const c of cases)c.members=await all('SELECT id,name,gender,submitted FROM pilot_members WHERE case_id=? ORDER BY slot',c.id)
+  if(!post){
+   const rows=await all('SELECT id,email,user_id IS NOT NULL AS accepted FROM pilot_advisers WHERE owner=? ORDER BY created DESC',owner)
+   return reply({advisers:rows.map(a=>({...a,accepted:!!a.accepted}))})
+  }
+  const address=normalizeEmail(body.email)
+  if(address===email||address.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address))return fail('address',400)
+  const id=crypto.randomUUID()
+  const created=await stmt('INSERT OR IGNORE INTO pilot_advisers(id,owner,email,created) SELECT ?,?,?,? WHERE (SELECT COUNT(*) FROM pilot_advisers WHERE owner=?)<20 RETURNING id',id,owner,address,now,owner).first()
+  return created?reply({id},201):fail('duplicate',409)
+ }
+ if(post&&['/assign','/revoke-adviser'].includes(route)){
+  if(!owner)return fail('permission',403)
+  const revoke=route==='/revoke-adviser'
+  const target=body.adviserId
+  if((revoke||target!==null)&&(!target||typeof target!=='string'||target.length>60))return fail('input',400)
+  const next=revoke?null:target
+  // Repeat the accepted-grant check inside the transaction so concurrent revocation
+  // cannot reassign a case. Reset call access without losing questionnaire progress.
+  const filter=revoke?'owner=? AND adviser_id=?':`owner=? AND id=? AND adviser_id IS NOT ?
+    AND (? IS NULL OR EXISTS(SELECT 1 FROM pilot_advisers a WHERE a.id=? AND a.owner=? AND a.user_id IS NOT NULL))`
+  const args=revoke?[owner,target]:[owner,caseId,target,target,target,owner]
+  const affected=`SELECT id FROM pilot_cases WHERE ${filter}`
+  const ops=[
+   stmt(`DELETE FROM pilot_signals WHERE case_id IN(${affected})`,...args),
+   stmt(`DELETE FROM pilot_presence WHERE case_id IN(${affected})`,...args),
+   stmt(`UPDATE pilot_members SET consent=0,guardian=0,speech_epoch=0 WHERE case_id IN(${affected} AND closed=0)`,...args),
+   stmt(`INSERT INTO pilot_events(case_id,assignment,kind,created,actor) SELECT id,assignment+1,?,?,? FROM pilot_cases WHERE ${filter}`,revoke?'revoked':'assigned',now,email,...args),
+   stmt(`UPDATE pilot_cases SET adviser_id=?,assignment=assignment+1,active=0,topic='',reviewed=0 WHERE ${filter}`,next,...args)
+  ]
+  if(revoke)ops.push(stmt('DELETE FROM pilot_advisers WHERE owner=? AND id=?',owner,target))
+  const result=(await db.batch(ops)).at(-1)
+  return (result.meta?.changes??result.changes)?reply({ok:true}):fail('unavailable',409)
+ }
+ if(route==='/audit'&&!post){
+  if(!owner)return fail('permission',403)
+  const owned=await stmt('SELECT id FROM pilot_cases WHERE owner=? AND id=?',owner,caseId).first()
+  if(!owned)return fail('permission',403)
+  return reply({events:await all('SELECT kind,actor,created FROM pilot_events WHERE case_id=? AND actor IS NOT NULL ORDER BY id DESC LIMIT 100',caseId)})
+ }
+ if(route==='/notifications'){
+  if(!staff)return fail('permission',403)
+  const scope='c.owner=? AND c.adviser_id IS ? AND c.expires>?'
+  if(post){
+   const id=Number(body.id)
+   if(!Number.isSafeInteger(id)||id<=0)return fail('input',400)
+   const seen=await stmt(`UPDATE pilot_events SET seen=1 WHERE id=? AND kind!='opened' AND EXISTS(
+    SELECT 1 FROM pilot_cases c WHERE c.id=pilot_events.case_id AND c.assignment=pilot_events.assignment AND ${scope}) RETURNING id`,id,workspace,assignee,now).first()
+   return seen?reply({ok:true}):fail('permission',403)
+  }
+  return reply({notifications:await all(`SELECT e.id,c.id AS caseId,c.label,e.kind,e.created,e.seen
+    FROM pilot_cases c JOIN pilot_events e ON e.case_id=c.id AND e.assignment=c.assignment
+    WHERE ${scope} AND e.kind!='opened' ORDER BY e.id DESC LIMIT 100`,workspace,assignee,now)})
+ }
+ if(route==='/cases'&&!post){
+  if(!staff)return fail('permission',403)
+  // Summaries never expose names of accounts, raw answers, reports or survey scores.
+  const rows=await all(`SELECT c.id,c.label,c.created,c.expires,c.active,c.closed,c.reviewed,c.adviser_id AS adviserId,
+   m.name,m.submitted,m.consent,m.guardian,m.rating IS NOT NULL AS rated,
+   m.answers!='{}' AS started
+   FROM pilot_cases c JOIN pilot_members m ON c.id=m.case_id
+   WHERE c.owner=? AND (?=1 OR c.adviser_id=?) AND c.expires>? ORDER BY c.created DESC,c.id,m.slot`,workspace,Number(!!owner),assignee,now)
+  const groups=new Map()
+  for(const {name,submitted,consent,guardian,rated,started,...c} of rows){
+   if(!groups.has(c.id))groups.set(c.id,{...c,assignedToMe:c.adviserId===assignee,members:[]})
+   groups.get(c.id).members.push({name,submitted,consent,guardian,rated,started})
+  }
+  const cases=Array.from(groups.values())
+  for(const c of cases){c.stage=stageOf(c);delete c.reviewed;for(const m of c.members)delete m.rated}
   return reply({cases})
  }
  if(route==='/cases'&&request.method==='POST'){
@@ -68,45 +162,73 @@ export async function pilot(request,env){
   await db.batch([stmt('INSERT INTO pilot_cases(id,owner,label,created,expires) VALUES(?,?,?,?,?)',id,owner,label,now,now+2592000),...hashes.map((v,i)=>stmt('INSERT INTO pilot_members(id,case_id,slot,invite_hash) VALUES(?,?,?,?)',crypto.randomUUID(),id,i,v))])
   return reply({id,invites},201)
  }
- const caseId=clean(body.caseId||url.searchParams.get('caseId'),60),c=await stmt('SELECT * FROM pilot_cases WHERE id=?',caseId).first()
- if(!c||(owner?c.owner!==owner:member.case_id!==caseId))return fail('permission',403)
- const actor=owner?'adviser':member.id
+ const c=await stmt('SELECT * FROM pilot_cases WHERE id=? AND expires>?',caseId,now).first()
+ if(!c||(staff?c.owner!==workspace:member.case_id!==caseId))return fail('permission',403)
+ if(post&&route==='/delete'){
+  if(!owner||c.active)return fail('permission',403)
+  const result=await stmt('DELETE FROM pilot_cases WHERE id=? AND owner=? AND active=0 RETURNING id',caseId,owner).first()
+  return result?reply({ok:true}):fail('locked',409)
+ }
+ if(staff&&c.adviser_id!==assignee)return fail('permission',403)
+ const actor=staff?'adviser':member.id
  const members=await all('SELECT * FROM pilot_members WHERE case_id=? ORDER BY slot',caseId)
  const ready=members.length===2&&members.every(m=>m.submitted&&m.consent&&m.guardian)
  const speechAllowed=Boolean(c.active && ready && members.every(m=>m.speech_epoch===c.active))
  if(route==='/case'&&request.method==='GET'){
   const roster=await all('SELECT actor,seen FROM pilot_presence WHERE case_id=? AND seen>?',caseId,now-20)
-  const publicCase={id:c.id,label:c.label,active:c.active,topic:c.topic,report:c.report,closed:c.closed,expires:c.expires,ready,roster:roster.map(r=>r.actor),members:members.map(m=>({id:m.id,name:m.name,gender:m.gender,submitted:!!m.submitted,consent:!!m.consent,guardian:!!m.guardian,...(owner&&m.submitted?{answers:JSON.parse(m.answers)}:{})}))}
+  if(staff){
+   const valid=await stmt('SELECT id FROM pilot_cases WHERE id=? AND assignment=? AND adviser_id IS ?',caseId,c.assignment,assignee).first()
+   if(!valid)return fail('permission',403)
+   // One audit entry for an open, without one entry per four-second refresh.
+   await stmt(`INSERT INTO pilot_events(case_id,assignment,kind,created,actor)
+    SELECT id,assignment,'opened',?,? FROM pilot_cases WHERE id=? AND assignment=? AND NOT EXISTS(
+    SELECT 1 FROM pilot_events WHERE case_id=? AND assignment=? AND kind='opened' AND actor=? AND created>?)`,
+    now,email,caseId,c.assignment,caseId,c.assignment,email,now-60).run()
+  }
+  const publicCase={id:c.id,assignment:c.assignment,label:c.label,active:c.active,topic:c.topic,report:c.report,closed:c.closed,expires:c.expires,ready,roster:roster.map(r=>r.actor),members:members.map(m=>({id:m.id,name:m.name,gender:m.gender,submitted:!!m.submitted,consent:!!m.consent,guardian:!!m.guardian,...(staff&&m.submitted?{answers:JSON.parse(m.answers)}:{})}))}
   publicCase.speechAllowed=speechAllowed
-  return reply({case:publicCase,...(!owner?{self:{answers:JSON.parse(member.answers),submitted:!!member.submitted,consent:!!member.consent,guardian:!!member.guardian,speechConsent:Boolean(c.active&&member.speech_epoch===c.active),rating:member.rating,community:member.community}}:{})})
+  return reply({case:publicCase,...(!staff?{self:{answers:JSON.parse(member.answers),submitted:!!member.submitted,consent:!!member.consent,guardian:!!member.guardian,speechConsent:Boolean(c.active&&member.speech_epoch===c.active),rating:member.rating,community:member.community}}:{})})
  }
  if(request.method!=='POST'&&route!=='/signals')return fail('method',405)
  if(route==='/answers'){
-  if(owner||member.submitted||c.closed)return fail('locked',409)
+  if(staff||member.submitted||c.closed)return fail('locked',409)
   if(!validAnswers(body.answers))return fail('input',400)
   if(body.submit===true&&!catalog.filter(q=>visible(q,body.answers)).every(q=>body.answers[q.id]))return fail('incomplete',400)
-  await stmt('UPDATE pilot_members SET answers=?,submitted=? WHERE id=? AND submitted=0',JSON.stringify(body.answers),body.submit===true?1:0,member.id).run()
+  const changed=await stmt('UPDATE pilot_members SET answers=?,submitted=? WHERE id=? AND submitted=0 RETURNING id',JSON.stringify(body.answers),body.submit===true?1:0,member.id).first()
+  if(!changed)return fail('locked',409)
+  if(body.submit===true){
+   await event(caseId,'submitted').run()
+   // A participant may record both approvals before finishing the questionnaire.
+   if(member.consent&&member.guardian)await stmt(`INSERT INTO pilot_events(case_id,assignment,kind,created)
+    SELECT id,assignment,'ready',? FROM pilot_cases WHERE id=? AND assignment=? AND
+    (SELECT count(*) FROM pilot_members WHERE case_id=? AND submitted=1 AND consent=1 AND guardian=1)=2`,now,caseId,c.assignment,caseId).run()
+  }
   return reply({ok:true})
  }
  if(route==='/consent'){
-  if(owner||c.active||c.closed)return fail('locked',409)
+  if(staff||c.active||c.closed||(body.assignment!==undefined&&c.assignment!==body.assignment))return fail('locked',409)
   if(typeof body.consent!=='boolean'||typeof body.guardian!=='boolean')return fail('input',400)
-  const changed=await stmt('UPDATE pilot_members SET consent=?,guardian=? WHERE id=? AND EXISTS(SELECT 1 FROM pilot_cases WHERE id=? AND active=0 AND closed=0) RETURNING id',+body.consent,+body.guardian,member.id,caseId).first()
+  const changed=await stmt('UPDATE pilot_members SET consent=?,guardian=? WHERE id=? AND EXISTS(SELECT 1 FROM pilot_cases WHERE id=? AND assignment=? AND active=0 AND closed=0) RETURNING id',+body.consent,+body.guardian,member.id,caseId,c.assignment).first()
+  if(changed&&(member.consent!==+body.consent||member.guardian!==+body.guardian)){
+   await stmt(`INSERT INTO pilot_events(case_id,assignment,kind,created)
+    SELECT id,assignment,CASE WHEN (SELECT count(*) FROM pilot_members WHERE case_id=? AND submitted=1 AND consent=1 AND guardian=1)=2 THEN 'ready' ELSE 'consent' END,? FROM pilot_cases WHERE id=? AND assignment=?`,caseId,now,caseId,c.assignment).run()
+  }
   return changed?reply({ok:true}):fail('locked',409)
  }
  if(route==='/speech'){
-  if(owner)return fail('permission',403)
+  if(staff)return fail('permission',403)
   if(!ready||!c.active||c.closed||body.epoch!==c.active||typeof body.allow!=='boolean')return fail('session',409)
   const changed=await stmt('UPDATE pilot_members SET speech_epoch=? WHERE id=? AND EXISTS(SELECT 1 FROM pilot_cases WHERE id=? AND active=? AND closed=0) RETURNING id',body.allow?c.active:0,member.id,caseId,c.active).first()
   return changed?reply({ok:true}):fail('session',409)
  }
  if(route==='/withdraw'){
-  if(owner||c.closed)return fail('permission',403)
-  await db.batch([stmt('UPDATE pilot_members SET consent=0 WHERE id=?',member.id),stmt('UPDATE pilot_cases SET active=0 WHERE id=?',caseId),stmt('DELETE FROM pilot_signals WHERE case_id=?',caseId),stmt('DELETE FROM pilot_presence WHERE case_id=?',caseId)])
+  if(staff||c.closed)return fail('permission',403)
+  if(!c.active)return fail('session',409)
+  await db.batch([stmt('UPDATE pilot_members SET consent=0 WHERE id=?',member.id),stmt('UPDATE pilot_cases SET active=0,reviewed=0 WHERE id=?',caseId),stmt('DELETE FROM pilot_signals WHERE case_id=?',caseId),stmt('DELETE FROM pilot_presence WHERE case_id=?',caseId),event(caseId,'withdrawn')])
   return reply({ok:true})
  }
  if(route==='/session'){
-  if(!owner||c.closed)return fail('permission',403)
+  if(!staff||c.closed)return fail('permission',403)
   if(!['start','topic','end'].includes(body.action))return fail('input',400)
   if(body.action==='start'&&!ready)return fail('consent',409)
   if(body.action==='topic'&&!c.active)return fail('session',409)
@@ -114,42 +236,47 @@ export async function pilot(request,env){
   if(body.action!=='end'&&!topic)return fail('input',400)
   if(body.action==='start'&&c.active)return fail('session',409)
   if(body.action==='start'){
-   const changed=await stmt('UPDATE pilot_cases SET active=?,topic=? WHERE id=? AND active=0 AND closed=0 AND (SELECT count(*) FROM pilot_members WHERE case_id=? AND submitted=1 AND consent=1 AND guardian=1)=2 RETURNING id',Date.now(),topic,caseId,caseId).first()
+   const changed=await stmt('UPDATE pilot_cases SET active=?,topic=?,reviewed=0 WHERE id=? AND assignment=? AND active=0 AND closed=0 AND (SELECT count(*) FROM pilot_members WHERE case_id=? AND submitted=1 AND consent=1 AND guardian=1)=2 RETURNING id',Date.now(),topic,caseId,c.assignment,caseId).first()
    if(!changed)return fail('consent',409)
   }else{
    if(!c.active || (body.epoch!==undefined&&c.active!==body.epoch))return fail('session',409)
    const changed=body.action==='end'
-    ?await stmt('UPDATE pilot_cases SET active=0 WHERE id=? AND active=? RETURNING id',caseId,c.active).first()
-    :await stmt('UPDATE pilot_cases SET topic=? WHERE id=? AND active=? AND closed=0 RETURNING id',topic,caseId,c.active).first()
+    ?await stmt('UPDATE pilot_cases SET active=0,reviewed=1 WHERE id=? AND assignment=? AND active=? RETURNING id',caseId,c.assignment,c.active).first()
+    :await stmt('UPDATE pilot_cases SET topic=? WHERE id=? AND assignment=? AND active=? AND closed=0 RETURNING id',topic,caseId,c.assignment,c.active).first()
    if(!changed)return fail('session',409)
   }
-  if(body.action!=='topic')await db.batch([stmt('DELETE FROM pilot_signals WHERE case_id=?',caseId),stmt('DELETE FROM pilot_presence WHERE case_id=?',caseId)])
+  if(body.action!=='topic')await db.batch([
+   stmt('DELETE FROM pilot_signals WHERE case_id=? AND epoch=?',caseId,c.active),
+   stmt('DELETE FROM pilot_presence WHERE case_id=? AND EXISTS(SELECT 1 FROM pilot_cases WHERE id=? AND assignment=?)',caseId,caseId,c.assignment),
+   stmt('INSERT INTO pilot_events(case_id,assignment,kind,created,actor) SELECT id,?,?,?,? FROM pilot_cases WHERE id=?',c.assignment,body.action==='start'?'started':'ended',now,email,caseId)
+  ])
   return reply({ok:true})
  }
  if(route==='/report'){
-  if(!owner||c.active||!members.every(m=>m.submitted)||!clean(body.report,4000))return fail('locked',409)
-  const changed=await stmt('UPDATE pilot_cases SET report=?,closed=1 WHERE id=? AND active=0 AND closed=0 RETURNING id',clean(body.report,4000),caseId).first();return changed?reply({ok:true}):fail('locked',409)
+  if(!staff||c.active||!members.every(m=>m.submitted)||!clean(body.report,4000))return fail('locked',409)
+  const changed=await stmt('UPDATE pilot_cases SET report=?,closed=1 WHERE id=? AND assignment=? AND active=0 AND closed=0 RETURNING id',clean(body.report,4000),caseId,c.assignment).first()
+  if(changed)await stmt('INSERT INTO pilot_events(case_id,assignment,kind,created,actor) SELECT id,?,?,?,? FROM pilot_cases WHERE id=?',c.assignment,'report',now,email,caseId).run()
+  return changed?reply({ok:true}):fail('locked',409)
  }
  if(route==='/survey'){
-  if(owner||!c.closed||![body.rating,body.community].every(n=>Number.isInteger(n)&&n>=1&&n<=10))return fail('input',400)
-  await stmt('UPDATE pilot_members SET rating=?,community=? WHERE id=?',body.rating,body.community,member.id).run();return reply({ok:true})
- }
- if(route==='/delete'){
-  if(!owner||c.active)return fail('permission',403)
-  await db.batch([stmt('DELETE FROM pilot_sessions WHERE member_id IN(SELECT id FROM pilot_members WHERE case_id=?)',caseId),stmt('DELETE FROM pilot_presence WHERE case_id=?',caseId),stmt('DELETE FROM pilot_signals WHERE case_id=?',caseId),stmt('DELETE FROM pilot_members WHERE case_id=?',caseId),stmt('DELETE FROM pilot_cases WHERE id=?',caseId)])
+  if(staff||!c.closed||![body.rating,body.community].every(n=>Number.isInteger(n)&&n>=1&&n<=10))return fail('input',400)
+  await stmt('UPDATE pilot_members SET rating=?,community=? WHERE id=?',body.rating,body.community,member.id).run()
+  if(member.rating===null)await stmt(`INSERT INTO pilot_events(case_id,assignment,kind,created)
+   SELECT id,assignment,CASE WHEN (SELECT count(rating) FROM pilot_members WHERE case_id=?)=2 THEN 'complete' ELSE 'feedback' END,? FROM pilot_cases WHERE id=?`,caseId,now,caseId).run()
   return reply({ok:true})
  }
  if(route==='/signals'){
   if(!c.active||!ready||Number(body.epoch||url.searchParams.get('epoch'))!==c.active)return fail('session',409)
   if(request.method==='GET'){
-   await stmt('INSERT INTO pilot_presence(case_id,actor,seen) VALUES(?,?,?) ON CONFLICT(case_id,actor) DO UPDATE SET seen=excluded.seen',caseId,actor,now).run()
+   await stmt('INSERT INTO pilot_presence(case_id,actor,seen) SELECT id,?,? FROM pilot_cases WHERE id=? AND active=? AND assignment=? ON CONFLICT(case_id,actor) DO UPDATE SET seen=excluded.seen',actor,now,caseId,c.active,c.assignment).run()
    const after=Number(url.searchParams.get('after')||0)
    if(!Number.isSafeInteger(after)||after<0)return fail('input',400)
    return reply({speechAllowed,signals:await all('SELECT id,sender,payload FROM pilot_signals WHERE case_id=? AND epoch=? AND recipient=? AND id>? ORDER BY id LIMIT 100',caseId,c.active,actor,after)})
   }
   const allowed=['adviser',...members.map(m=>m.id)]
   if(!allowed.includes(body.to)||body.to===actor||typeof body.payload!=='object'||!body.payload||JSON.stringify(body.payload).length>16000)return fail('input',400)
-  await stmt('INSERT INTO pilot_signals(case_id,epoch,sender,recipient,payload,expires) VALUES(?,?,?,?,?,?)',caseId,c.active,actor,body.to,JSON.stringify(body.payload),now+900).run();return reply({ok:true})
+  const sent=await stmt('INSERT INTO pilot_signals(case_id,epoch,sender,recipient,payload,expires) SELECT id,active,?,?,?,? FROM pilot_cases WHERE id=? AND active=? AND assignment=? RETURNING id',actor,body.to,JSON.stringify(body.payload),now+900,caseId,c.active,c.assignment).first()
+  return sent?reply({ok:true}):fail('session',409)
  }
  return fail('route',404)
 }

@@ -255,13 +255,13 @@ function run(action,data={}){
    if(!box.hidden)box.querySelector('textarea').focus()
    return
  }
- case 'customSave':return data.custom?.trim()?write({other:data.custom.trim().slice(0,100)}):say(t('اكتب إجابتك أولًا.','Write an answer first.'))
+ case 'customSave':return data.custom?.trim()?write({other:data.custom.trim().slice(0,100)}):say(t('الإجابة مطلوبة أولًا.','Write an answer first.'))
  case 'pick':{
    const q=qs(),i=Number(arg)
    if(!q.multi_select)return write(i)
    const selected=new Set(model.draft[q.id]||[])
    if(selected.has(i))selected.delete(i)
-   else if(selected.size===3&&q.multi_select==='max_3')return say(t('اختر ثلاثة اهتمامات كحد أقصى.','Choose up to three interests.'))
+   else if(selected.size===3&&q.multi_select==='max_3')return say(t('يمكن اختيار ثلاثة اهتمامات كحد أقصى.','Choose up to three interests.'))
    else selected.add(i)
    if(selected.size)model.draft[q.id]=[...selected]
    else delete model.draft[q.id]

@@ -86,7 +86,7 @@ function adviserPanel(){
   <label><input type="checkbox" required>${t('I checked this report for private disclosures and consent.','راجعت التقرير للتأكد من الخصوصية والموافقة.')}</label>
   <button>${t('Issue report and finish','إصدار التقرير والإتمام')}</button></form>`:''
  return `<div class="deskSplit"><div class="deskCall">${c.active?sessionPanel():''}${!c.closed?callSetup(c):''}${c.active?'<div id="speechControls">'+speechControls()+'</div>':report}</div><div class="deskPrivate">${c.active?'<div id="liveAnalysis">'+liveAnalysis()+'</div>':''}${guidePanel(c)}</div></div>
- ${!c.active?button('delete-case','Delete this case and its data','حذف الحالة وبياناتها',true):''}`
+ ${auth.isOwner&&!c.active?button('delete-case','Delete this case and its data','حذف الحالة وبياناتها',true):''}`
 }
 function compare(){
  if(!desk||auth.role!=='adviser'||!desk.complete)return

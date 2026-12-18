@@ -4,7 +4,7 @@ import {DatabaseSync} from 'node:sqlite'
 import worker from './worker.mjs'
 import catalog from './questions.json' with {type:'json'}
 const db=new DatabaseSync(':memory:')
-for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0004_pilot_speech'])db.exec(readFileSync(new URL('./drizzle/'+f+'.sql',import.meta.url),'utf8'))
+for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0004_pilot_speech','0005_assignments'])db.exec(readFileSync(new URL('./drizzle/'+f+'.sql',import.meta.url),'utf8'))
 const env={WIFAQ_ADVISER_EMAIL:'owner@test.local',DB:{prepare(sql){const s=db.prepare(sql);const bind=(...a)=>({first:()=>s.get(...a),all:()=>({results:s.all(...a)}),run:()=>s.run(...a)});return {...bind(),bind}},batch:ss=>{db.exec('BEGIN');try{const r=ss.map(s=>s.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}}}
 const base='https://wifaq.test',owner={'oai-authenticated-user-id':'site-owner','oai-authenticated-user-email':'owner@test.local'},otherOwner={'oai-authenticated-user-id':'other-owner','oai-authenticated-user-email':'owner@test.local'}
 const req=(path,body,headers={})=>worker.fetch(new Request(base+'/api/pilot'+path,{method:body?'POST':'GET',headers:{...(body?{Origin:base,'Content-Type':'application/json'}:{}),...headers},...(body?{body:JSON.stringify(body)}:{})}),env)

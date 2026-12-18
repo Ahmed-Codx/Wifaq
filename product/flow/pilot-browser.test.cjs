@@ -1,7 +1,7 @@
 const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{readFileSync}=require('node:fs'),{resolve}=require('node:path'),assert=require('node:assert/strict');
 (async()=>{
  const {default:worker}=await import('./worker.mjs');const db=new DatabaseSync(':memory:');
- for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0004_pilot_speech'])db.exec(readFileSync(resolve(__dirname,'drizzle/'+f+'.sql'),'utf8'));
+ for(const f of ['0000_feedback','0001_counts','0002_surveys','0003_private_pilot','0004_pilot_speech','0005_assignments'])db.exec(readFileSync(resolve(__dirname,'drizzle/'+f+'.sql'),'utf8'));
  const env={WIFAQ_ADVISER_EMAIL:'qa@local.test',DB:{prepare(sql){const s=db.prepare(sql),bind=(...a)=>({first:()=>s.get(...a),all:()=>({results:s.all(...a)}),run:()=>s.run(...a)});return {...bind(),bind}},batch:ss=>ss.map(s=>s.run())}};
  const http=require('node:http')
  // Browser AudioWorklet loads bypass Playwright route interception.
@@ -13,7 +13,7 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{re
  await new Promise(r=>server.listen(0,'127.0.0.1',r))
  const base='http://127.0.0.1:'+server.address().port
  const b=await chromium.launch({channel:'chrome',args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream',...(process.env.WIFAQ_TEST_SPEECH?['--use-file-for-fake-audio-capture='+process.env.WIFAQ_TEST_SPEECH]:[])]});const errors=[];let serial=0;
- async function page(adviser=false,width=390){const number=++serial,context=await b.newContext({viewport:{width,height:860},permissions:['microphone']});await context.route(base+'/**',async route=>{const q=route.request(),headers={...q.headers(),'CF-Connecting-IP':'qa-'+number,...(adviser?{'oai-authenticated-user-id':'qa-owner','oai-authenticated-user-email':'qa@local.test'}:{})};try{
+ async function page(adviser=false,width=390){const number=++serial,context=await b.newContext({viewport:{width,height:860},permissions:['microphone']});await context.route(base+'/**',async route=>{const q=route.request(),headers={...q.headers(),'CF-Connecting-IP':'qa-'+number,...(adviser==='friend'?{'oai-authenticated-user-id':'qa-friend','oai-authenticated-user-email':'friend@example.test'}:adviser?{'oai-authenticated-user-id':'qa-owner','oai-authenticated-user-email':'qa@local.test'}:{})};try{
   if(new URL(q.url()).pathname==='/pilot-capture.js')return route.fulfill({contentType:'text/javascript',body:readFileSync(resolve(__dirname,'pilot-capture.js'))})
   if(new URL(q.url()).pathname==='/pilot-speech.js'){
    // Fake speech only in this offline UI test. The real model has its own online test.
@@ -25,7 +25,48 @@ const {chromium}=require('playwright'),{DatabaseSync}=require('node:sqlite'),{re
  const fits=async p=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow');
  try{
  const anonymous=await page();await anonymous.goto(base+'/adviser');await anonymous.getByRole('link',{name:'Adviser sign-in',exact:true}).waitFor();await fits(anonymous);
- const adviser=await page(true,1440);await adviser.goto(base+'/adviser');await adviser.locator('[name=label]').fill('Couple A');await adviser.locator('[data-form=create] button').click();await adviser.locator('span.code').first().waitFor();const links=await adviser.locator('span.code').allTextContents();assert.equal(links.length,2);await adviser.click('[data-action=dismiss-invites]');await adviser.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));await adviser.locator('[name=label]').fill('Couple B');await adviser.locator('[data-form=create] button').click();await adviser.locator('span.code').first().waitFor();await adviser.click('[data-action=dismiss-invites]');await adviser.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));await adviser.locator('[data-action^="case:"]').filter({hasText:'Couple A'}).click();await adviser.getByRole('heading',{name:'Couple A',exact:true}).waitFor();
+ const adviser=await page(true,1440);await adviser.goto(base+'/adviser');await adviser.locator('[name=label]').fill('Couple A');await adviser.locator('[data-form=create] button').click();await adviser.locator('span.code').first().waitFor();const links=await adviser.locator('span.code').allTextContents();assert.equal(links.length,2);await adviser.click('[data-action=dismiss-invites]');await adviser.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));await adviser.locator('[name=label]').fill('Couple B');await adviser.locator('[data-form=create] button').click();await adviser.locator('span.code').first().waitFor();await adviser.click('[data-action=dismiss-invites]');await adviser.waitForFunction(()=>!document.body.hasAttribute('aria-busy'));
+ // Owner, guest and both participants use isolated profiles.
+ const idle=p=>p.waitForFunction(()=>!document.body.hasAttribute('aria-busy'))
+ adviser.on('dialog',async d=>{await d.accept()})
+ await adviser.fill('[data-form=adviser] input','friend@example.test')
+ await adviser.click('[data-form=adviser] button')
+ await adviser.locator('#adviserShare').waitFor()
+ const friend=await page('friend',320)
+ await friend.goto(base+'/adviser')
+ await friend.click('[data-action=accept-adviser]')
+ await friend.locator('.inboxEmpty').waitFor()
+ assert.equal(await friend.locator('[data-form=adviser],[data-form=create]').count(),0)
+ await adviser.reload()
+ const card=adviser.locator('.inboxCase').filter({hasText:'Couple B'})
+ await card.locator('select').selectOption({label:'friend@example.test'})
+ await card.locator('[data-form=assign] button').click()
+ await card.locator('div.inboxSummary').waitFor()
+ await adviser.screenshot({path:'/private/tmp/wifaq-assign-owner.png',fullPage:true})
+ await friend.reload()
+ await friend.locator('[data-stage=invited]').waitFor()
+ assert.equal(await friend.locator('.inboxCase').count(),1)
+ assert.match(await friend.locator('.inboxCase').innerText(),/Couple B/)
+ await friend.click('#language')
+ await idle(friend)
+ await fits(friend)
+ await friend.click('#inboxBell')
+ await friend.locator('[data-action^="seen:"]').first().click()
+ await friend.waitForFunction(()=>!document.querySelector('#inboxCount').textContent)
+ await fits(friend)
+ await friend.keyboard.press('Escape')
+ await friend.screenshot({path:'/private/tmp/wifaq-assign-ar.png',fullPage:true})
+ await friend.locator('button.inboxSummary').click()
+ await friend.locator('[data-action=cases]').waitFor()
+ assert.equal(await friend.locator('[data-action=delete-case]').count(),0)
+ await card.locator('[data-action^="audit:"]').click()
+ await card.locator('.inboxAudit').getByText('friend@example.test').first().waitFor()
+ await adviser.locator('[data-action^="revoke-adviser:"]').click()
+ await card.locator('button.inboxSummary').waitFor()
+ await friend.waitForFunction(()=>!document.querySelector('[data-action=cases]')&&!document.querySelector('#inboxBell'),null,{timeout:16000})
+ assert.ok(!(await friend.locator('body').innerText()).includes('Couple B'))
+ console.log('Passed invited adviser acceptance, assignment, Arabic inbox, read receipt, activity log and removal from an open case.')
+ await adviser.locator('[data-action^="case:"]').filter({hasText:'Couple A'}).click();await adviser.getByRole('heading',{name:'Couple A',exact:true}).waitFor();
  const participants=[];
  for(let i=0;i<2;i++){const p=await page(false,i?320:390);await p.goto(links[i]);await p.locator('[name=name]').fill(i?'مشاركة تجريبية':'Trial person');await p.selectOption('[name=gender]',i?'F':'M');await p.check('[name=consent]');await p.locator('[data-form=join] button').click();await p.locator('[data-action=saved-code]').waitFor();const code=await p.locator('span.code').textContent();assert.equal(code.length,48);assert.equal(new URL(p.url()).hash,'');await p.click('[data-action=saved-code]');await p.click('[data-action=question]');await p.click('[data-action="answer:0"]');await p.waitForFunction(()=>document.querySelector('#questionTitle')?.textContent.includes('Highest education'));await p.locator('summary').click();await p.locator('[name=custom]').fill('My own answer');await p.locator('[data-form=custom] button').click();await p.waitForFunction(()=>document.querySelector('#questionTitle')?.textContent.includes('Work sector'));await fits(p);await p.click('[data-action=dashboard]');
  const rows=JSON.parse(readFileSync(resolve(__dirname,'questions.json'),'utf8')),answers=Object.fromEntries(rows.map(q=>[q.id,{value:0}]));answers.q24={value:i?2:0};answers.q19=i?{value:'custom',custom:'Put money aside first'}:{value:0};answers.q37={value:'custom',custom:'Must stay private'};const id=await p.evaluate(async()=> (await (await fetch('/api/pilot/me')).json()).member.caseId);assert.equal((await post(p,'/answers',{caseId:id,answers})).status,200);await p.reload();await p.click('[data-action=question]');await p.locator('[data-action=submit-answers]').waitFor();await p.click('[data-action="edit:0"]');await p.click('[data-action=dashboard]');
