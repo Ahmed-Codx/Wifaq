@@ -1,5 +1,9 @@
 # <img src="product/web/mark.svg" width="40" alt=""> Wifaq · وِفاق
 
+**Watch the Tatweer demo** · 69 seconds · English captions · Unmute for narration
+
+https://github.com/user-attachments/assets/c36490d3-651c-4307-b547-cf3562cafd6c
+
 **An Arabic and English platform for guided conversations before marriage in the UAE.**
 
 [Try the English demo](https://wifaq-journey.recentmango64.chatgpt.site/#en) · [Try the Arabic demo](https://wifaq-journey.recentmango64.chatgpt.site/#ar) · [See both journeys](https://wifaq-journey.recentmango64.chatgpt.site/process-map) · [Run offline](#run-offline)
