@@ -1,5 +1,35 @@
+# Local configuration, databases and credentials
+.env
+.env.*
+*.env
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.sqlite*
+*.db
+*.db-*
+*.dump
+.wrangler/
+/product/.local/
+
+# Local dependencies, caches and generated test files
+.DS_Store
 __pycache__/
 *.pyc
-.DS_Store
 node_modules/
-.env
+.venv/
+/build/
+/tmp/
+/product/ios/Wifaq-Simulator.zip
+/product/web-preview/
+/film/checks/
+
+# Keep event archives, media exports and internal testing notes out of Git.
+# These three HTML builds are the public preview artifacts.
+/output/*
+!/output/Wifaq-Journey.html
+!/output/Wifaq-Private-Pilot.html
+!/output/Wifaq-Process-Map.html

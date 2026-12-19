@@ -1,127 +1,141 @@
-# Wifaq · وِفاق
+# <img src="product/web/mark.svg" width="40" alt=""> Wifaq · وِفاق
 
-**Tatweer · Community track · v2.0.0-preview.8**
+**An Arabic and English platform for guided conversations before marriage in the UAE.**
 
-[Launch the English demo](https://wifaq-journey.recentmango64.chatgpt.site/#en) · [Launch in Arabic](https://wifaq-journey.recentmango64.chatgpt.site/#ar)
+[Try the English demo](https://wifaq-journey.recentmango64.chatgpt.site/#en) · [Try the Arabic demo](https://wifaq-journey.recentmango64.chatgpt.site/#ar) · [See both journeys](https://wifaq-journey.recentmango64.chatgpt.site/process-map) · [Run offline](#run-offline)
 
-Wifaq helps people preparing for marriage discuss what daily life together could look like. It turns one questionnaire into topics for an adviser to explore with both people. Either person can stop. The public walkthrough uses fictional information. A separate invite-only private trial is available for consenting adults. See [Private pilot](product/flow/PRIVATE-PILOT.md) for access and limits.
+When both families expect a Friday visit, how will a couple find time for each other? Wifaq helps people discuss everyday decisions like this before signing a marriage contract.
 
-Open [Wifaq-Journey.html](output/Wifaq-Journey.html) in a browser after downloading it. Everything is embedded. The page starts in Arabic and includes an English switch. It runs without a server or internet connection.
+**One questionnaire connects introductions and engagement.** Each person answers separately. During engagement (*khitbah*), the adviser uses those same answers to guide a conversation without identifying who raised a concern. Couples who already know each other can skip matching entirely.
 
-## Private trial for two couples
+> **Tatweer · Community track · Working MVP**
+>
+> Use fictional details in the public demo. Anyone in the same tab can switch roles. The separate, invitation-only pilot uses individual accounts. The couple makes the final decision.
 
-[Adviser sign-in](https://wifaq-journey.recentmango64.chatgpt.site/adviser) · [Participant return-code sign-in](https://wifaq-journey.recentmango64.chatgpt.site/private)
+## Why discuss expectations early?
 
-The owner signs in with ChatGPT and creates one case per couple. Each case supplies two single-use invitations. Participants enter a first name or nickname and gender, consent to the trial, and receive a secret return code. No email, phone number or national identity is collected from participants. This code is a credential and must stay private.
+In 2021, Abu Dhabi’s Department of Community Development (DCD) reported that [**45% of respondents**][wellbeing] to its second Quality of Life survey described quality time with family as short or very short. This figure covers the full survey population. DCD also identified [poor communication, difficulty resolving conflict and delays in seeking counselling][tegahwa] among issues associated with divorce.
 
-Under **Adviser access**, the owner can invite another ChatGPT account, share the sign-in link manually and assign couples once the invitation is accepted. Each card shows the current stage. After both participants submit, only their assigned adviser sees the current chemistry percentage on the card. The bell lists updates for the signed-in adviser's assignments, with optional browser alerts while the page is open. Only the assigned adviser can open a case. Transferring a case or revoking its adviser ends any live call and resets session approvals. The owner can see the activity log. See the [private trial guide](product/flow/PRIVATE-PILOT.md).
+UAE.Stat recorded [**4,691 divorce cases**][divorces] across all nationalities in the UAE in 2024. That count provides national context. It cannot establish a divorce rate, explain individual cases or show that Wifaq prevents divorce.
 
-The questionnaire and answer review use the participant's selected gender in both languages. Private questionnaires are stored server-side. Partners cannot fetch one another’s answers. The adviser sees submitted answers only. Both submissions, both participants’ consent and both self-reported parent approvals are required before a shared session starts. The adviser can compare responses, set a live topic, join optional browser audio, issue a shared report and collect two survey ratings. A participant can stop a session. This is independent of the public demo and its sample role switching.
+Wifaq focuses on decisions couples can discuss early, including how to balance work and family visits, when to resume a difficult conversation and when to ask for help.
 
-After both submissions, the assigned adviser receives a private **Chemistry report**. Each comparable question receives a mark out of 100, with partial credit based on existing answer comparison rules and the distance between ordered choices. The overall percentage is the equally weighted average. Matching choices, small differences, differences to explore and unscored topics accompany it. Earlier published reports require adviser review and republication before their calculation changes for participants. Private, health, open and written answers are excluded from this measure. The adviser can preview and explicitly publish the percentage and topic lists to both participants, then stop sharing. Individual answer choices and written replies stay private. This percentage has not been validated to predict marriage outcomes.
+### Who benefits in Al Dhafra and across the UAE?
 
-The adviser can filter the submitted choices by agreement, difference or items to clarify. A bilingual classifier ranks questions against the current topic and interprets written responses conservatively. Health items and explicit private requests are excluded from this comparison. The adviser can move a neutral title to the shared topic field and update the session. Full answers and prompts stay on the adviser screen.
+Wifaq is designed for adults considering marriage, engaged couples and family advisers throughout the UAE. Al Dhafra residents are part of that national audience. Parents and guardians have a role in approvals without needing access to questionnaire responses.
 
-For optional live AI, both participants must select **Allow AI for this session** after the conversation starts. The adviser joins audio, selects the spoken language, then selects **Start live AI**. The first download is about 66 MB. On the adviser’s device, Whisper Tiny transcribes short windows of participant audio. The guide identifies relevant submitted answers and suggests points for clarification. The adviser should verify the excerpts, particularly for dialects and overlapping speech. No compatibility prediction is made.
+In 2025, DCD and Majalis Abu Dhabi held a [Medeem and Numou awareness session at Madinat Zayed Majlis][majlis] in Al Dhafra. By January 2026, [Medeem’s premarital programme had served more than 2,200 Emirati men and women][medeem] overall. Wifaq has no measured Al Dhafra outcomes.
 
-Local checks used isolated Chrome profiles and synthetic speech. The pilot has no TURN relay. Physical phones and separate mobile networks still need testing. Cases expire after 30 days and are purged on the next private API request, or sooner through owner deletion. Parent approval is a participant declaration, not independent identity verification.
+## What changed after user testing
 
-## Try each public demo sign-in
+**Two people outside the team tried both paths**, exploring suggested matches and entering engagement preparation directly. They raised a concern that someone could manipulate questionnaire responses.
 
-Scroll to the last slide or choose **Sign in**, then select **Looking for a partner** or **We have a partner**. Enter only a first name or nickname and select male or female. The name stays in this tab and is cleared by sign-out. It is not sent to the server. This is a visitor entry for a fictional prototype and does not authenticate an identity.
+We made answers private between partners to limit copying. In the invitation-only pilot, each person can review their own draft. The server locks answers on submission. Only the assigned adviser can compare both submissions and can share a neutral topic without showing either person’s choices.
 
-Open **Demo accounts and adviser** to pick one of three fictional accounts. The design changes as soon as you select a role. Use the simulated UAE PASS button to continue. No password, ID or verification code is requested.
+The [automated pilot tests](product/flow/pilot.test.mjs) check that advisers cannot read drafts, partners cannot retrieve each other’s answers and submitted answers cannot be overwritten. These controls cannot verify honesty. The effect on how people answer remains unmeasured.
 
-| Account | Design | First screen |
+## How Wifaq works
+
+1. **Choose a starting point.** In the demo, look for an introduction or start engagement preparation with a fictional partner.
+2. **Answer independently.** The [bilingual questionnaire](product/flow/questions.json) has 52 prompts, one conditional. Write, review and edit answers before submitting. Six private prompts, including all health questions, stay out of matching scores.
+3. **Explore introductions, if needed.** Set priorities and review up to five fictional matches at a time. After mutual selection, the pair can skip or request one conversation before engagement. It requires both participants’ consent and approval from one parent or guardian on each side. Each person decides whether to meet. After the family meeting, the demo adviser can record the engagement.
+4. **Plan the engagement sessions.** Both routes reuse submitted answers. The demo requests fresh approvals. The adviser compares agreements and differences, selects topics, schedules a session and writes a shared recap. The plan can include several sessions.
+5. **Review next steps.** The adviser writes an opinion with reasons and next steps. The demo’s downloadable report leaves out questionnaire answers and private adviser notes. Participants can optionally rate the experience and its fit in their community.
+
+> “What would a month with time for both families and for yourselves look like?”
+>
+> The [pilot adviser guide](product/flow/pilot-guide.js) suggests this question for **Family visits**. The adviser can share the topic alone, then let the couple work out a schedule.
+
+## What works today
+
+| Capability | Public demo | Invitation-only pilot |
 | --- | --- | --- |
-| Khalid | Heritage & Trust, with ivory and deep green | Choose a path |
-| Maryam | Contemporary & Welcoming, with plum and peach | Choose a path |
-| Noura | Premium & Minimal, with bronze and ink | Open an assigned sample case |
+| Entry | Fictional profiles and role switching in one browser tab. UAE PASS is simulated. | An owner creates a case for two adults. Each receives a single-use invitation and a personal return code. |
+| Questionnaire | In-browser answers, priorities, two-way matching and separate simulated submissions. | Server-saved drafts and independent submissions for an invited pair. |
+| Consent and audio | Simulated partner decisions, family approvals and calls. | Both people consent and each declares family approval. Guardian identity is unverified. Optional live WebRTC audio works between browsers. Either participant can stop the session. |
+| Adviser tools | Simulated appointments, repeat sessions, recaps and downloadable sample report. | Assigned cases, topic comparison, live prompts, a shared written report and optional publication of a separate alignment summary. |
+| Feedback | The hosted demo stores optional page comments and ratings. The offline file offers local ratings and copying of comments. | A two-question survey follows the report. Public averages appear after at least three responses. |
 
-Noura’s standalone workspace has two sample submissions to compare. The participant journey also includes a private adviser preview using the current fictional case. Returning to the participant restores their design. To try another sign-in, select the name in the header and **Switch demo account**. Changing accounts or signing out clears this tab’s current journey.
+The demo ranks fictional candidates using both people’s preferences. The pilot’s **Chemistry report** averages scores across comparable responses, with partial credit for some differences. It excludes health, private and free-text answers. The adviser must explicitly publish the summary for participants to see it. Neither score predicts whether a marriage will succeed.
 
-## Presentation shortcuts
+**Optional speech assistance** runs on the adviser’s device using Whisper Tiny, Transformers.js and WebAssembly. Both participants must opt in for that session and the adviser must start it. Short excerpts help the adviser find relevant questions. The app stores no recording or permanent transcript. Advisers should check interpretations with the speakers, especially for dialects and overlapping speech.
 
-After signing in, choose **Demo shortcuts** in the header (**Demo** on phones). Jump to the questionnaire, priorities, matches, conversation approvals, simulated call, adviser workspace, engagement plan, engagement adviser, engagement call, report or final survey. Presentation mode uses a separate sample journey and labels simulated steps. **Return to my journey** restores the previous screen, saved answers and name, including after a reload. An interrupted call resumes paused. Presentation jumps and finishes do not add completion or survey records to the public totals. The original sign-in still counts once per browser.
+## Try the MVP
 
-## Two processes
+### Run offline
 
-[Open the process map](https://wifaq-journey.recentmango64.chatgpt.site/process-map). The build also writes a standalone bilingual map to `output/Wifaq-Process-Map.html`.
+Download the repository and open [output/Wifaq-Journey.html](output/Wifaq-Journey.html) in a modern browser. Choose **English** in the header. No server, account, installation or API key is needed. The [process map](output/Wifaq-Process-Map.html) also works offline. Private sign-in requires the hosted service.
 
-Select a journey on the landing page before entering a name and gender.
+### Walkthrough for judges
 
-- **Selecting & matching.** Answer the questionnaire, set priorities, review and submit. Select a fictional match, simulate their acceptance, then try or skip one optional conversation before engagement. This conversation needs both participants’ and both guardians’ approval. Each person decides whether to meet. Record the family meeting and engagement as the adviser.
-- **Engagement directly.** Enter a fictional partner’s first name, complete and submit your questionnaire, then choose **Simulate partner sign-in**. The other example participant reviews and submits their answers separately. There is no matchmaking step. Role switching is a visible simulation in one tab.
+1. Choose **Sign in** → **I’m looking for a partner**. Enter a fictional nickname, select a gender and choose **Start your journey**.
+2. Select **Try with sample answers**. Review a response, choose **Confirm and submit** and inspect the suggested profiles.
+3. Open **Demo shortcuts** (**Demo** on phones) → **Conversation approvals**. Leave one approval unchecked and try **Choose a time**. Scheduling should remain blocked. Select all four to continue, or choose **Continue without a session**.
+4. Use **Demo shortcuts** → **Engagement adviser** to inspect the comparison. Then choose **Demo shortcuts** → **Adviser report** → **Download shared report**. Look for the next steps on housing and finances. Private answers and adviser notes should be absent.
+5. Choose **Return to my journey** to restore your original state. To try direct entry, open the name menu, select **Switch demo account** and choose **We have a partner and want to know each other better**. Enter fictional names, submit one questionnaire and select **Simulate partner sign-in** for the other.
 
-Both routes enter the same engagement workspace. Matching participants reuse both submissions without answering again. Direct entrants submit both before the adviser can compare them. A new programme consent covers engagement sessions.
+For a separate test with individual accounts, see the [private pilot guide](product/flow/PRIVATE-PILOT.md). Use fictional records and separate browser profiles. Keep invitation links and return codes private.
 
-Open the demo adviser view to compare private submissions, topic percentages, agreements and gaps. The adviser sets session topics and a demo appointment. The participant call screen shows both participants, Noura and the active topic. End the session, write a shared recap and add the next session. The plan supports repeated sessions without repeating the questionnaire.
+## Build and test
 
-Adviser notes and questionnaire answers remain separate from shared recaps and the final report. The adviser issues a sample opinion, shared reasons and next steps after reviewing completed sessions. Participants can download the shared report and finish the journey to answer the optional visitor survey. Either person can request private support or withdraw.
-
-## Session-count reference
-
-The default draft plan is **six sessions**, using the published extended PREP format as a planning reference. That format has six weekly sessions of 2–2.5 hours. Other studied programmes use different lengths, including four two-hour sessions. These sources do not establish a universal average or minimum for getting to know a partner, and Wifaq is not PREP or an evaluated reproduction of its curriculum.
-
-The demo enforces no speaking-hour minimum. It permits the adviser to review the plan, add sessions and document a closing opinion. Professional curriculum review and local evaluation are needed before adopting a completion requirement. See [Session-reference.md](product/flow/Session-reference.md) for sources and limits. The source reference is also visible inside the engagement workspace and process map.
-
-## What works
-
-The question flow, conditional questions, reviews, matching filters, scoring, saves, limits, case transitions, timers and local report download run in your browser. There are 52 bilingual prompts, including 16 additions. One is conditional. Six private prompts, including every health prompt, are excluded from the score. The rest of the additions describe practical preferences within the existing topics. The original 36-question acceptance fixture yields 74.2 and 71.5 in the two directions and 72.8 mutual alignment. The expanded sample yields 76.0. Scores describe preferences and cannot predict whether a marriage will succeed.
-
-The two named example participants and 40 more fictional profiles form the initial pool. If too few qualify, the demo can generate more fictional candidates. Every recommendation still passes the same rules. A named introduction bypasses automated ranking. It does not contact or identify a real person.
-
-## Privacy and boundaries
-
-Use fictional data only. Identity, approval, invitations, audio, AI notes, role changes and professional opinions are simulations. The demo runs without an account. The standalone download works offline. Role separation here is for demonstration. Anyone using the same tab can switch roles. Session storage, when available, keeps the demo through reloads. A reset clears the journey in this tab. Reports you explicitly download remain on your device.
-
-The person receiving an introduction sees an abbreviated profile and shared themes. Private answers, free text, notes and health information stay out of participant profiles and printable reports. The simulated adviser view compares private submissions. The conversation is optional. The optional pre-engagement call can be completed only once. Engagement sessions are a separate, repeatable programme. The shared report contains the selected discussion topics, shared recaps and the opinion written in the demo adviser view. Private questionnaire answers and adviser notes are excluded from its download.
-
-## Live homepage counters
-
-The hosted homepage opens on **Private invitations**. These totals cover unexpired cases across all advisers. Deleting a case or reaching the 30-day expiry removes its contribution. The offline file only shows local demo activity.
-
-- **Private cases** counts each case once from creation, including pending invitations.
-- **Registered** counts each account created through an invitation once. Unused invitations and repeat sign-ins add nothing.
-- **Reached final step** counts participants who opened the final adviser report and optional survey. Issuing a report or sharing chemistry alone does not count. Previous survey responses also confirm a visit. Earlier views without a survey cannot be reconstructed.
-- **Participant rating** shows the response count and, from three responses, the overall score out of ten. **Rating breakdown** shows how much people liked Wifaq and whether they thought it would work in their community. Both questions count equally and each account contributes only its latest answers. The public API omits names, identifiers, individual ratings, chemistry scores and questionnaire answers.
-
-Select **Demo** to see browser sign-ups, finishes and ratings separately. The first participant sign-in counts as a registration. Opening the adviser workspace does not add a registration. A completion counts after selecting **Finish journey and rate Wifaq** on the engagement report. Stopping or withdrawing does not count as completion. The homepage refreshes every 15 seconds while visible and on return.
-
-A random ID and milestone flags stay in browser storage across resets. The website receives only that ID and the milestone for each count. The database stores hashes for duplicate detection. Reloading, repeating a demo or retrying a request with the same ID counts once. Separate devices, cleared storage and shared browsers can affect the totals. The sign-up and finish totals measure demo use and cannot verify people, marriages or external testers. The offline file shows local activity only.
-
-## Demo ratings
-
-After reviewing the engagement report and finishing the journey, visitors can optionally rate their liking of Wifaq and its fit in their community from 1 to 10. The homepage publishes the two averages, an equally weighted overall average and the response count. No ratings is shown as a dash rather than zero. Scores are opinions and do not demonstrate marriage outcomes or tester eligibility.
-
-The survey request contains only the anonymous browser ID and two integer scores. The private database stores a hash and those scores, and the public API returns aggregates. Only browsers with a completion can submit. Repeating a request updates the existing response. Separate devices, shared browsers or cleared storage can affect uniqueness. Questionnaire answers, names and gender are excluded from count and survey payloads. The offline build uses local figures. Browser choice and population are not independently verified.
-
-## Page feedback
-
-Use the speech bubble to comment on the current screen. On the website, **Send feedback** saves the note, a fixed screen identifier, the selected language and the time in a private database. The feedback request excludes questionnaire answers, names, case IDs and page contents. Please omit identifying or sensitive information from your note. Sending feedback is optional. Clearing a demo session does not delete a submitted note. The offline file offers copying instead.
-
-There is no public endpoint for reading messages. The site owner can review the `feedback` table in the site's D1 database. The service enforces a length limit, checks the request origin and throttles submissions. Short-lived rate-limit records are stored separately. A message by itself cannot establish whether a tester is outside the team.
-
-## Build and verify
-
-Run these from the project root with Python 3 and Node.js 24. Browser checks use Playwright and installed Chrome. Storage tests use in-memory SQLite databases.
+From the repository root, use Python 3 for the build and Node.js 24 for tests. The build uses the Python standard library. The server tests use Node’s built-in SQLite support with temporary data.
 
 ```sh
-python3 product/flow/build.py
-node --test product/flow/engine.test.cjs
-node product/flow/slides.test.cjs
-node product/flow/access.test.cjs
-node product/flow/full.test.cjs
-node product/flow/check.cjs
-node product/flow/feedback.test.mjs --browser
-node product/flow/counts.test.mjs
-node product/flow/invited.test.mjs
-node product/flow/survey.test.mjs
-node product/flow/custom.test.cjs
-node product/flow/phase-two.test.cjs
-node product/flow/shortcuts.test.cjs
+python3 -B product/flow/build.py
+node --test product/flow/engine.test.cjs product/flow/gender.test.cjs \
+  product/flow/graded.test.cjs product/flow/pilot-guide.test.cjs \
+  product/flow/pilot-analysis.test.cjs product/flow/*.test.mjs
 ```
 
-To package the hosted version, run `python3 product/flow/package.py /path/to/sites-checkout` with a dedicated Sites checkout and its own project manifest. It embeds the built HTML in the Worker and includes the schema in `product/flow/drizzle`. The database binding is `DB`. The offline file works independently.
+For browser checks, install Google Chrome and Playwright. The following commands use a macOS shell. Some scripts write screenshots to `/private/tmp`.
 
-The HTML contains the Wifaq artwork, DM Sans, Readex Pro, Amiri, Cormorant Garamond, Noto Naskh Arabic and Lucide glyphs. Font and icon notices are included in the file and the licenses directory.
+```sh
+npm install --no-save --package-lock=false playwright@1.62.1
+node product/flow/full.test.cjs
+node product/flow/phase-two.test.cjs
+node product/flow/shortcuts.test.cjs
+node product/flow/pilot-browser.test.cjs
+```
+
+**Verified on 19 December 2026.** The build reproduced all three bundled HTML files byte for byte. The Node command passed **41 checks** with zero failures or skips. Chrome exercised the full questionnaire, both entry routes in both languages, consent controls, report privacy and journey restoration. All three participants in the simulated call received audio in separate Chrome profiles. The test used fake microphones and a simulated speech model. Physical devices, separate mobile networks and live speech accuracy still need evaluation.
+
+## Technical architecture
+
+This release uses [`product/flow`](product/flow/). The wider development project also contains a separate Python service with SQLite or PostgreSQL and a SwiftUI client. Neither is required for this web MVP.
+
+| Layer | Implementation |
+| --- | --- |
+| Browser | HTML, CSS and JavaScript with Arabic right-to-left and English left-to-right layouts. [Matching](product/flow/engine.js) and [engagement](product/flow/engagement.js) run locally in the demo. Session storage preserves the journey through reloads when available. |
+| Build | [Python build script](product/flow/build.py) bundles the interface, catalogue, fonts and illustrations into the demo, process map and private client. Only the first two work standalone. |
+| Hosted service | A [Cloudflare Worker](product/flow/worker.mjs) serves the pages, counters and optional feedback. The [pilot API](product/flow/pilot-worker.mjs) checks access for each case. [SQL migrations](product/flow/drizzle/) define the Cloudflare D1 tables. |
+| Live sessions | [WebRTC audio](product/flow/pilot-audio.js) uses server-mediated signalling. An optional TURN relay requires separate credentials. A [browser worker](product/flow/pilot-speech-worker.js) handles opt-in transcription. |
+
+### Hosted pilot setup
+
+1. Build the HTML files. Prepare a separate Sites checkout with its own `.openai/hosting.json` and trusted host sign-in for advisers.
+2. From the Wifaq root, run `python3 product/flow/package.py /path/to/sites-checkout`. Replace the path with that checkout. The packager writes the Worker, configuration and migrations there.
+3. Bind Cloudflare D1 as `DB`, apply the numbered migrations in order and set `WIFAQ_ADVISER_EMAIL` as a runtime secret. Deploy the packaged Worker through the host. Follow the [private pilot guide](product/flow/PRIVATE-PILOT.md) to assign advisers, create invitations and configure optional audio relay.
+
+Hosted demo milestones use a random browser identifier. The homepage separates browser activity from invited accounts. Neither count identifies independent testers. The pilot stores names or nicknames, questionnaires, declarations, reports and ratings in D1. Cases expire after 30 days. The next private API request removes expired records from the application database. An owner can delete a case sooner. Never commit real case data, invitation links, credentials or database exports.
+
+## Proposed impact and adoption
+
+The goal is to help couples identify differences early and make informed decisions together. UAE government family services could evaluate Wifaq as an optional part of existing marriage preparation, including programmes such as Abu Dhabi’s Medeem. No agency has adopted or endorsed Wifaq.
+
+A future evaluation could ask each person privately, before and after a session, to describe one expectation their partner chose to share. Their partner would confirm whether the description was accurate. Other measures could include freedom to disagree or stop, unresolved concerns and adviser time per case.
+
+The pilot currently limits each owner to **20 cases**. Expansion would require review by qualified local advisers, privacy and accessibility assessments, testing across mobile networks and evidence that staff can support the workload.
+
+## Sources and credits
+
+- Abu Dhabi DCD, [Family Wellbeing Strategy and Quality of Life findings][wellbeing], 15 April 2021, and [Tegahwa pilot and research findings][tegahwa], 26 July 2021.
+- UAE.Stat, Federal Competitiveness and Statistics Centre, [Divorce Cases by Nationality][divorces], UAE total for 2024.
+- Abu Dhabi Media Office, [Medeem and Numou community sessions][majlis], 21 June 2025, and [programme participation figures][medeem], 7 January 2026.
+
+AI tools assisted development and illustration. The repository includes [font and icon licences](licenses/).
+
+[wellbeing]: https://www.addcd.gov.ae/en/Media-Center/News/Key-Social-Challenges-Prompting-the-Development-of-the-Abu-Dhabi-Family-Wellbeing-Strategy
+[tegahwa]: https://addcd.gov.ae/Media-Center/News/DCD-and-FDF-Launch-Pilot-Phase-of-Tegahwa-Initiative
+[divorces]: https://uaestat.fcsc.gov.ae/vis?df%5Bag%5D=FCSA&df%5Bds%5D=FCSC-RDS&df%5Bid%5D=DF_DV_NA&df%5Bvs%5D=1.5.0&dq=.A....&fc=FCSC+-+Statistical+Hierarchy&fs%5B0%5D=FCSC+-+Statistical+Hierarchy%2C0%7CDivorces%23VTS_DIV%23&lc=en&pd=2015%2C&pg=0&snb=1&to%5BTIME_PERIOD%5D=false
+[majlis]: https://www.mediaoffice.abudhabi/en/community/department-of-community-development-partners-with-majalis-abu-dhabi-to-hold-awareness-sessions-about-medeem-and-numou/
+[medeem]: https://www.mediaoffice.abudhabi/en/community/department-of-community-development-highlights-achievements-of-medeem-initiative-and-numou-programme/
