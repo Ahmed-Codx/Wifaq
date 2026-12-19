@@ -1,0 +1,11 @@
+When both families expect a Friday visit, how will a couple find time for each other? In 2021, Abu Dhabi's Department of Community Development reported that 45% of respondents to its second Quality of Life survey described quality time with family as short or very short. It also highlighted poor communication and difficulty resolving conflict.
+
+Wifaq helps adults across the UAE, including Al Dhafra residents, discuss daily life before signing a marriage contract. Our Arabic and English MVP reuses the same questionnaire for matching and adviser-led engagement sessions, so couples answer only once. Up to 52 prompts cover housing, money, childcare and family life.
+
+The public demo lets users set priorities and explore up to five fictional matches at a time. Engaged couples can skip matching. In both paths, the adviser turns differences into questions. One Wifaq prompt asks, "What would a month with time for both families and for yourselves look like?" The shared report records next steps without exposing private answers.
+
+Two people outside our team tried both paths. They raised a concern that users could manipulate questionnaire answers. We made responses private to limit copying. In our invite-only pilot, partners cannot see each other's drafts or submissions. The server locks submitted answers, and only the assigned adviser can compare them.
+
+The demo simulates an optional call before engagement, with both partners' consent and a parent or guardian's approval on each side. The pilot supports live audio with mutual consent and self-reported family approval. If both opt in, speech recognition on the adviser's device helps identify relevant questions. Either person can stop the session.
+
+UAE government family services could evaluate Wifaq alongside programmes such as Abu Dhabi's Medeem. They could test whether each person can explain one of their partner's expectations and whether both feel free to disagree.
